@@ -1,0 +1,130 @@
+# ─────────────────────────────────────────
+#  RivoX .gitignore
+# ─────────────────────────────────────────
+
+# Build output
+x64/
+Win32/
+**/x64/
+**/Win32/
+**/Debug/
+**/Release/
+**/build/
+
+# Compiled Object files
+*.o
+*.obj
+*.pch
+*.d
+
+# Precompiled Headers
+*.gch
+*.pchi
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.a
+*.lib
+
+# Export files
+*.exp
+
+# Executables
+*.exe
+*.out
+*.app
+*.exe.mdb
+*.exe.manifest
+
+# Debug symbols
+*.pdb
+*.idb
+*.ilk
+
+# Visual Studio tlog
+*.tlog
+*.lastbuildstate
+
+# Visual Studio specific files
+*.sdf
+*.opensdf
+*.suo
+*.user
+*.vcxproj.user
+*.db
+*.opendb
+*.VC.db
+*.VC.opendb
+ipch/
+.vs/
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# CLion / JetBrains
+.idea/
+cmake-build-*/
+*.iml
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Makefile
+cmake_install.cmake
+*.cmake
+!CMakeLists.txt
+CMakeUserPresets.json
+CTestTestfile.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+build.ninja
+compile_commands.json
+
+# Backup files
+*.bak
+*.orig
+*.tmp
+*.swp
+*~
+
+# Logs
+*.log
+
+# Databases
+*.sqlite
+*.sqlite3
+
+# Memory dumps
+*.dmp
+*.mdmp
+
+# Profiling
+*.gcda
+*.gcno
+*.gcov
+*.prof
+
+# Package management
+vcpkg_installed/
+vcpkg/
+conaninfo.txt
+conanbuildinfo.*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+._*

@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Source Files\Debug">
+      <UniqueIdentifier>{c850af6b-ef6a-45d6-a18c-85c61f0c42d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\File System">
+      <UniqueIdentifier>{936d5a51-37df-4cd9-b25f-0af68da3b54c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\File System\Windows">
+      <UniqueIdentifier>{4684f65e-8bfc-40f0-83d1-57c23bfc1c4f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Services">
+      <UniqueIdentifier>{e20ca598-21e7-457b-a819-05c653b3eec9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Debug.cpp">
+      <Filter>Source Files\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="FileSystemWin.cpp">
+      <Filter>Source Files\File System\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="FileSystem.cpp">
+      <Filter>Source Files\File System</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Shared\Core\Debug.h">
+      <Filter>Source Files\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="FileSystemWin.h">
+      <Filter>Source Files\File System\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Shared\Core\IFileSystem.h">
+      <Filter>Source Files\File System</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Shared\Core\ServiceLocator.h">
+      <Filter>Source Files\Services</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
