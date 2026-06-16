@@ -1,0 +1,16 @@
+/* 
+    Its test of
+    Multiline comment
+*/
+
+// Its test of single line comment
+
+@state
+{
+    isLoading = false;
+    floatingPoint = 3.14;
+    numbers = [1, 2, 3, 4, 5];
+    authors = ["Alice", "Bob", "Charlie"];
+    count = 0;
+    NameOfPage = "Home";
+}

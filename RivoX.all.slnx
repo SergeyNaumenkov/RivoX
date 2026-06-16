@@ -4,6 +4,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Core/">
+    <Project Path="Rivo.Compiler/Rivo.Compiler.vcxproj" Id="1774f952-0142-4d2b-84b2-19f411581085" />
     <Project Path="Rivo.Core/Rivo.Core.vcxproj" Id="f95a5fbc-bedf-4cf7-bc8b-3e889da918ba" />
   </Folder>
   <Folder Name="/Dev/">

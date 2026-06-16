@@ -17,11 +17,20 @@
 #include "Core/IFileSystem.h"
 #include "Core/ServiceLocator.h"
 
+#include "Compiler/ICompiler.h"
+
 IFileSystem* LoadAndGetFileSystem()
 {
 	HMODULE dll = LoadLibraryA("Rivo.Core.dll");
 	auto fs = (IFileSystem * (*)())GetProcAddress(dll, "CreateFileSystem");
 	return fs();
+}
+
+ICompiler* LoadAndGetCompiler()
+{
+	HMODULE dll = LoadLibraryA("Rivo.Compiler.dll");
+	auto compiler = (ICompiler * (*)())GetProcAddress(dll, "CreateCompiler");
+	return compiler();
 }
 
 int main()
@@ -31,13 +40,11 @@ int main()
 	Debug::PrintMessage("Project path: {}", cwd);
 
 	auto fs = LoadAndGetFileSystem();
-	auto content = fs->ReadFile("content\\index.html");
 
-	fs->WriteFile("content\\index.html", "daoisnduabsfub 39ubfg9u423bqdaisnduasduias");
+	// Get compiler
+	auto compiler = LoadAndGetCompiler();
 
-	if (fs->IsFileExists("content\\index.rvx"))
-	{
-		Debug::PrintMessage("File is found!");
-	}
+	auto rvxContent = fs->ReadFile("content\\index.rvx");
+	compiler->Compile(rvxContent);
 
 }
