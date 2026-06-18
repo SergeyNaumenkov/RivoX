@@ -19,6 +19,9 @@
     <Filter Include="Source Files\Lexer">
       <UniqueIdentifier>{243baa8f-6c85-4815-9261-d80645178a1e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Parser">
+      <UniqueIdentifier>{9d801c9f-6c5d-4b1d-a7d0-1511a0c42b1e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -30,6 +33,9 @@
     <ClInclude Include="..\Shared\Compiler\LexerTokens.h">
       <Filter>Source Files\Lexer</Filter>
     </ClInclude>
+    <ClInclude Include="Parser.h">
+      <Filter>Source Files\Parser</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -37,6 +43,9 @@
     </ClCompile>
     <ClCompile Include="Lexer.cpp">
       <Filter>Source Files\Lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="Parser.cpp">
+      <Filter>Source Files\Parser</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

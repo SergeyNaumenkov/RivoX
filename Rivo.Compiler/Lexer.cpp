@@ -28,11 +28,15 @@ std::string TokenToString(LexerTokenType type)
 	case LexerTokenType::Boolean:
 		return "Boolean";
 	case LexerTokenType::Section:
-		return "Section";
+		return "Section";;
 	case LexerTokenType::LeftBrace:
 		return "LeftBrace";
 	case LexerTokenType::RightBrace:
 		return "RightBrace";
+	case LexerTokenType::LeftParen:
+		return "LeftParen";
+	case LexerTokenType::RightParen:
+		return "RightParen";
 	case LexerTokenType::LeftBracket:
 		return "LeftBracket";
 	case LexerTokenType::RightBracket:
@@ -43,6 +47,10 @@ std::string TokenToString(LexerTokenType type)
 		return "Comma";
 	case LexerTokenType::Semicolon:
 		return "Semicolon";
+	case LexerTokenType::RawBlock:
+		return "RawBlock";
+	case LexerTokenType::Colon:
+		return "Colon";
 	default:
 		return "None";
 		break;
@@ -120,7 +128,17 @@ void Lexer::StartLexer()
 
 			if (TokenName == "script")
 			{
-				;
+				EraseWhitespace();
+				EraseComments();
+				EraseWhitespace();
+
+				if (PeekChar() == '{')
+				{
+					Advance(); // Eat {
+					std::string scriptBody = ReadRawBlock();
+					Advance(); // Eat }
+					AddToken(LexerTokenType::RawBlock, scriptBody);
+				}
 			}
 
 			continue;
@@ -146,8 +164,9 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-
 	PrintAllTokens(mTokens);
+
+	AddToken(LexerTokenType::EndOfFile, "EOF");
 }
 
 /// <summary>
@@ -277,12 +296,24 @@ void Lexer::CheckSingleSymbols(char ch)
 		AddToken(LexerTokenType::RightBrace, "}");
 		Advance();
 		break;
+	case '(':
+		AddToken(LexerTokenType::LeftParen, "(");
+		Advance();
+		break;
+	case ')':
+		AddToken(LexerTokenType::RightParen, ")");
+		Advance();
+		break;
 	case '=':
 		AddToken(LexerTokenType::Equal, "=");
 		Advance();
 		break;
 	case ',':
 		AddToken(LexerTokenType::Comma, ",");
+		Advance();
+		break;
+	case ':':
+		AddToken(LexerTokenType::Colon, ":");
 		Advance();
 		break;
 	case ';':
@@ -352,9 +383,10 @@ bool Lexer::CheckString(char ch)
 
 	if (ch == '\"' || ch == '\'')
 	{
+		char quote = ch;
 		Advance(); // First '"' or '''
 
-		while (PeekChar() != '\"')
+		while (PeekChar() != quote)
 		{
 			str += Advance();
 		}
@@ -410,4 +442,31 @@ bool Lexer::CheckBrackets(char ch)
 	}
 
 	return false;
+}
+
+
+std::string Lexer::ReadRawBlock()
+{
+	int depth = 1;
+	std::string body;
+	while (mCursorPosition < mSourceString.size() && depth > 0)
+	{
+		char ch = PeekChar();
+		if (ch == '{')
+			depth++;
+
+		if (ch == '}')
+		{
+			depth--; if (depth == 0)
+				break;
+		}
+
+		if (ch == '\n') 
+			mLine++;
+
+		body += ch;
+
+		Advance();
+	}
+	return body;
 }

@@ -16,6 +16,9 @@
 // lexer
 #include "Lexer.h"
 
+// parser
+#include "Parser.h"
+
 bool gWasCreated = false;
 class Compiler : public ICompiler
 {
@@ -32,16 +35,19 @@ public:
 
 private:
 	Lexer* mLexer;
+	Parser* mParser;
 };
 
 Compiler::Compiler()
 {
 	mLexer = new Lexer();
+	mParser = new Parser();
 }
 
 Compiler::~Compiler()
 {
 	delete mLexer;
+	delete mParser;
 }
 
 /// <summary>
@@ -63,6 +69,10 @@ std::string Compiler::Compile(std::string& fileContent)
 	// Call lexer and get tokens from source string
 	mLexer->Initialzie(fileContent);
 	mLexer->StartLexer();
+	auto tokens = mLexer->GetTokens();
+
+	// Call parser and pass lexer tokens for building the AST Tree
+	auto rootNode = mParser->Start(tokens);
 
 	return std::string();
 }

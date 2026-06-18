@@ -23,11 +23,17 @@ enum class LexerTokenType
 	Section, // @state, @markup etc
 	LeftBrace, // {
 	RightBrace, // }
+	LeftParen, // (
+	RightParen, // )
 	LeftBracket, // [
 	RightBracket, // ]
 	Equal, // =
 	Comma, // ,
+	Colon, // :
 	Semicolon, // ;
+	RawBlock, // in script section
+
+	EndOfFile
 };
 
 struct LexerToken

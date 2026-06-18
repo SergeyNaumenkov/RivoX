@@ -64,6 +64,8 @@ protected:
 	// Check brackets
 	bool CheckBrackets(char ch);
 
+	std::string ReadRawBlock();
+
 	// Utils
 	// Read string while condition is true
 	std::string ReadWhile();

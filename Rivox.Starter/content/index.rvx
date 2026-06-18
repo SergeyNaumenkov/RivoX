@@ -1,16 +1,27 @@
-/* 
-    Its test of
-    Multiline comment
-*/
-
-// Its test of single line comment
-
 @state
 {
-    isLoading = false;
-    floatingPoint = 3.14;
-    numbers = [1, 2, 3, 4, 5];
-    authors = ["Alice", "Bob", "Charlie"];
+    title = "Its custom title";
     count = 0;
-    NameOfPage = "Home";
+}
+
+@script
+{
+    let isFirst = false;
+    function ChangeTitle()
+    {
+        title = 'Title has been changed';
+
+        isFirst = !isFirst;
+    }
+}
+
+@view
+{
+    div()
+    {
+        p(fontSize:"20px", color:"blue")
+        {
+            'test'
+        }
+    }
 }
