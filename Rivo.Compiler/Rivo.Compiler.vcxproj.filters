@@ -22,6 +22,12 @@
     <Filter Include="Source Files\Parser">
       <UniqueIdentifier>{9d801c9f-6c5d-4b1d-a7d0-1511a0c42b1e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Generators">
+      <UniqueIdentifier>{57fd789f-8c27-4fa5-93a6-b35bab90e799}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Generators\JavaScript">
+      <UniqueIdentifier>{52b6608a-d210-4dbc-8317-d4e546bb39b2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -36,6 +42,9 @@
     <ClInclude Include="Parser.h">
       <Filter>Source Files\Parser</Filter>
     </ClInclude>
+    <ClInclude Include="JsGenerator.h">
+      <Filter>Source Files\Generators\JavaScript</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -46,6 +55,9 @@
     </ClCompile>
     <ClCompile Include="Parser.cpp">
       <Filter>Source Files\Parser</Filter>
+    </ClCompile>
+    <ClCompile Include="JsGenerator.cpp">
+      <Filter>Source Files\Generators\JavaScript</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

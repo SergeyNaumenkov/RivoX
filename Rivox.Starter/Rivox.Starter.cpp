@@ -41,6 +41,9 @@ int main()
 
 	auto fs = LoadAndGetFileSystem();
 
+	std::string fileSystemString = "FileSystem";
+	ServiceLocator::Register(fileSystemString, fs);
+
 	// Get compiler
 	auto compiler = LoadAndGetCompiler();
 

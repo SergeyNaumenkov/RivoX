@@ -1,0 +1,119 @@
+const state =
+{
+    FirstUserName: "Sergey"
+}
+
+function GetDom() {
+    return {
+        tag: "div",
+        props: {},
+        children: [
+            {
+                tag: "p",
+                props: {
+                    fontSize: "20px",
+                    color: "blue"
+                },
+                children: [
+                    {
+                        type: "text",
+                        value: "Hello World"
+                    }
+                ]
+            },
+            {
+                tag: "p",
+                props: {},
+                children: [
+                    {
+                        type: "text",
+                        value: "User First Name: "
+                    },
+                    {
+                        type: "binding",
+                        key: "FirstUserName"
+                    }
+                ]
+            }
+        ]
+    };
+}
+
+class Watcher {
+    constructor() {
+        this.reactiveElements = [];
+    }
+
+    subscribe(key, reactiveData) {
+        if (!this.reactiveElements[key]) {
+            this.reactiveElements[key] = [];
+        }
+        this.reactiveElements[key].push(reactiveData);
+    }
+
+    notify(key, newValue) {
+        if (!this.reactiveElements[key]) {
+            return;
+        }
+
+        for (const node of this.reactiveElements[key]) {
+            if (node.data !== newValue)
+                node.data = newValue;
+        }
+    }
+}
+
+const watcher = new Watcher();
+
+function CreateDOM(dom) {
+    if (!dom)
+        return;
+
+    if (typeof dom === 'string') {
+        console.log('dom: ', dom);
+        return document.createTextNode(dom);
+    }
+
+    if (dom.type === 'text') {
+        return document.createTextNode(dom.value);
+    }
+
+    if (dom.type === 'binding') {
+        // Создаем текстовый узел с текущим значением из состояния
+        const value = state[dom.key] || '';
+        const textNode = document.createTextNode(value);
+
+        watcher.subscribe(dom.key, textNode);
+
+        return textNode;
+    }
+
+    const tagName = dom.tag;
+
+    const props = dom.props || {};
+
+    // Create element
+    const el = document.createElement(tagName);
+
+    /* if (dom.reactivityData.length > 0) {
+        watcher.registerElementAsReativity(el, dom.reactivityData);
+    } */
+
+    const childrens = dom.children || [];
+    childrens.forEach(child => {
+        const children = CreateDOM(child);
+        if (children) {
+            el.appendChild(children);
+        }
+    });
+
+    return el;
+}
+
+const generatedDOM = CreateDOM(GetDom());
+document.getElementById('app').appendChild(generatedDOM);
+
+
+function updater() {
+    watcher.notify('FirstUserName', "New Name");
+}

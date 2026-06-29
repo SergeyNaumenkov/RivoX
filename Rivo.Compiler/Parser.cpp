@@ -13,6 +13,126 @@
 #include "Core/Debug.h"
 #include "Parser.h"
 
+void DebugPrintStateNode(ASTStateNode* node)
+{
+	if (!node)
+	{
+		Debug::PrintWarning("[AST] StateNode is null");
+		return;
+	}
+
+	Debug::PrintMessage("[AST] StateNode ({} variables):", node->values.size());
+	for (auto& [key, val] : node->values)
+	{
+		std::string typeStr;
+		switch (val.type)
+		{
+		case AstStateNodeValueTypes::String:  typeStr = "String";  break;
+		case AstStateNodeValueTypes::Number:  typeStr = "Number";  break;
+			//case AstStateNodeValueTypes::Boolean: typeStr = "Boolean"; break;
+			/*case AstStateNodeValueTypes::Array:
+			{
+				typeStr = "Array[";
+				for (size_t i = 0; i < val.arrayValues.size(); i++)
+				{
+					typeStr += val.arrayValues[i];
+					if (i + 1 < val.arrayValues.size()) typeStr += ", ";
+				}
+				typeStr += "]";
+				break;
+			}*/
+		}
+		Debug::PrintMessage("  {} = {} ({})", key, val.value, typeStr);
+	}
+}
+
+/// <summary>
+/// Print AST Script Node
+/// </summary>
+void DebugPrintScriptNode(ASTScriptNode* node)
+{
+	if (!node)
+	{
+		Debug::PrintWarning("[AST] ScriptNode is null");
+		return;
+	}
+
+	Debug::PrintMessage("[AST] ScriptNode:");
+	Debug::PrintMessage("  body: {}", node->scriptBody);
+}
+
+/// <summary>
+/// Print AST View Node recursively
+/// </summary>
+void DebugPrintViewNode(ASTViewNode* node, int depth = 0)
+{
+	if (!node) return;
+
+	std::string indent(depth * 2, ' ');
+
+	switch (node->nodeType)
+	{
+	case ASTViewNodeType::Element:
+	{
+		Debug::PrintMessage("{}[Element] <{}>", indent, node->tag);
+
+		if (!node->props.empty())
+		{
+			for (auto& [key, val] : node->props)
+				Debug::PrintMessage("{}  @{} = \"{}\"", indent, key, val);
+		}
+
+		for (auto* child : node->childrens)
+			DebugPrintViewNode(child, depth + 1);
+
+		break;
+	}
+	case ASTViewNodeType::String:
+	{
+		Debug::PrintMessage("{}[Text] \"{}\"", indent, node->tag);
+		break;
+	}
+	case ASTViewNodeType::Variable:
+	{
+		Debug::PrintMessage("{}[Interpolation] {{{}}}", indent, node->tag);
+		break;
+	}
+	}
+}
+
+/// <summary>
+/// Print full AST Tree
+/// </summary>
+void DebugPrintAST(RootNode* root)
+{
+	if (!root)
+	{
+		Debug::PrintError("[AST] RootNode is null!");
+		return;
+	}
+
+	Debug::PrintMessage("========== AST TREE ==========");
+
+	DebugPrintStateNode(root->mStateNode);
+	Debug::PrintMessage("------------------------------");
+
+	DebugPrintScriptNode(root->mScriptNode);
+	Debug::PrintMessage("------------------------------");
+
+	if (root->mViewState)
+	{
+		Debug::PrintMessage("[AST] ViewNode:");
+		for (auto* child : root->mViewState->childrens)
+			DebugPrintViewNode(child, 1);
+	}
+	else
+	{
+		Debug::PrintWarning("[AST] ViewNode is null");
+	}
+
+	Debug::PrintMessage("==============================");
+}
+
 Parser::Parser()
 {
 
@@ -49,13 +169,14 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 				rootNode->mViewState = ParseViewSection();
 				continue;
 			}
-			else if (sectionName == "state")
+			// No need more.
+			/*else if (sectionName == "state")
 			{
 				Debug::PrintMessage("Parser: Section 'state' is detected; Starting build AST Tree for this section");
 				rootNode->mStateNode = ParseStateSection();
 
 				continue;
-			}
+			}*/
 			else if (sectionName == "script")
 			{
 				Debug::PrintMessage("Parser: Section 'script' is detected; Starting build AST Tree for this section");
@@ -71,6 +192,8 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 
 		Advance();
 	}
+
+	DebugPrintAST(rootNode);
 
 	return rootNode;
 }
@@ -112,6 +235,15 @@ LexerToken Parser::Consume(LexerTokenType expectedToken)
 bool Parser::Check(LexerTokenType type)
 {
 	return PeekToken().mTokenType == type;
+}
+
+/// <summary>
+/// Get current token
+/// </summary>
+/// <returns></returns>
+LexerToken Parser::GetCurrentToken()
+{
+	return mLexerTokens[mCurrentIndex];
 }
 
 /// <summary>
@@ -191,7 +323,7 @@ ASTViewNode* Parser::ParseChildrens()
 
 	viewChilds->tag = tag;
 
-	
+
 	if (Check(LexerTokenType::LeftParen))
 	{
 		Consume(LexerTokenType::LeftParen);
@@ -215,12 +347,21 @@ ASTViewNode* Parser::ParseChildrens()
 
 		Consume(LexerTokenType::RightParen);
 	}
-	
+
 	Consume(LexerTokenType::LeftBrace);
 
 	while (!Check(LexerTokenType::RightBrace))
 	{
-		if (Check(LexerTokenType::Identifier))
+		if (Check(LexerTokenType::Section)) // @if
+		{
+			if (GetCurrentToken().mToken == "if")
+				viewChilds->childrens.push_back(ParseIfSection());
+			else if(GetCurrentToken().mToken == "for")
+				viewChilds->childrens.push_back(ParseForSection());
+
+			continue;
+		}
+		else if (Check(LexerTokenType::Identifier))
 		{
 			viewChilds->childrens.push_back(ParseChildrens());
 			continue;
@@ -236,6 +377,20 @@ ASTViewNode* Parser::ParseChildrens()
 
 			continue;
 		}
+		else if (Check(LexerTokenType::LeftBrace))
+		{
+			Consume(LexerTokenType::LeftBrace);
+
+			auto bindingNode = new ASTViewNode();
+			bindingNode->nodeType = ASTViewNodeType::Binding;
+
+			bindingNode->tag = Consume(LexerTokenType::Identifier).mToken;
+
+			Consume(LexerTokenType::RightBrace);
+
+			viewChilds->childrens.push_back(bindingNode);
+			continue;
+		}
 
 		Advance();
 	}
@@ -243,4 +398,81 @@ ASTViewNode* Parser::ParseChildrens()
 	Consume(LexerTokenType::RightBrace);
 
 	return viewChilds;
+}
+
+/// <summary>
+/// Parse if section
+/// </summary>
+/// <returns></returns>
+ASTViewNode* Parser::ParseIfSection()
+{
+	//Consume(LexerTokenType::Section); // @
+	Consume(LexerTokenType::Section); // if
+
+	auto ifNode = new ASTViewNode();
+	ifNode->nodeType = ASTViewNodeType::If;
+
+	Consume(LexerTokenType::LeftParen);
+
+	ifNode->condition = Consume(LexerTokenType::Identifier).mToken;
+
+	// Skip == true/false
+	while (!Check(LexerTokenType::RightParen))
+		Advance();
+
+	Consume(LexerTokenType::RightParen);
+
+	Consume(LexerTokenType::LeftBrace);
+
+	while (!Check(LexerTokenType::RightBrace))
+	{
+		if (Check(LexerTokenType::Identifier))
+			ifNode->childrens.push_back(ParseChildrens());
+		else if (Check(LexerTokenType::Section))
+		{
+			if (GetCurrentToken().mToken == "for")
+				ifNode->childrens.push_back(ParseForSection());
+			else if (GetCurrentToken().mToken == "if")
+				ifNode->childrens.push_back(ParseIfSection());
+		}
+		else
+			Advance();
+	}
+	Consume(LexerTokenType::RightBrace);
+
+	return ifNode;
+}
+
+/// <summary>
+/// Parse for section
+/// </summary>
+/// <returns></returns>
+ASTViewNode* Parser::ParseForSection()
+{
+	Consume(LexerTokenType::Section); // for
+
+	auto forNode = new ASTViewNode();
+	forNode->nodeType = ASTViewNodeType::For;
+
+	Consume(LexerTokenType::LeftParen);
+
+	forNode->item = Consume(LexerTokenType::Identifier).mToken; // item
+	Consume(LexerTokenType::Identifier); // from — пропускаем
+	forNode->list = Consume(LexerTokenType::Identifier).mToken; // items
+
+	Consume(LexerTokenType::RightParen);
+
+	Consume(LexerTokenType::LeftBrace);
+	while (!Check(LexerTokenType::RightBrace))
+	{
+		if (Check(LexerTokenType::Identifier))
+			forNode->childrens.push_back(ParseChildrens());
+		else if (Check(LexerTokenType::Section))
+			forNode->childrens.push_back(ParseIfSection());
+		else
+			Advance();
+	}
+	Consume(LexerTokenType::RightBrace);
+
+	return forNode;
 }

@@ -12,12 +12,17 @@
  
 #include "Core/Debug.h"
 #include "ICompiler.h"
+#include "Core/ServiceLocator.h"
+#include "Core/IFileSystem.h"
 
 // lexer
 #include "Lexer.h"
 
 // parser
 #include "Parser.h"
+
+// JavaScript generator
+#include "JsGenerator.h"
 
 bool gWasCreated = false;
 class Compiler : public ICompiler
@@ -36,18 +41,21 @@ public:
 private:
 	Lexer* mLexer;
 	Parser* mParser;
+	JavaScriptGenerator* mJSGenerator;
 };
 
 Compiler::Compiler()
 {
 	mLexer = new Lexer();
 	mParser = new Parser();
+	mJSGenerator = new JavaScriptGenerator();
 }
 
 Compiler::~Compiler()
 {
 	delete mLexer;
 	delete mParser;
+	delete mJSGenerator;
 }
 
 /// <summary>
@@ -73,6 +81,12 @@ std::string Compiler::Compile(std::string& fileContent)
 
 	// Call parser and pass lexer tokens for building the AST Tree
 	auto rootNode = mParser->Start(tokens);
+
+	// Call JavaScript generator and build js sources from AST node
+	mJSGenerator->Initialize(rootNode);
+	auto compiledJS = mJSGenerator->StartGenerator();
+
+	// Build JavaScript compiled file
 
 	return std::string();
 }

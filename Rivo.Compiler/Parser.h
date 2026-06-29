@@ -43,7 +43,10 @@ enum class ASTViewNodeType
 {
 	Element,
 	String,
-	Variable
+	Variable,
+	Binding,
+	If,
+	For
 };
 
 struct ASTViewNode
@@ -52,6 +55,12 @@ struct ASTViewNode
 	std::string tag;
 	std::unordered_map<std::string, std::string> props;
 	std::vector<ASTViewNode*> childrens;
+
+	//  For if block
+	std::string condition;
+
+	std::string item;
+	std::string list;
 };
 
 struct RootNode
@@ -83,6 +92,8 @@ protected:
 	// Check current token
 	bool Check(LexerTokenType type);
 
+	// Get current token
+	LexerToken GetCurrentToken();
 
 	// main
 
@@ -94,6 +105,12 @@ protected:
 
 	// Parse View childrens 
 	ASTViewNode* ParseChildrens();
+
+	// Parse if section
+	ASTViewNode* ParseIfSection();
+
+	// Parse for section
+	ASTViewNode* ParseForSection();
 
 private:
 	std::vector<LexerToken> mLexerTokens;
