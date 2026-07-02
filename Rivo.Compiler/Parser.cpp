@@ -169,6 +169,12 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 				rootNode->mViewState = ParseViewSection();
 				continue;
 			}
+			else if (sectionName == "includes")
+			{
+				Debug::PrintMessage("Parser: Section 'includes' is detected; Starting build AST Tree for this section");
+
+				rootNode->mIncludeNode = ParseIncludeSection();
+			}
 			// No need more.
 			/*else if (sectionName == "state")
 			{
@@ -288,6 +294,27 @@ ASTStateNode* Parser::ParseStateSection()
 
 		Debug::PrintMessage("Token: {}; value: {}", key, value);
 	}
+
+	return node;
+}
+
+/// <summary>
+/// Parse Include Section
+/// </summary>
+/// <returns></returns>
+ASTIncludesNode* Parser::ParseIncludeSection()
+{
+	Consume(LexerTokenType::LeftBrace);
+	ASTIncludesNode* node = new ASTIncludesNode();
+
+	while (!Check(LexerTokenType::LeftParen))
+		Advance();
+
+	Consume(LexerTokenType::LeftParen);
+
+	node->includePath = Consume(LexerTokenType::String).mToken;
+
+	Consume(LexerTokenType::RightParen);
 
 	return node;
 }

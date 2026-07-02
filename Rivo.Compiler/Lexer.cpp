@@ -320,6 +320,10 @@ void Lexer::CheckSingleSymbols(char ch)
 		AddToken(LexerTokenType::Semicolon, ";");
 		Advance();
 		break;
+	case '#':
+		AddToken(LexerTokenType::Hash, "#");
+		Advance();
+		break;
 	default:
 		//Advance();
 		break;

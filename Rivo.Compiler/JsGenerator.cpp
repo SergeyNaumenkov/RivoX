@@ -89,6 +89,11 @@ std::string JavaScriptGenerator::GenerateState()
 	return js;
 }
 
+void DebugPrintJson(const json& node)
+{
+	Debug::PrintMessage("JSON: \n{}", node.dump(4));
+}
+
 /// <summary>
 /// Generate render function from view section in AST
 /// </summary>
@@ -100,82 +105,95 @@ std::string JavaScriptGenerator::GenerateRender()
 
 	auto view = mAstRoot->mViewState;
 
+	//json tree
+	json renderTree = json::array();
+
+	// Generate json tree
 	for (auto& child : view->childrens)
-		output += RecursiveViewGenerate(child, 1);
+		renderTree.push_back(RecursiveViewNodeJson(child));
+
+	// apply to string
+	output += renderTree[0].dump(4) + ";";
 
 	output += "\n}";
 	return output;
 }
 
-std::string JavaScriptGenerator::RecursiveViewGenerate(ASTViewNode* viewNode, int depth)
+json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 {
-	std::string indent(depth * 4, ' ');
-
 	if (viewNode->nodeType == ASTViewNodeType::String)
 	{
-		return indent + "{ type: \"text\", value: \"" + viewNode->tag + "\" }";
+		json node;
+		node["type"] = "text";
+		node["value"] = viewNode->tag;
+		return node;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Binding)
 	{
-		return indent + "{ type: \"binding\", key: \"" + viewNode->tag + "\" }";
+		json node;
+		node["type"] = "binding";
+		node["key"] = viewNode->tag;
+		return node;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::If)
 	{
-		std::string output = indent + "{\n";
-		output += indent + "    type: \"if\",\n";
-		output += indent + "    condition: \"" + viewNode->condition + "\",\n";
-		output += indent + "    children: [\n";
+		json node;
 
+		node["type"] = "if";
+		node["condition"] = viewNode->condition;
+
+		// Childs
+		json childs = json::array();
 		for (auto& child : viewNode->childrens)
-			output += RecursiveViewGenerate(child, depth + 2) + ",\n";
+			childs.push_back(RecursiveViewNodeJson(child));
 
-		output += indent + "    ]\n";
-		output += indent + "}";
-		return output;
+		node["children"] = childs;
+
+		return node;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::For)
 	{
-		std::string output = indent + "{\n";
-		output += indent + "    type: \"for\",\n";
-		output += indent + "    item: \"" + viewNode->item + "\",\n";
-		output += indent + "    list: \"" + viewNode->list + "\",\n";
-		output += indent + "    children: [\n";
+		json node;
 
+		node["type"] = "for";
+		node["item"] = viewNode->item;
+		node["list"] = viewNode->list;
+
+		// Childs
+		json childs = json::array();
 		for (auto& child : viewNode->childrens)
-			output += RecursiveViewGenerate(child, depth + 2) + ",\n";
+			childs.push_back(RecursiveViewNodeJson(child));
 
-		output += indent + "    ]\n";
-		output += indent + "}";
-		return output;
+		node["children"] = childs;
+
+		return node;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Element)
 	{
-		std::string output = indent + "{\n";
+		json node;
 
-		output += indent + "    tag: \"" + viewNode->tag + "\",\n";
+		// tag of element
+		node["tag"] = viewNode->tag;
 
-		// Props
-		output += indent + "    props: { ";
-		size_t i = 0;
+		// apply props
+		json props = json::object();
 		for (auto& [key, val] : viewNode->props)
 		{
-			output += key + ": \"" + val + "\"";
-			if (++i < viewNode->props.size())
-				output += ", ";
+			props[key] = val;
 		}
-		output += " },\n";
+		node["props"] = props;
 
-		// Children
-		output += indent + "    children: [\n";
+		// get childs
+		json childs = json::array();
 		for (auto& child : viewNode->childrens)
-			output += RecursiveViewGenerate(child, depth + 2) + ",\n";
-		output += indent + "    ]\n";
+			childs.push_back(RecursiveViewNodeJson(child));
 
-		output += indent + "}";
-		return output;
+		node["children"] = childs;
+
+		return node;
 	}
 
-	return "";
+	return json();
 }
 
 /// <summary>

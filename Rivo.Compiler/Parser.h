@@ -39,6 +39,11 @@ struct ASTScriptNode
 	std::string scriptBody;
 };
 
+struct ASTIncludesNode
+{
+	std::string includePath;
+};
+
 enum class ASTViewNodeType
 {
 	Element,
@@ -65,6 +70,7 @@ struct ASTViewNode
 
 struct RootNode
 {
+	ASTIncludesNode* mIncludeNode = nullptr;
 	ASTViewNode* mViewState = nullptr;
 	ASTStateNode* mStateNode = nullptr;
 	ASTScriptNode* mScriptNode = nullptr;
@@ -99,6 +105,9 @@ protected:
 
 	// Parse State Section
 	ASTStateNode* ParseStateSection();
+
+	// Parse Include Section
+	ASTIncludesNode* ParseIncludeSection();
 
 	// Parse View Section
 	ASTViewNode* ParseViewSection();

@@ -14,6 +14,10 @@
 
 #include "Parser.h"
 
+ // nlohmann/json
+#include "nlohmann/json/json.hpp"
+using json = nlohmann::ordered_json;
+
 class JavaScriptGenerator
 {
 public:
@@ -32,7 +36,7 @@ private:
 
 	// Generate render function from view section in AST
 	std::string GenerateRender();
-	std::string RecursiveViewGenerate(ASTViewNode* viewNode, int depth = 1);
+	json RecursiveViewNodeJson(ASTViewNode* viewNode);
 
 	// Generate js scripts from script section in AST
 	std::string GenerateScripts();

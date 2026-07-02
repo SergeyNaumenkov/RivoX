@@ -31,6 +31,7 @@ enum class LexerTokenType
 	Comma, // ,
 	Colon, // :
 	Semicolon, // ;
+	Hash, // #
 	RawBlock, // in script section
 
 	EndOfFile
