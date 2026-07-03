@@ -74,6 +74,12 @@ static ICompiler* LoadAndGetCompilerSystem()
 	return createCompilerSystemFn();
 }
 
+/// <summary>
+/// Parse arguments and get entry point file is exist
+/// </summary>
+/// <param name="argc"></param>
+/// <param name="argv"></param>
+/// <returns></returns>
 static std::string ParseEntryPointArguments(int argc, char* argv[])
 {
 	std::string entryPointFile = "";
@@ -91,6 +97,12 @@ static std::string ParseEntryPointArguments(int argc, char* argv[])
 	return entryPointFile;
 }
 
+/// <summary>
+/// Program entry point
+/// </summary>
+/// <param name="argc"></param>
+/// <param name="argv"></param>
+/// <returns></returns>
 int main(int argc, char* argv[])
 {
 	auto entryFile = ParseEntryPointArguments(argc, argv);
