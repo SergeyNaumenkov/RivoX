@@ -19,23 +19,64 @@
 
 #include "Compiler/ICompiler.h"
 
-IFileSystem* LoadAndGetFileSystem()
+namespace StartConstants
 {
-	HMODULE dll = LoadLibraryA("Rivo.Core.dll");
-	auto fs = (IFileSystem * (*)())GetProcAddress(dll, "CreateFileSystem");
-	return fs();
+	// name of core dll
+	constexpr const char* kCoreDllName = "Rivo.Core.dll";
+	constexpr const char* kCompilerDllName = "Rivo.Compiler.dll";
+	constexpr const char* kFileSystemServiceName = "FileSystem";
+	constexpr const char* kDefaultPathOfEntryFile = "content\\index.rvx";
 }
 
-ICompiler* LoadAndGetCompiler()
+/// <summary>
+/// Load Core dll and get FileSystem implmements
+/// </summary>
+/// <returns>Pointer on the IFileSystem implements</returns>
+static IFileSystem* LoadAndGetFileSystem()
 {
-	HMODULE dll = LoadLibraryA("Rivo.Compiler.dll");
-	auto compiler = (ICompiler * (*)())GetProcAddress(dll, "CreateCompiler");
-	return compiler();
+	auto dll = LoadLibraryA(StartConstants::kCoreDllName);
+	if (!dll)
+	{
+		Debug::PrintError("Failed to load '{}'", StartConstants::kCoreDllName);
+		return nullptr;
+	}
+
+	auto createFileSystemFn = reinterpret_cast<IFileSystem * (*)()>(GetProcAddress(dll, "CreateFileSystem"));
+	if (!createFileSystemFn)
+	{
+		Debug::PrintError("Failed to resolve 'CreateFileSsytem' in '{}'!", StartConstants::kCoreDllName);
+		return nullptr;
+	}
+
+	return createFileSystemFn();
 }
 
-int main(int argc, char* argv[])
+/// <summary>
+/// Load Compiler dll and get Compiler implmements
+/// </summary>
+/// <returns>Pointer on the Compiler implements</returns>
+static ICompiler* LoadAndGetCompilerSystem()
 {
-	std::string entryPointFile = "content\\index.rvx";
+	auto dll = LoadLibraryA(StartConstants::kCompilerDllName);
+	if (!dll)
+	{
+		Debug::PrintError("Failed to load '{}'", StartConstants::kCompilerDllName);
+		return nullptr;
+	}
+
+	auto createCompilerSystemFn = reinterpret_cast<ICompiler * (*)()>(GetProcAddress(dll, "CreateCompiler"));
+	if (!createCompilerSystemFn)
+	{
+		Debug::PrintError("Failed to resolve 'CreateFileSsytem' in '{}'!", StartConstants::kCompilerDllName);
+		return nullptr;
+	}
+
+	return createCompilerSystemFn();
+}
+
+static std::string ParseEntryPointArguments(int argc, char* argv[])
+{
+	std::string entryPointFile = "";
 	for (int i = 0; i < argc; i++)
 	{
 		std::string arg = argv[i];
@@ -46,25 +87,46 @@ int main(int argc, char* argv[])
 			entryPointFile = arg;
 		}
 	}
-	Debug::PrintMessage("Entry point file: {}", entryPointFile);
 
-	char cwd[MAX_PATH];
-	GetCurrentDirectoryA(MAX_PATH, cwd);
-	Debug::PrintMessage("Project path: {}", cwd);
+	return entryPointFile;
+}
 
+int main(int argc, char* argv[])
+{
+	auto entryFile = ParseEntryPointArguments(argc, argv);
+	if (entryFile == "")
+		entryFile = StartConstants::kDefaultPathOfEntryFile;
+
+	// Load file system
 	auto fs = LoadAndGetFileSystem();
-
-	std::string fileSystemString = "FileSystem";
-	ServiceLocator::Instance()->Register(fileSystemString, fs);
-
-	// Get compiler
-	auto compiler = LoadAndGetCompiler();
-	if (!compiler->Initialize())
+	if (!fs)
 		return 1;
 
-	auto rvxContent = fs->ReadFile(entryPointFile);
-	compiler->Compile(rvxContent);
+	// Save FileSystem in ServiceLocator
+	ServiceLocator::Instance()->Register(StartConstants::kFileSystemServiceName, fs);
 
+	// Get compiler
+	auto compiler = LoadAndGetCompilerSystem();
+	if (!compiler)
+		return 1;
+
+	// Initialize compiler
+	if (!compiler->Initialize())
+	{
+		Debug::PrintError("Compiler initialization failed!");
+		return 1;
+	}
+
+	// Read entry point file
+	auto rvxContent = fs->ReadFile(entryFile);
+	if (rvxContent.empty())
+	{
+		Debug::PrintError("Entry file '{}' is empty or not found!", entryFile);
+		return 1;
+	}
+
+	// Start compiler
+	compiler->Compile(rvxContent);
 
 	return 0;
 }
