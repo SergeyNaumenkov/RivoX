@@ -28,6 +28,7 @@ enum class LexerTokenType
 	LeftBracket, // [
 	RightBracket, // ]
 	Equal, // =
+	Dot, // .
 	Comma, // ,
 	Colon, // :
 	Semicolon, // ;

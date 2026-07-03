@@ -15,17 +15,14 @@
 {
     div()
     {
-        button(class: "button-main-style", onClick: "ChangePageTitle()")
-        {
-            "Press me"
-        }
-
-        Button(){}
-
-        p(class: "text-page-title")
-        {
-            "Title of the page: "
-            {pageTitle}
-        }
+       Button(
+            buttonText: "Hello world, from props!", 
+            buttonTextColor: "red",
+            buttonPadding: "10px",
+            counterText: "Counter: "
+            )
+       {
+            
+       }
     }
 }

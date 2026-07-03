@@ -304,7 +304,7 @@ ASTViewNode* Parser::ParseChildrens()
 
 	viewChilds->tag = tag;
 
-
+	// arguments
 	if (Check(LexerTokenType::LeftParen))
 	{
 		Consume(LexerTokenType::LeftParen);
@@ -315,9 +315,26 @@ ASTViewNode* Parser::ParseChildrens()
 			Consume(LexerTokenType::Colon);
 
 			std::string value;
+
 			if (Check(LexerTokenType::String))
 			{
 				value = Consume(LexerTokenType::String).mToken;
+			}
+			else if (Check(LexerTokenType::LeftBrace))
+			{
+				Consume(LexerTokenType::LeftBrace);
+
+				std::string key2 = Consume(LexerTokenType::Identifier).mToken;
+				while (Check(LexerTokenType::Dot))
+				{
+					Consume(LexerTokenType::Dot);
+					key2 += ".";
+					key2 += Consume(LexerTokenType::Identifier).mToken;
+				}
+
+				Consume(LexerTokenType::RightBrace);
+
+				value = "{" + key2 + "}"; // помечаем как ссылку на binding, чтобы распознать в генераторе
 			}
 
 			viewChilds->props[key] = value;
@@ -358,14 +375,24 @@ ASTViewNode* Parser::ParseChildrens()
 
 			continue;
 		}
-		else if (Check(LexerTokenType::LeftBrace))
+		else if (Check(LexerTokenType::LeftBrace)) // Binding
 		{
 			Consume(LexerTokenType::LeftBrace);
 
 			auto bindingNode = new ASTViewNode();
 			bindingNode->nodeType = ASTViewNodeType::Binding;
 
-			bindingNode->tag = Consume(LexerTokenType::Identifier).mToken;
+			std::string key = Consume(LexerTokenType::Identifier).mToken; // "props"
+
+			// собираем полный путь, если есть точки: props.text -> "props.text"
+			while (Check(LexerTokenType::Dot))
+			{
+				Consume(LexerTokenType::Dot);
+				key += ".";
+				key += Consume(LexerTokenType::Identifier).mToken;
+			}
+
+			bindingNode->tag = key;
 
 			Consume(LexerTokenType::RightBrace);
 

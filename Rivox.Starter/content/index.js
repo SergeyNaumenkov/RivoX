@@ -5,30 +5,18 @@ function render() {
         "tag": "div",
         "props": {},
         "children": [
-            {
-                "tag": "button",
-                "props": {
-                    "class": "button-main-style",
-                    "onClick": "ChangePageTitle()"
-                },
-                "children": [
-                    {
-                        "type": "text",
-                        "value": "Press me"
-                    }
-                ]
-            },
             [
                 {
                     "tag": "button",
                     "props": {
-                        "class": "second-button",
-                        "onClick": "GetFromComponent()"
+                        "color": "red",
+                        "onClick": "GetFromComponent()",
+                        "padding": "10px"
                     },
                     "children": [
                         {
-                            "type": "binding",
-                            "key": "buttonText"
+                            "type": "text",
+                            "value": "Hello world, from props!"
                         }
                     ]
                 },
@@ -38,7 +26,7 @@ function render() {
                     "children": [
                         {
                             "type": "text",
-                            "value": "count: "
+                            "value": "Counter: "
                         },
                         {
                             "type": "binding",
@@ -46,23 +34,7 @@ function render() {
                         }
                     ]
                 }
-            ],
-            {
-                "tag": "p",
-                "props": {
-                    "class": "text-page-title"
-                },
-                "children": [
-                    {
-                        "type": "text",
-                        "value": "Title of the page: "
-                    },
-                    {
-                        "type": "binding",
-                        "key": "pageTitle"
-                    }
-                ]
-            }
+            ]
         ]
     };
 }

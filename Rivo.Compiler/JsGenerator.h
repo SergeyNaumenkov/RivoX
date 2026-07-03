@@ -50,5 +50,8 @@ private:
 	std::string mJavaScriptMergedBundle;
 	std::unordered_map<std::string, RootNode*> mCompiledNodes;
 
+	// props in components
+	std::unordered_map<std::string, std::string> mCurrentProps;
+
 	RootNode* mAstRoot;
 };

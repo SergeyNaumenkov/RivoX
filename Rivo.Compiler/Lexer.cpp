@@ -51,6 +51,8 @@ std::string TokenToString(LexerTokenType type)
 		return "RawBlock";
 	case LexerTokenType::Colon:
 		return "Colon";
+	case LexerTokenType::Dot:
+		return "Dot";
 	default:
 		return "None";
 		break;
@@ -164,7 +166,7 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-	//PrintAllTokens(mTokens);
+	PrintAllTokens(mTokens);
 
 	AddToken(LexerTokenType::EndOfFile, "EOF");
 }
@@ -320,6 +322,10 @@ void Lexer::CheckSingleSymbols(char ch)
 		AddToken(LexerTokenType::Semicolon, ";");
 		Advance();
 		break;
+	case '.':
+		AddToken(LexerTokenType::Dot, ".");
+		Advance();
+		break;
 	case '#':
 		//AddToken(LexerTokenType::Hash, "#");
 		Advance();
@@ -357,6 +363,11 @@ bool Lexer::CheckIdentifier(char ch)
 /// <returns>true or false</returns>
 bool Lexer::CheckNumber(char ch)
 {
+	// Число может начинаться с цифры или с '-', за которым следует цифра.
+	// Одиночная точка БЕЗ цифры перед ней — не число.
+	if (!std::isdigit(ch) && !(ch == '-' && std::isdigit(PeekChar())))
+		return false;
+
 	std::string result;
 	if (PeekChar() == '-')
 		result += Advance();

@@ -97,12 +97,18 @@ json JavaScriptGenerator::ExpandComponents(ASTViewNode* comp)
 		auto root = it->second;
 
 		json nodes = json::array();
+		
+		// Save current props for components
+		auto savedProps = mCurrentProps;
+		mCurrentProps = comp->props;
 
 		for (auto& astChild : root->mViewState->childrens)
 		{
 			auto element = RecursiveViewNodeJson(astChild);
 			nodes.push_back(element);
 		}
+
+		mCurrentProps = savedProps;
 
 		return nodes;
 	}
@@ -149,6 +155,15 @@ json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Binding)
 	{
+		if (viewNode->tag.rfind("props.", 0) == 0)
+		{
+			std::string propKey = viewNode->tag.substr(6);
+			auto propIt = mCurrentProps.find(propKey);
+
+			std::string value = (propIt != mCurrentProps.end()) ? propIt->second : "";
+			return json{ {"type", "text"}, {"value", value} };
+		}
+
 		json node;
 		node["type"] = "binding";
 		node["key"] = viewNode->tag;
@@ -204,7 +219,27 @@ json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 		json props = json::object();
 		for (auto& [key, val] : viewNode->props)
 		{
-			props[key] = val;
+			if (val.size() >= 2 && val.front() == '{' && val.back() == '}')
+			{
+				std::string inner = val.substr(1, val.size() - 2); // убрали { }
+
+				if (inner.rfind("props.", 0) == 0)
+				{
+					std::string propKey = inner.substr(6);
+					auto it = mCurrentProps.find(propKey);
+					props[key] = (it != mCurrentProps.end()) ? it->second : "";
+				}
+				else
+				{
+					// this reference to the usual reactive state as an attribute
+					// is not supported yet, we leave it as a stub
+					props[key] = "";
+				}
+			}
+			else
+			{
+				props[key] = val;
+			}
 		}
 		node["props"] = props;
 

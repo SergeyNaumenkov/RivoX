@@ -8,14 +8,14 @@
 
 @view
 {
-    button(class: "second-button", onClick: "GetFromComponent()")
+    button(onClick: "GetFromComponent()", color: {props.buttonTextColor}, padding: {props.buttonPadding})
     {
-        {buttonText}
+        {props.buttonText}
     }
 
     p()
     {
-        "count: "
+        {props.counterText}
         {counter}
     }
 }
