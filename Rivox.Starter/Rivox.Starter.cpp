@@ -33,8 +33,21 @@ ICompiler* LoadAndGetCompiler()
 	return compiler();
 }
 
-int main()
+int main(int argc, char* argv[])
 {
+	std::string entryPointFile = "content\\index.rvx";
+	for (int i = 0; i < argc; i++)
+	{
+		std::string arg = argv[i];
+		if (arg.substr(1) == "entry")
+		{
+			i++;
+			arg = argv[i];
+			entryPointFile = arg;
+		}
+	}
+	Debug::PrintMessage("Entry point file: {}", entryPointFile);
+
 	char cwd[MAX_PATH];
 	GetCurrentDirectoryA(MAX_PATH, cwd);
 	Debug::PrintMessage("Project path: {}", cwd);
@@ -49,7 +62,7 @@ int main()
 	if (!compiler->Initialize())
 		return 1;
 
-	auto rvxContent = fs->ReadFile("content\\index.rvx");
+	auto rvxContent = fs->ReadFile(entryPointFile);
 	compiler->Compile(rvxContent);
 
 
