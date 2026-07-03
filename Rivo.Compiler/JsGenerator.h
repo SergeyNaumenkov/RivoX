@@ -27,12 +27,18 @@ public:
 	// Initialize
 	bool Initialize(RootNode* root);
 
+	// Set JS bundle from includes
+	void SetJavaScriptBundle(std::string bundle);
+
+	// Set compiled AST from component includes
+	void SetIncludeComponentNodes(std::unordered_map<std::string, RootNode*> nodes);
+
 	// Generate
 	std::string StartGenerator();
 
 private:
-	// Generate variables from state section in AST
-	std::string GenerateState();
+
+	json ExpandComponents(ASTViewNode* comp);
 
 	// Generate render function from view section in AST
 	std::string GenerateRender();
@@ -40,6 +46,9 @@ private:
 
 	// Generate js scripts from script section in AST
 	std::string GenerateScripts();
+
+	std::string mJavaScriptMergedBundle;
+	std::unordered_map<std::string, RootNode*> mCompiledNodes;
 
 	RootNode* mAstRoot;
 };

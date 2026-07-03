@@ -16,6 +16,7 @@
 JavaScriptGenerator::JavaScriptGenerator()
 {
 	mAstRoot = nullptr;
+	mJavaScriptMergedBundle = "";
 }
 
 JavaScriptGenerator::~JavaScriptGenerator()
@@ -41,16 +42,30 @@ bool JavaScriptGenerator::Initialize(RootNode* root)
 }
 
 /// <summary>
+/// Set JS bundle from includes
+/// </summary>
+/// <param name="bundle"></param>
+void JavaScriptGenerator::SetJavaScriptBundle(std::string bundle)
+{
+	mJavaScriptMergedBundle = bundle;
+}
+
+/// <summary>
+/// Set compiled AST from component includes
+/// </summary>
+/// <param name="nodes"></param>
+void JavaScriptGenerator::SetIncludeComponentNodes(std::unordered_map<std::string, RootNode*> nodes)
+{
+	mCompiledNodes = nodes;
+}
+
+/// <summary>
 /// Generate
 /// </summary>
 /// <returns>Compiled JavaScript string based on AST</returns>
 std::string JavaScriptGenerator::StartGenerator()
 {
 	std::string output = "";
-
-	// Generate state
-	// No need more.
-	//output = GenerateState();
 
 	// Generate view
 	output += "\n\n";
@@ -60,38 +75,42 @@ std::string JavaScriptGenerator::StartGenerator()
 	output += "\n";
 	output += GenerateScripts();
 
-	return output;
-}
-
-/// <summary>
-/// Generate variables from state section in AST
-/// </summary>
-/// <returns>Compiled js code</returns>
-std::string JavaScriptGenerator::GenerateState()
-{
-	std::string js = "const state = {\n";
-
-	auto state = mAstRoot->mStateNode;
-	for (auto& [key, value] : state->values)
+	if (mJavaScriptMergedBundle != "")
 	{
-		if (value.type == AstStateNodeValueTypes::String)
-		{
-			js += "\t" + key + ": " + "\"" + value.value + "\",\n";
-		}
-		else if (value.type == AstStateNodeValueTypes::Number)
-		{
-			js += "\t" + key + ": " + "" + value.value + ",\n";
-		}
+		output += "\n" + mJavaScriptMergedBundle;
+		output += "\n";
 	}
 
-	js += "};";
-
-	return js;
+	return output;
 }
 
 void DebugPrintJson(const json& node)
 {
 	Debug::PrintMessage("JSON: \n{}", node.dump(4));
+}
+
+json JavaScriptGenerator::ExpandComponents(ASTViewNode* comp)
+{
+	auto it = mCompiledNodes.find(comp->tag);
+	if (it != mCompiledNodes.end())
+	{
+		auto root = it->second;
+
+		json nodes = json::array();
+
+		for (auto& astChild : root->mViewState->childrens)
+		{
+			auto element = RecursiveViewNodeJson(astChild);
+			nodes.push_back(element);
+		}
+
+		return nodes;
+	}
+	else
+	{
+		Debug::PrintWarning("Tag '{}' is not found in registered component table! Please Check @includes", comp->tag);
+		return json();
+	}
 }
 
 /// <summary>
@@ -170,6 +189,12 @@ json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Element)
 	{
+		// Check component in registed list
+		if (std::isupper(viewNode->tag[0]))
+		{
+			return ExpandComponents(viewNode);
+		}
+
 		json node;
 
 		// tag of element

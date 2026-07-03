@@ -1,0 +1,13 @@
+@view
+{
+    button(class: "second-button", onClick: "IncrementCounter()")
+    {
+        {buttonText}
+    }
+
+    p()
+    {
+        "count: "
+        {counter}
+    }
+}

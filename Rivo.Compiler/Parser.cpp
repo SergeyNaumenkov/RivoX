@@ -13,39 +13,6 @@
 #include "Core/Debug.h"
 #include "Parser.h"
 
-void DebugPrintStateNode(ASTStateNode* node)
-{
-	if (!node)
-	{
-		Debug::PrintWarning("[AST] StateNode is null");
-		return;
-	}
-
-	Debug::PrintMessage("[AST] StateNode ({} variables):", node->values.size());
-	for (auto& [key, val] : node->values)
-	{
-		std::string typeStr;
-		switch (val.type)
-		{
-		case AstStateNodeValueTypes::String:  typeStr = "String";  break;
-		case AstStateNodeValueTypes::Number:  typeStr = "Number";  break;
-			//case AstStateNodeValueTypes::Boolean: typeStr = "Boolean"; break;
-			/*case AstStateNodeValueTypes::Array:
-			{
-				typeStr = "Array[";
-				for (size_t i = 0; i < val.arrayValues.size(); i++)
-				{
-					typeStr += val.arrayValues[i];
-					if (i + 1 < val.arrayValues.size()) typeStr += ", ";
-				}
-				typeStr += "]";
-				break;
-			}*/
-		}
-		Debug::PrintMessage("  {} = {} ({})", key, val.value, typeStr);
-	}
-}
-
 /// <summary>
 /// Print AST Script Node
 /// </summary>
@@ -113,7 +80,6 @@ void DebugPrintAST(RootNode* root)
 
 	Debug::PrintMessage("========== AST TREE ==========");
 
-	DebugPrintStateNode(root->mStateNode);
 	Debug::PrintMessage("------------------------------");
 
 	DebugPrintScriptNode(root->mScriptNode);
@@ -175,14 +141,6 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 
 				rootNode->mIncludeNode = ParseIncludeSection();
 			}
-			// No need more.
-			/*else if (sectionName == "state")
-			{
-				Debug::PrintMessage("Parser: Section 'state' is detected; Starting build AST Tree for this section");
-				rootNode->mStateNode = ParseStateSection();
-
-				continue;
-			}*/
 			else if (sectionName == "script")
 			{
 				Debug::PrintMessage("Parser: Section 'script' is detected; Starting build AST Tree for this section");
@@ -199,7 +157,7 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 		Advance();
 	}
 
-	DebugPrintAST(rootNode);
+	//DebugPrintAST(rootNode);
 
 	return rootNode;
 }
@@ -253,52 +211,6 @@ LexerToken Parser::GetCurrentToken()
 }
 
 /// <summary>
-/// Parse State Section
-/// </summary>
-ASTStateNode* Parser::ParseStateSection()
-{
-	Consume(LexerTokenType::LeftBrace);
-
-	ASTStateNode* node = new ASTStateNode();
-
-	while (!Check(LexerTokenType::RightBrace))
-	{
-		auto key = Consume(LexerTokenType::Identifier).mToken;
-		Consume(LexerTokenType::Equal);
-
-		std::string value;
-		AstStateNodeValues nodeValue = {};
-
-		// Check value type
-		if (Check(LexerTokenType::String))
-		{
-			value = Consume(LexerTokenType::String).mToken;
-
-			nodeValue.value = value;
-			nodeValue.type = AstStateNodeValueTypes::String;
-		}
-		else if (Check(LexerTokenType::Number))
-		{
-			value = Consume(LexerTokenType::Number).mToken;
-
-			nodeValue.value = value;
-			nodeValue.type = AstStateNodeValueTypes::Number;
-		}
-		else
-			Debug::PrintError("Parse: unknown variable type!");
-
-		// Eat ;
-		Consume(LexerTokenType::Semicolon);
-
-		node->values[key] = nodeValue;
-
-		Debug::PrintMessage("Token: {}; value: {}", key, value);
-	}
-
-	return node;
-}
-
-/// <summary>
 /// Parse Include Section
 /// </summary>
 /// <returns></returns>
@@ -307,14 +219,56 @@ ASTIncludesNode* Parser::ParseIncludeSection()
 	Consume(LexerTokenType::LeftBrace);
 	ASTIncludesNode* node = new ASTIncludesNode();
 
-	while (!Check(LexerTokenType::LeftParen))
-		Advance();
+	while (!Check(LexerTokenType::RightBrace))
+	{
+		while (!Check(LexerTokenType::LeftParen))
+			Advance();
 
-	Consume(LexerTokenType::LeftParen);
+		Consume(LexerTokenType::LeftParen);
 
-	node->includePath = Consume(LexerTokenType::String).mToken;
+		// include path
+		auto includePath = Consume(LexerTokenType::String).mToken;
 
-	Consume(LexerTokenType::RightParen);
+		ASTIncludeNode incNode = {};
+
+		auto moveTo = includePath.find_last_of(".");
+		auto ext = includePath.substr(moveTo + 1);
+
+		if (moveTo == std::string::npos)
+		{
+			incNode.type = ASTIncludeType::Unknown;
+		}
+		else
+		{
+			if (ext == "rvx")
+			{
+				incNode.type = ASTIncludeType::Component;
+			}
+			else if (ext == "css")
+			{
+				incNode.type = ASTIncludeType::StyleSheet;
+			}
+			else if (ext == "js")
+			{
+				incNode.type = ASTIncludeType::Script;
+			}
+			else
+			{
+				incNode.type = ASTIncludeType::Unknown;
+			}
+		}
+
+		incNode.path = includePath;
+		node->includes.push_back(incNode);
+
+		Consume(LexerTokenType::RightParen); // )
+		Consume(LexerTokenType::Semicolon); // ;	
+	}
+
+	for (auto& inc : node->includes)
+	{
+		Debug::PrintMessage("Include Path Detect: '{}'", inc.path);
+	}
 
 	return node;
 }
@@ -383,7 +337,7 @@ ASTViewNode* Parser::ParseChildrens()
 		{
 			if (GetCurrentToken().mToken == "if")
 				viewChilds->childrens.push_back(ParseIfSection());
-			else if(GetCurrentToken().mToken == "for")
+			else if (GetCurrentToken().mToken == "for")
 				viewChilds->childrens.push_back(ParseForSection());
 
 			continue;

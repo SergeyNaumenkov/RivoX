@@ -58,7 +58,24 @@ function CreateDOM(dom) {
         return document.createTextNode(dom.value);
     }
 
+    /* 
+        When component is uncluded it is array
+        Create fragment for this component and append all children to this fragment
+    */
+    if (Array.isArray(dom)) {
+        const fragment = document.createDocumentFragment();
 
+        console.log('Create Fragment: ', dom);
+
+        dom.forEach(node => {
+            const el = CreateDOM(node);
+            if (el) {
+                fragment.appendChild(el);
+            }
+        });
+
+        return fragment;
+    }
 
     if (dom.type === 'binding') {
         // Создаем текстовый узел с текущим значением из состояния

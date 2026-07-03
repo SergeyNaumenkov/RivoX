@@ -1,24 +1,44 @@
 @includes
 {
-    #include("Test.rvx");
+    // Components
+    #include("components\\Button.rvx");
+
+    // Styles
+    #include("styles\\ButtonComponent.css");
+    #include("styles\\TextStyle.css");
+
+    // JavaScript includes
+    #include("scripts\\Test.js");
 }
 
 @script
 {
-    const [title, setTitle] = RVX.newState('title', 'Hello RivoX');
-    const [isShow, setIsShow] = RVX.newState('isShow', true);
-    const [items, setItems] = RVX.newState('items', ['One', 'Two', 'Three']);
-
-    function toggle()
+    function Test()
     {
-        setIsShow(!isShow());
+        console.log("Test");
     }
 }
 
 @view
 {
-    div(padding:"20px")
+    div()
     {
-        
+        button(class: "button-main-style", onClick: "ChangePageTitle()")
+        {
+            "Press me"
+        }
+
+        button(onClick: "Test()")
+        {
+            "Test"
+        }
+
+        Button(){}
+
+        p(class: "text-page-title")
+        {
+            "Title of the page: "
+            {pageTitle}
+        }
     }
 }

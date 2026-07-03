@@ -9,20 +9,24 @@
  * Description:
  *		Shared class for rivox source files
  *****************************************************************************/
- 
+
 #include "Core/Debug.h"
 #include "ICompiler.h"
-#include "Core/ServiceLocator.h"
-#include "Core/IFileSystem.h"
 
-// lexer
+ // lexer
 #include "Lexer.h"
 
 // parser
 #include "Parser.h"
 
+// include resolver
+#include "IncludeResolver.h"
+
 // JavaScript generator
 #include "JsGenerator.h"
+
+#include "Core/ServiceLocator.h"
+#include "Core/IFileSystem.h"
 
 bool gWasCreated = false;
 class Compiler : public ICompiler
@@ -41,13 +45,18 @@ public:
 private:
 	Lexer* mLexer;
 	Parser* mParser;
+	IncludeResolver* mIncludeResolver;
 	JavaScriptGenerator* mJSGenerator;
+
+	// Interfaces
+	IFileSystem* mFileSystem;
 };
 
 Compiler::Compiler()
 {
 	mLexer = new Lexer();
 	mParser = new Parser();
+	mIncludeResolver = new IncludeResolver();
 	mJSGenerator = new JavaScriptGenerator();
 }
 
@@ -55,6 +64,7 @@ Compiler::~Compiler()
 {
 	delete mLexer;
 	delete mParser;
+	delete mIncludeResolver;
 	delete mJSGenerator;
 }
 
@@ -64,6 +74,16 @@ Compiler::~Compiler()
 /// <returns>true or false</returns>
 bool Compiler::Initialize()
 {
+	// Get FileSystem
+	std::string fileSystemString = "FileSystem";
+	mFileSystem = ServiceLocator::Instance()->Get<IFileSystem>(fileSystemString);
+	if (!mFileSystem)
+	{
+		Debug::PrintError("[Compiler]: Failed load FileSystem Instance!");
+		return false;
+	}
+
+
 	return true;
 }
 
@@ -82,11 +102,27 @@ std::string Compiler::Compile(std::string& fileContent)
 	// Call parser and pass lexer tokens for building the AST Tree
 	auto rootNode = mParser->Start(tokens);
 
+	// Call include resolver if include was be detect
+	if (rootNode->mIncludeNode)
+	{
+		mIncludeResolver->Resolve(rootNode->mIncludeNode);
+		mIncludeResolver->CompileRVXComponent();
+		mIncludeResolver->MergeStyleSheetFiles();
+		mIncludeResolver->MergeJavaScriptFiles();
+		mIncludeResolver->WriteAll();
+	}
+
 	// Call JavaScript generator and build js sources from AST node
 	mJSGenerator->Initialize(rootNode);
+	mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
+	mJSGenerator->SetIncludeComponentNodes(mIncludeResolver->GetCompiledComponents());
 	auto compiledJS = mJSGenerator->StartGenerator();
 
-	// Build JavaScript compiled file
+	// temp
+	compiledJS += "\n/* Generate DOM when site is loaded */\nconst generatedDOM = CreateDOM(render());\ndocument.getElementById('app').appendChild(generatedDOM);\n";
+
+	// Write JavaScript bundle
+	mFileSystem->WriteFile("content\\index.js", compiledJS);
 
 	return std::string();
 }

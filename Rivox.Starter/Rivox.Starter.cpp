@@ -42,12 +42,16 @@ int main()
 	auto fs = LoadAndGetFileSystem();
 
 	std::string fileSystemString = "FileSystem";
-	ServiceLocator::Register(fileSystemString, fs);
+	ServiceLocator::Instance()->Register(fileSystemString, fs);
 
 	// Get compiler
 	auto compiler = LoadAndGetCompiler();
+	if (!compiler->Initialize())
+		return 1;
 
 	auto rvxContent = fs->ReadFile("content\\index.rvx");
 	compiler->Compile(rvxContent);
 
+
+	return 0;
 }

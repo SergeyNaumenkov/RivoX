@@ -1,76 +1,108 @@
+
+
 function render() {
-    return {
-        "tag": "div",
-        "props": {
-            "padding": "20px"
-        },
-        "children": [
-            {
-                "tag": "p",
-                "props": {
-                    "fontSize": "20px",
-                    "color": "blue"
-                },
-                "children": [
-                    {
-                        "type": "text",
-                        "value": "Title: "
-                    },
-                    {
-                        "type": "binding",
-                        "key": "title"
-                    }
-                ]
+	return {
+    "tag": "div",
+    "props": {},
+    "children": [
+        {
+            "tag": "button",
+            "props": {
+                "class": "button-main-style",
+                "onClick": "ChangePageTitle()"
             },
+            "children": [
+                {
+                    "type": "text",
+                    "value": "Press me"
+                }
+            ]
+        },
+        {
+            "tag": "button",
+            "props": {
+                "onClick": "Test()"
+            },
+            "children": [
+                {
+                    "type": "text",
+                    "value": "Test"
+                }
+            ]
+        },
+        [
             {
                 "tag": "button",
                 "props": {
-                    "onclick": "toggle()"
+                    "class": "second-button",
+                    "onClick": "IncrementCounter()"
                 },
                 "children": [
                     {
-                        "type": "text",
-                        "value": "Toggle list"
+                        "type": "binding",
+                        "key": "buttonText"
                     }
                 ]
             },
             {
-                "type": "if",
-                "condition": "isShow",
+                "tag": "p",
+                "props": {},
                 "children": [
                     {
-                        "type": "for",
-                        "item": "item",
-                        "list": "items",
-                        "children": [
-                            {
-                                "tag": "p",
-                                "props": {
-                                    "fontSize": "16px"
-                                },
-                                "children": [
-                                    {
-                                        "type": "binding",
-                                        "key": "item"
-                                    }
-                                ]
-                            }
-                        ]
+                        "type": "text",
+                        "value": "count: "
+                    },
+                    {
+                        "type": "binding",
+                        "key": "counter"
                     }
                 ]
             }
-        ]
-    };
+        ],
+        {
+            "tag": "p",
+            "props": {
+                "class": "text-page-title"
+            },
+            "children": [
+                {
+                    "type": "text",
+                    "value": "Title of the page: "
+                },
+                {
+                    "type": "binding",
+                    "key": "pageTitle"
+                }
+            ]
+        }
+    ]
+};
 }
 
-const [title, setTitle] = RVX.newState('title', 'Hello RivoX');
-const [isShow, setIsShow] = RVX.newState('isShow', true);
-const [items, setItems] = RVX.newState('items', ['One', 'Two', 'Three']);
+    function Test()
+    {
+        console.log("Test");
+    }
 
-function toggle() {
-    setIsShow(!isShow());
+const [pageTitle, setPageTitle] = RVX.newState('pageTitle', 'Empty title');
+const [buttonText, setButtonText] = RVX.newState('buttonText', 'none');
+const [counter, setCounter] = RVX.newState('counter', 0);
+
+function ChangePageTitle()
+{
+    setPageTitle('Hello RivoX!');
 }
 
+function ChangeButtonText()
+{
+    setButtonText('Its button from component!');
+}
+
+function IncrementCounter()
+{
+    setCounter(counter() + 1);
+    setButtonText('Its button from component!');
+}
 
 
 

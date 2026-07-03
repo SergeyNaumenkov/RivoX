@@ -143,14 +143,17 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\Shared\Compiler\ASTNodes.h" />
     <ClInclude Include="..\Shared\Compiler\ICompiler.h" />
     <ClInclude Include="..\Shared\Compiler\LexerTokens.h" />
+    <ClInclude Include="IncludeResolver.h" />
     <ClInclude Include="JsGenerator.h" />
     <ClInclude Include="Lexer.h" />
     <ClInclude Include="Parser.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp" />
+    <ClCompile Include="IncludeResolver.cpp" />
     <ClCompile Include="JsGenerator.cpp" />
     <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="Parser.cpp" />

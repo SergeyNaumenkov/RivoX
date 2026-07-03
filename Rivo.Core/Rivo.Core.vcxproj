@@ -22,6 +22,7 @@
     <ClCompile Include="Debug.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FileSystemWin.cpp" />
+    <ClCompile Include="ServiceLocator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Core\Debug.h" />

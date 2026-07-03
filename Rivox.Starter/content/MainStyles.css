@@ -1,0 +1,43 @@
+.button-main-style
+{
+    color: red;
+    padding: 20px;
+    border: none;
+    background-color: yellow;
+}
+
+.button-main-style:hover
+{
+    color: blue;
+    padding: 20px;
+    border: none
+}
+
+.second-button
+{
+    margin-left: 20px;
+    padding: 20px;
+    border: none;
+
+    font-size: 20px;
+    background-color: green;
+}
+
+.second-button:hover
+{
+    margin-left: 20px;
+    padding: 20px;
+    border: none;
+
+    font-size: 20px;
+    background-color: orange;
+}
+
+.text-page-title
+{
+    color:red;
+    font-size: 30px;
+    padding: 20px;
+}
+
+

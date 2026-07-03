@@ -12,69 +12,8 @@
 
 #pragma once
 
-#include <vector>
-#include <unordered_map>
+#include "ASTNodes.h"
 #include "LexerTokens.h"
-
-enum class AstStateNodeValueTypes
-{
-	String,
-	Number,
-	Array
-};
-
-struct AstStateNodeValues
-{
-	AstStateNodeValueTypes type;
-	std::string value;
-};
-
-struct ASTStateNode
-{
-	std::unordered_map<std::string, AstStateNodeValues> values;
-};
-
-struct ASTScriptNode
-{
-	std::string scriptBody;
-};
-
-struct ASTIncludesNode
-{
-	std::string includePath;
-};
-
-enum class ASTViewNodeType
-{
-	Element,
-	String,
-	Variable,
-	Binding,
-	If,
-	For
-};
-
-struct ASTViewNode
-{
-	ASTViewNodeType nodeType;
-	std::string tag;
-	std::unordered_map<std::string, std::string> props;
-	std::vector<ASTViewNode*> childrens;
-
-	//  For if block
-	std::string condition;
-
-	std::string item;
-	std::string list;
-};
-
-struct RootNode
-{
-	ASTIncludesNode* mIncludeNode = nullptr;
-	ASTViewNode* mViewState = nullptr;
-	ASTStateNode* mStateNode = nullptr;
-	ASTScriptNode* mScriptNode = nullptr;
-};
 
 class Parser
 {
@@ -102,9 +41,6 @@ protected:
 	LexerToken GetCurrentToken();
 
 	// main
-
-	// Parse State Section
-	ASTStateNode* ParseStateSection();
 
 	// Parse Include Section
 	ASTIncludesNode* ParseIncludeSection();

@@ -164,7 +164,7 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-	PrintAllTokens(mTokens);
+	//PrintAllTokens(mTokens);
 
 	AddToken(LexerTokenType::EndOfFile, "EOF");
 }
@@ -321,7 +321,7 @@ void Lexer::CheckSingleSymbols(char ch)
 		Advance();
 		break;
 	case '#':
-		AddToken(LexerTokenType::Hash, "#");
+		//AddToken(LexerTokenType::Hash, "#");
 		Advance();
 		break;
 	default:
