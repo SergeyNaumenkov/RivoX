@@ -229,5 +229,16 @@ std::string JavaScriptGenerator::GenerateScripts()
 {
 	auto scripts = mAstRoot->mScriptNode;
 	std::string output = scripts ? scripts->scriptBody : "";
+
+	// insert script from compiled components
+	for (auto& cmp : mCompiledNodes)
+	{
+		auto node = cmp.second->mScriptNode;
+		if (node)
+		{
+			output += node->scriptBody + '\n';
+		}
+	}
+	
 	return output;
 }

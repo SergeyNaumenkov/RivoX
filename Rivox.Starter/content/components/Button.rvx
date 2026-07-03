@@ -1,6 +1,14 @@
+@script
+{
+    function GetFromComponent()
+    {
+        console.log("GetFromComponent");
+    }
+}
+
 @view
 {
-    button(class: "second-button", onClick: "IncrementCounter()")
+    button(class: "second-button", onClick: "GetFromComponent()")
     {
         {buttonText}
     }

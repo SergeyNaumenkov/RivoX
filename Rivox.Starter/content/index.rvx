@@ -11,14 +11,6 @@
     #include("scripts\\Test.js");
 }
 
-@script
-{
-    function Test()
-    {
-        console.log("Test");
-    }
-}
-
 @view
 {
     div()
@@ -26,11 +18,6 @@
         button(class: "button-main-style", onClick: "ChangePageTitle()")
         {
             "Press me"
-        }
-
-        button(onClick: "Test()")
-        {
-            "Test"
         }
 
         Button(){}
