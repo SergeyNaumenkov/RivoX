@@ -11,15 +11,25 @@
     #include("scripts\\Test.js");
 }
 
+@script
+{
+    const [buttonText2, setButtonText2] = RVX.newState('buttonText2', 'Button text from reactivity');
+    function Change()
+    {
+        setButtonText2("Button text changed from reactivity");
+    }
+}
+
 @view
 {
     div()
     {
        Button(
-            buttonText: "Hello world, from props!", 
+            buttonText: {buttonText2}, 
             buttonTextColor: "red",
             buttonPadding: "10px",
-            counterText: "Counter: "
+            counterText: "Counter: ",
+            buttonClick: "Change()"
             )
        {
             

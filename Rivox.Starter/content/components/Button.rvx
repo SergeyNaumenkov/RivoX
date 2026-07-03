@@ -8,7 +8,7 @@
 
 @view
 {
-    button(onClick: "GetFromComponent()", color: {props.buttonTextColor}, padding: {props.buttonPadding})
+    button(onClick: {props.buttonClick} color: {props.buttonTextColor}, padding: {props.buttonPadding})
     {
         {props.buttonText}
     }

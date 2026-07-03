@@ -144,6 +144,19 @@ std::string JavaScriptGenerator::GenerateRender()
 	return output;
 }
 
+static json ResolvePropsBindingValue(const std::string& rawValue)
+{
+	// Если значение само обёрнуто в { } — это ссылка на state/props, а не литерал
+	if (rawValue.size() >= 2 && rawValue.front() == '{' && rawValue.back() == '}')
+	{
+		std::string key = rawValue.substr(1, rawValue.size() - 2); // убрали { }
+		return json{ {"type", "binding"}, {"key", key} }; // настоящий реактивный binding
+	}
+
+	// Обычный литерал — как раньше
+	return json{ {"type", "text"}, {"value", rawValue} };
+}
+
 json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 {
 	if (viewNode->nodeType == ASTViewNodeType::String)
@@ -160,14 +173,13 @@ json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 			std::string propKey = viewNode->tag.substr(6);
 			auto propIt = mCurrentProps.find(propKey);
 
-			std::string value = (propIt != mCurrentProps.end()) ? propIt->second : "";
-			return json{ {"type", "text"}, {"value", value} };
+			if (propIt != mCurrentProps.end())
+				return ResolvePropsBindingValue(propIt->second); // <-- вот тут разница
+
+			return json{ {"type", "text"}, {"value", ""} };
 		}
 
-		json node;
-		node["type"] = "binding";
-		node["key"] = viewNode->tag;
-		return node;
+		return json{ {"type", "binding"}, {"key", viewNode->tag} };
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::If)
 	{
