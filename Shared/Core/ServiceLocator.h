@@ -25,9 +25,12 @@ extern "C" { ExportFromDll void* _functionName(){static _class cl; return &cl;}}
 template<class T> ExportFromDll T GetClassFromDll(const char* dll, const char* classFuncName)
 {
 	auto lib = GetModuleHandleA(dll);
-	if (!lib) { lib = LoadLibraryA(dll); 
-    if (!lib) 
-        return nullptr; /*g_loadedDlls.push_back(lib);*/ }
+	if (!lib)
+	{
+		lib = LoadLibraryA(dll);
+		if (!lib)
+			return nullptr;
+	}
 	auto proc = GetProcAddress(lib, classFuncName);
 	return proc ? (T)proc() : nullptr;
 }
@@ -36,45 +39,45 @@ template<class T> ExportFromDll T GetClassFromDll(const char* dll, const char* c
 class ServiceLocator
 {
 public:
-    static ServiceLocator* Instance()
-    {
-        static ServiceLocator* cached = nullptr; 
-        if (!cached)
-        {
-            cached = GetClassFromDll<ServiceLocator*>(RIVOX_CORE_DLL, "GetServiceLocatorInstance");
-        }
-        return cached;
-    }
+	static ServiceLocator* Instance()
+	{
+		static ServiceLocator* cached = nullptr;
+		if (!cached)
+		{
+			cached = GetClassFromDll<ServiceLocator*>(RIVOX_CORE_DLL, "GetServiceLocatorInstance");
+		}
+		return cached;
+	}
 
-    void Register(const std::string& name, void* service)
-    {
-        if (!service)
-        {
-            Debug::PrintError("Failed add '{}' service because its nullptr!", name);
-            return;
-        }
-        mServices[name] = service;
-    }
+	void Register(const std::string& name, void* service)
+	{
+		if (!service)
+		{
+			Debug::PrintError("Failed add '{}' service because its nullptr!", name);
+			return;
+		}
+		mServices[name] = service;
+	}
 
-    template<typename T>
-    T* Get(const std::string& name)
-    {
-        if (name.empty())
-        {
-            Debug::PrintWarning("Failed get '{}' service because service name is zero string!", name);
-            return nullptr;
-        }
+	template<typename T>
+	T* Get(const std::string& name)
+	{
+		if (name.empty())
+		{
+			Debug::PrintWarning("Failed get '{}' service because service name is zero string!", name);
+			return nullptr;
+		}
 
-        auto it = mServices.find(name);
-        if (it == mServices.end())
-        {
-            Debug::PrintError("Service '{}' is not found!", name);
-            return nullptr;
-        }
+		auto it = mServices.find(name);
+		if (it == mServices.end())
+		{
+			Debug::PrintError("Service '{}' is not found!", name);
+			return nullptr;
+		}
 
-        return static_cast<T*>(it->second);
-    }
+		return static_cast<T*>(it->second);
+	}
 
 private:
-    std::unordered_map<std::string, void*> mServices;
+	std::unordered_map<std::string, void*> mServices;
 };

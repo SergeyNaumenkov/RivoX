@@ -27,6 +27,7 @@
 
 #include "Core/ServiceLocator.h"
 #include "Core/IFileSystem.h"
+#include <Exceptions/ParserException.h>
 
 bool gWasCreated = false;
 class Compiler : public ICompiler
@@ -40,7 +41,7 @@ public:
 
 	// Compile source file
 	// output javascript string
-	std::string Compile(std::string& fileContent) override;
+	void Compile(std::string& fileContent) override;
 
 private:
 	Lexer* mLexer;
@@ -54,6 +55,8 @@ private:
 
 Compiler::Compiler()
 {
+	mFileSystem = nullptr;
+
 	mLexer = new Lexer();
 	mParser = new Parser();
 	mIncludeResolver = new IncludeResolver();
@@ -92,39 +95,58 @@ bool Compiler::Initialize()
 /// </summary>
 /// <param name="fileContent">string with content of source file</param>
 /// <returns>javascript compiled string</returns>
-std::string Compiler::Compile(std::string& fileContent)
+void Compiler::Compile(std::string& fileContent)
 {
-	// Call lexer and get tokens from source string
-	mLexer->Initialzie(fileContent);
-	mLexer->StartLexer();
-	auto tokens = mLexer->GetTokens();
-
-	// Call parser and pass lexer tokens for building the AST Tree
-	auto rootNode = mParser->Start(tokens);
-
-	// Call include resolver if include was be detect
-	if (rootNode->mIncludeNode)
+	try
 	{
-		mIncludeResolver->Resolve(rootNode->mIncludeNode);
-		mIncludeResolver->CompileRVXComponent();
-		mIncludeResolver->MergeStyleSheetFiles();
-		mIncludeResolver->MergeJavaScriptFiles();
-		mIncludeResolver->WriteAll();
+		// Call lexer and get tokens from source string
+		mLexer->Initialzie(fileContent);
+		mLexer->StartLexer();
+		auto tokens = mLexer->GetTokens();
+
+		// Call parser and pass lexer tokens for building the AST Tree
+		auto rootNode = mParser->Start(tokens);
+
+		// Call include resolver if include was be detect
+		if (rootNode->mIncludeNode)
+		{
+			// Resolve includes
+			mIncludeResolver->Resolve(rootNode->mIncludeNode);
+
+			// Compile included components
+			mIncludeResolver->CompileRVXComponent();
+
+			// Merge included styles into bundle
+			mIncludeResolver->MergeStyleSheetFiles();
+
+			// Merge included scripts into bundle
+			mIncludeResolver->MergeJavaScriptFiles();
+		}
+
+		// Call JavaScript generator and build js sources from AST node
+		mJSGenerator->Initialize(rootNode);
+		mJSGenerator->SetIncludeComponentNodes(mIncludeResolver->GetCompiledComponents());
+		mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
+
+		// Start generation 
+		auto compiledJS = mJSGenerator->StartGenerator();
+
+		// temp
+		compiledJS +=
+			"\n/* Generate DOM when site is loaded */\n"
+			"const generatedDOM = CreateDOM(render());\n"
+			"document.getElementById('app').appendChild(generatedDOM);\n";
+
+		// Write style bundle
+		mIncludeResolver->WriteStylesBundle();
+
+		// Write JavaScript bundle
+		mFileSystem->WriteFile("content\\index.js", compiledJS);
 	}
-
-	// Call JavaScript generator and build js sources from AST node
-	mJSGenerator->Initialize(rootNode);
-	mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
-	mJSGenerator->SetIncludeComponentNodes(mIncludeResolver->GetCompiledComponents());
-	auto compiledJS = mJSGenerator->StartGenerator();
-
-	// temp
-	compiledJS += "\n/* Generate DOM when site is loaded */\nconst generatedDOM = CreateDOM(render());\ndocument.getElementById('app').appendChild(generatedDOM);\n";
-
-	// Write JavaScript bundle
-	mFileSystem->WriteFile("content\\index.js", compiledJS);
-
-	return std::string();
+	catch (const ParserException& e)
+	{
+		Debug::PrintError("Compile error: {}", e.what());
+	}
 }
 
 extern "C"

@@ -15,6 +15,13 @@
 #include "ASTNodes.h"
 #include "LexerTokens.h"
 
+#include "ParserContext.h"
+
+// Sections
+#include "IncludeParser.h"
+#include "ScriptParser.h"
+#include "ViewParser.h"
+
 class Parser
 {
 public:
@@ -26,38 +33,10 @@ public:
 
 protected:
 
-	// Get current token from vector
-	LexerToken PeekToken();
-
-	// Move token cursor 
-	LexerToken Advance();
-
-	LexerToken Consume(LexerTokenType expectedToken);
-
-	// Check current token
-	bool Check(LexerTokenType type);
-
-	// Get current token
-	LexerToken GetCurrentToken();
-
-	// main
-
-	// Parse Include Section
-	ASTIncludesNode* ParseIncludeSection();
-
-	// Parse View Section
-	ASTViewNode* ParseViewSection();
-
-	// Parse View childrens 
-	ASTViewNode* ParseChildrens();
-
-	// Parse if section
-	ASTViewNode* ParseIfSection();
-
-	// Parse for section
-	ASTViewNode* ParseForSection();
-
 private:
-	std::vector<LexerToken> mLexerTokens;
-	int mCurrentIndex;
+	ParserContext mParserCtx;
+
+	ScriptParser mScriptSectionParser;
+	IncludeParser mIncludeParser;
+	ViewParser mViewParser;
 };

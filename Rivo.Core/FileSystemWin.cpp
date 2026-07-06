@@ -138,3 +138,28 @@ bool FileSystemWin::IsFileExists(const std::string& path)
 	auto at = GetFileAttributesA(path.c_str());
 	return at != INVALID_FILE_ATTRIBUTES;
 }
+
+/// <summary>
+/// Create directory
+/// </summary>
+/// <param name="directoryName"></param>
+/// <returns></returns>
+bool FileSystemWin::CreateDirectory(std::string directoryName)
+{
+	auto isCreated = ::CreateDirectoryA(directoryName.c_str(), nullptr);
+	if (!isCreated)
+	{
+		auto error = GetLastError();
+
+		if (error == ERROR_ALREADY_EXISTS)
+		{
+			Debug::PrintWarning("Directory '{}' already exists!", directoryName);
+			return true; 
+		}
+
+		Debug::PrintError("Failed to create directory '{}', error code: {}", directoryName, error);
+		return false;
+	}
+
+	return true;
+}

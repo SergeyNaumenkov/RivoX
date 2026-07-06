@@ -23,6 +23,6 @@ public:
 
 	// Compile source file
 	// output javascript string
-	virtual std::string Compile(std::string& fileContent) = 0;
+	virtual void Compile(std::string& fileContent) = 0;
 
 };

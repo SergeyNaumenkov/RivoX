@@ -166,7 +166,7 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-	PrintAllTokens(mTokens);
+	//PrintAllTokens(mTokens);
 
 	AddToken(LexerTokenType::EndOfFile, "EOF");
 }
@@ -189,7 +189,19 @@ char Lexer::Advance()
 	if (mCursorPosition >= mSourceString.size())
 		return '\0';
 
-	return mSourceString[mCursorPosition++];
+	char ch = mSourceString[mCursorPosition++];
+
+	if (ch == '\n')
+	{
+		mLine++;
+		mCurrentColumn = 1;
+	}
+	else
+	{
+		mCurrentColumn++;
+	}
+
+	return ch;
 }
 
 /// <summary>
@@ -279,7 +291,7 @@ std::string Lexer::ReadWhile()
 /// <param name="tokenValue">Value of token</param>
 void Lexer::AddToken(LexerTokenType tokenType, std::string tokenValue)
 {
-	mTokens.push_back(LexerToken(tokenType, tokenValue));
+	mTokens.push_back(LexerToken(tokenType, tokenValue, mLine, mCurrentColumn));
 }
 
 /// <summary>

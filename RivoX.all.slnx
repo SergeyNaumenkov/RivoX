@@ -11,4 +11,7 @@
     <Project Path="Rivox.Starter/Rivox.Starter.vcxproj" Id="48cd5b7a-9f71-422b-8cc3-37581bdacc00" />
   </Folder>
   <Folder Name="/Tests/" />
+  <Folder Name="/Utils/">
+    <Project Path="RivoX.Scaffold/RivoX.Scaffold.vcxproj" Id="8f79cd02-98af-46c4-a382-465c46b85293" />
+  </Folder>
 </Solution>

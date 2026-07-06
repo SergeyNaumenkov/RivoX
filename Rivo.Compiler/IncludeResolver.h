@@ -43,7 +43,7 @@ public:
 	std::unordered_map<std::string, RootNode*> GetCompiledComponents();
 
 	// Write all resolved content
-	void WriteAll();
+	void WriteStylesBundle();
 
 private:
 

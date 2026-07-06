@@ -29,4 +29,7 @@ public:
 	// Check for exist file
 	virtual bool IsFileExists(const std::string& path) = 0;
 
+	// Create directory
+	virtual bool CreateDirectory(std::string directoryName) = 0;
+
 };

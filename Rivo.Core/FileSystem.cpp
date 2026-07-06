@@ -13,11 +13,12 @@
 #include "FileSystemWin.h"
 #include "IFileSystem.h"
 
-
+// Export function for creating a FileSystem
 extern "C"
 {
 	__declspec(dllexport) IFileSystem* CreateFileSystem()
 	{
+		// Now only Windows support
 		return new FileSystemWin();
 	}
 }

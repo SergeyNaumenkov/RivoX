@@ -40,18 +40,20 @@ enum class LexerTokenType
 
 struct LexerToken
 {
-	LexerToken(LexerTokenType type, std::string& tokenValue)
+	LexerToken(LexerTokenType type, std::string& tokenValue, int line = 0, int column = 0)
+		: mTokenType(type), mToken(tokenValue), mLine(line), mColumn(column)
 	{
-		mTokenType = type;
-		mToken = tokenValue;
 	}
 
 	LexerToken()
+		: mTokenType(LexerTokenType::None), mToken(""), mLine(0), mColumn(0)
 	{
-		mTokenType = LexerTokenType::None;
-		mToken = "";
 	}
 
 	LexerTokenType mTokenType;
 	std::string mToken;
+
+	// For debug errors
+	int mLine;
+	int mColumn;
 };

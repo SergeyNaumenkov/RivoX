@@ -162,7 +162,6 @@ void IncludeResolver::CompileRVXComponent()
 		auto f = path.find_last_of('\\');
 		auto s = path.find_last_of('.');
 
-		// защита на случай если слэша нет (относительный путь без папки)
 		size_t start = (f == std::string::npos) ? 0 : f + 1;
 
 		auto componentName = path.substr(start, s - start);
@@ -173,7 +172,7 @@ void IncludeResolver::CompileRVXComponent()
 /// <summary>
 /// Write all resolved content
 /// </summary>
-void IncludeResolver::WriteAll()
+void IncludeResolver::WriteStylesBundle()
 {
 	std::string basePath = "content\\";
 

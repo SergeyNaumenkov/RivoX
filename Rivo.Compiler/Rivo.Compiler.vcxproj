@@ -146,17 +146,26 @@
     <ClInclude Include="..\Shared\Compiler\ASTNodes.h" />
     <ClInclude Include="..\Shared\Compiler\ICompiler.h" />
     <ClInclude Include="..\Shared\Compiler\LexerTokens.h" />
+    <ClInclude Include="..\Shared\Exceptions\ParserException.h" />
+    <ClInclude Include="IncludeParser.h" />
     <ClInclude Include="IncludeResolver.h" />
     <ClInclude Include="JsGenerator.h" />
     <ClInclude Include="Lexer.h" />
     <ClInclude Include="Parser.h" />
+    <ClInclude Include="ParserContext.h" />
+    <ClInclude Include="ScriptParser.h" />
+    <ClInclude Include="ViewParser.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp" />
+    <ClCompile Include="IncludeParser.cpp" />
     <ClCompile Include="IncludeResolver.cpp" />
     <ClCompile Include="JsGenerator.cpp" />
     <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="Parser.cpp" />
+    <ClCompile Include="ParserContext.cpp" />
+    <ClCompile Include="ScriptParser.cpp" />
+    <ClCompile Include="ViewParser.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

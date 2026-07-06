@@ -31,6 +31,15 @@
     <Filter Include="Source Files\Resolver">
       <UniqueIdentifier>{f224407c-050d-4128-b2ea-3c424f96614e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Exceptions">
+      <UniqueIdentifier>{21ed8156-c939-40aa-9219-88af8d60071d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Parser\Sections">
+      <UniqueIdentifier>{faea19c8-d539-4d86-8279-4f48f2e133b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Parser\Context">
+      <UniqueIdentifier>{3fbed170-bb7c-4756-9536-2a99b51d5ff1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -54,6 +63,21 @@
     <ClInclude Include="..\Shared\Compiler\ASTNodes.h">
       <Filter>Source Files\Parser</Filter>
     </ClInclude>
+    <ClInclude Include="..\Shared\Exceptions\ParserException.h">
+      <Filter>Source Files\Exceptions</Filter>
+    </ClInclude>
+    <ClInclude Include="ScriptParser.h">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="ParserContext.h">
+      <Filter>Source Files\Parser\Context</Filter>
+    </ClInclude>
+    <ClInclude Include="IncludeParser.h">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewParser.h">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -70,6 +94,18 @@
     </ClCompile>
     <ClCompile Include="IncludeResolver.cpp">
       <Filter>Source Files\Resolver</Filter>
+    </ClCompile>
+    <ClCompile Include="ScriptParser.cpp">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="ParserContext.cpp">
+      <Filter>Source Files\Parser\Context</Filter>
+    </ClCompile>
+    <ClCompile Include="IncludeParser.cpp">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewParser.cpp">
+      <Filter>Source Files\Parser\Sections</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -19,6 +19,8 @@
 
 #include "Compiler/ICompiler.h"
 
+#include "Scaffold/IScaffold.h"
+
 namespace StartConstants
 {
 	// name of core dll
@@ -34,6 +36,7 @@ namespace StartConstants
 /// <returns>Pointer on the IFileSystem implements</returns>
 static IFileSystem* LoadAndGetFileSystem()
 {
+	// Load dll
 	auto dll = LoadLibraryA(StartConstants::kCoreDllName);
 	if (!dll)
 	{
@@ -41,6 +44,7 @@ static IFileSystem* LoadAndGetFileSystem()
 		return nullptr;
 	}
 
+	// Get function from virtual address table in dll
 	auto createFileSystemFn = reinterpret_cast<IFileSystem * (*)()>(GetProcAddress(dll, "CreateFileSystem"));
 	if (!createFileSystemFn)
 	{
@@ -116,6 +120,14 @@ int main(int argc, char* argv[])
 
 	// Save FileSystem in ServiceLocator
 	ServiceLocator::Instance()->Register(StartConstants::kFileSystemServiceName, fs);
+
+/*	// Load scaffold
+	auto scLib = LoadLibraryA("Rivox.Scaffold.dll");
+	auto scEntryPoint = reinterpret_cast<IScaffold * (*)()>(GetProcAddress(scLib, "GetRivoxScaffold"))();
+	scEntryPoint->CreateProject("TestApp");
+
+	return 0;*/
+
 
 	// Get compiler
 	auto compiler = LoadAndGetCompilerSystem();

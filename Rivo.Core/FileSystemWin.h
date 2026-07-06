@@ -30,6 +30,9 @@ public:
 	// Check for exist file
 	bool IsFileExists(const std::string& path) override;
 
+	// Create directory
+	bool CreateDirectory(std::string directoryName) override;
+
 private:
 
 };

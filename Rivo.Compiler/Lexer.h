@@ -77,6 +77,7 @@ protected:
 private:
 	std::string mSourceString;
 	int mLine;
+	int mCurrentColumn;
 	int mCursorPosition;
 
 	std::vector<LexerToken> mTokens;
