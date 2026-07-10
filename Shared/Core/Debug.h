@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include <windows.h>
 #include <format>
 #include <string>
 
@@ -25,7 +26,7 @@ public:
 		auto formattedString = std::vformat(str, std::make_format_args(args...));
 
 		// send to system console
-		Print(formattedString, "Message");
+		Print(formattedString, LogLevel::Message);
 	}
 
 	template<typename... Args>
@@ -35,7 +36,7 @@ public:
 		auto formattedString = std::vformat(str, std::make_format_args(args...));
 
 		// send to system console
-		Print(formattedString, "Warning");
+		Print(formattedString, LogLevel::Warning);
 	}
 
 	template<typename... Args>
@@ -45,16 +46,43 @@ public:
 		auto formattedString = std::vformat(str, std::make_format_args(args...));
 
 		// send to system console
-		Print(formattedString, "Error");
-	}
-
-protected:
-
-	static void Print(const std::string finalString, const std::string tag)
-	{
-		printf("[%s]: %s\n", tag.c_str(), finalString.c_str());
+		Print(formattedString, LogLevel::Error);
 	}
 
 private:
 
+	enum class LogLevel
+	{
+		Message,
+		Warning,
+		Error
+	};
+
+	static void Print(const std::string finalString, LogLevel level)
+	{
+		if(level == LogLevel::Warning)
+			printf("\033[33m");
+		else if (level == LogLevel::Error)
+			printf("\033[31m");
+
+		printf("[%s]: %s\n", LogLevelToString(level).c_str(), finalString.c_str());
+
+		// Reset color 
+		printf("\033[0m");
+	}
+
+	static std::string LogLevelToString(LogLevel level)
+	{
+		switch (level)
+		{
+		case Debug::LogLevel::Message:
+			return "Message";
+		case Debug::LogLevel::Warning:
+			return "Warning";
+		case Debug::LogLevel::Error:
+			return "Error";
+		default:
+			return "Message";
+		}
+	}
 };

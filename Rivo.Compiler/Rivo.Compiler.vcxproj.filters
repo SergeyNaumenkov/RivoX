@@ -40,6 +40,18 @@
     <Filter Include="Source Files\Parser\Context">
       <UniqueIdentifier>{3fbed170-bb7c-4756-9536-2a99b51d5ff1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Parser\Debug">
+      <UniqueIdentifier>{25de079a-778d-4aca-845b-48000037339c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Parser\Html">
+      <UniqueIdentifier>{528ade84-aaa0-48f4-895c-1b7085acfa86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Analysis">
+      <UniqueIdentifier>{291090c2-8dc1-44c5-95ad-a896e4c82e8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Exceptions\Enums">
+      <UniqueIdentifier>{4477b2a5-1219-4d61-bbf8-fc300423cd15}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -78,6 +90,24 @@
     <ClInclude Include="ViewParser.h">
       <Filter>Source Files\Parser\Sections</Filter>
     </ClInclude>
+    <ClInclude Include="ParserDebugUtils.h">
+      <Filter>Source Files\Parser\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="HtmlUtils.h">
+      <Filter>Source Files\Parser\Html</Filter>
+    </ClInclude>
+    <ClInclude Include="SemanticAnalysis.h">
+      <Filter>Source Files\Analysis</Filter>
+    </ClInclude>
+    <ClInclude Include="CompilerException.h">
+      <Filter>Source Files\Exceptions</Filter>
+    </ClInclude>
+    <ClInclude Include="SemanticException.h">
+      <Filter>Source Files\Exceptions</Filter>
+    </ClInclude>
+    <ClInclude Include="SemanticErrorCodes.h">
+      <Filter>Source Files\Exceptions\Enums</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -106,6 +136,15 @@
     </ClCompile>
     <ClCompile Include="ViewParser.cpp">
       <Filter>Source Files\Parser\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="ParserDebugUtils.cpp">
+      <Filter>Source Files\Parser\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="HtmlUtils.cpp">
+      <Filter>Source Files\Parser\Html</Filter>
+    </ClCompile>
+    <ClCompile Include="SemanticAnalysis.cpp">
+      <Filter>Source Files\Analysis</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -12,35 +12,42 @@
 
 #pragma once
 
-#include <exception>
-#include <string>
+#include "CompilerException.h"
 
-class ParserException : public std::exception
+
+class ParserException : public CompilerException
 {
 public:
-	ParserException(std::string message, int line, int column)
-	{
-		mMessage = message;
-		mLine = line;
-		mColumn = column;
 
-		mMessage = "Parse error at line " + std::to_string(line) + ", column " + std::to_string(column) + ": " + message;
+	ParserException(const std::string& message, int line, int column)
+		:
+		CompilerException(
+			"Parse error at line "
+			+ std::to_string(line)
+			+ ", column "
+			+ std::to_string(column)
+			+ ": "
+			+ message
+		),
+
+		mLine(line),
+		mColumn(column)
+	{
+
 	}
 
-	const char* what() const noexcept override { return mMessage.c_str(); }
-
-	const std::string& GetExceptionMessage() const
+	int GetLine() const
 	{
-		return mMessage;
+		return mLine;
 	}
 
-	~ParserException()
+	int GetColumn() const
 	{
-
+		return mColumn;
 	}
 
 private:
-	std::string mMessage;
+
 	int mLine;
 	int mColumn;
 };

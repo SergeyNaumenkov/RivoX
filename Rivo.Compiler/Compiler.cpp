@@ -27,7 +27,8 @@
 
 #include "Core/ServiceLocator.h"
 #include "Core/IFileSystem.h"
-#include <Exceptions/ParserException.h>
+
+#include "Exceptions/ParserException.h"
 
 bool gWasCreated = false;
 class Compiler : public ICompiler
@@ -49,6 +50,8 @@ private:
 	IncludeResolver* mIncludeResolver;
 	JavaScriptGenerator* mJSGenerator;
 
+	SemanticAnalysis* mSemanticAnalysis;
+
 	// Interfaces
 	IFileSystem* mFileSystem;
 };
@@ -61,6 +64,8 @@ Compiler::Compiler()
 	mParser = new Parser();
 	mIncludeResolver = new IncludeResolver();
 	mJSGenerator = new JavaScriptGenerator();
+
+	mSemanticAnalysis = new SemanticAnalysis();
 }
 
 Compiler::~Compiler()
@@ -69,6 +74,8 @@ Compiler::~Compiler()
 	delete mParser;
 	delete mIncludeResolver;
 	delete mJSGenerator;
+
+	delete mSemanticAnalysis;
 }
 
 /// <summary>
@@ -128,6 +135,9 @@ void Compiler::Compile(std::string& fileContent)
 		mJSGenerator->SetIncludeComponentNodes(mIncludeResolver->GetCompiledComponents());
 		mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
 
+		// Start semantic analysis
+		mSemanticAnalysis->StartAnalysis(rootNode);
+
 		// Start generation 
 		auto compiledJS = mJSGenerator->StartGenerator();
 
@@ -143,9 +153,9 @@ void Compiler::Compile(std::string& fileContent)
 		// Write JavaScript bundle
 		mFileSystem->WriteFile("content\\index.js", compiledJS);
 	}
-	catch (const ParserException& e)
+	catch (const CompilerException& e)
 	{
-		Debug::PrintError("Compile error: {}", e.what());
+		Debug::PrintError("{}", e.what());
 	}
 }
 

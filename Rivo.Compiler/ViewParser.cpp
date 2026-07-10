@@ -12,6 +12,12 @@
 
 #include "ViewParser.h"
 
+// Core
+#include "Core/Debug.h"
+
+// utils
+#include "HtmlUtils.h"
+
 ViewParser::ViewParser()
 {
 }
@@ -62,6 +68,11 @@ ASTViewNode* ViewParser::ParseViewChildrens(ParserContext& ctx)
 	ctx.Consume(LexerTokenType::LeftBrace);
 
 	// Parse all
+	if (RivoX::HtmlUtils::IsVoidTag(viewChilds->tag) && viewChilds->childrens.size() > 0)
+	{
+		Debug::PrintError("Void element '{}' cannot contain children!", viewChilds->tag);
+		return nullptr;
+	}
 	ParseElementChildrens(ctx, viewChilds);
 
 	// Eat }
@@ -178,7 +189,7 @@ void ViewParser::ParseElementChildrens(ParserContext& ctx, ASTViewNode*& view)
 			bindingNode->nodeType = ASTViewNodeType::Binding;
 
 			// Get binding key name
-			std::string key = ctx.Consume(LexerTokenType::Identifier).mToken; // "props"
+			std::string key = ctx.Consume(LexerTokenType::Identifier).mToken;
 
 			// props.
 			while (ctx.Check(LexerTokenType::Dot))
@@ -200,9 +211,6 @@ void ViewParser::ParseElementChildrens(ParserContext& ctx, ASTViewNode*& view)
 
 		ctx.Advance();
 	}
-
-	// Eat }
-	ctx.Consume(LexerTokenType::RightBrace);
 }
 
 /// <summary>

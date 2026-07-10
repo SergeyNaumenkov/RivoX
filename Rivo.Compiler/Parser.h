@@ -22,6 +22,9 @@
 #include "ScriptParser.h"
 #include "ViewParser.h"
 
+// Analysis
+#include "SemanticAnalysis.h"
+
 class Parser
 {
 public:

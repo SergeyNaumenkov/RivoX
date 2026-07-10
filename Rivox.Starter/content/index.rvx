@@ -1,38 +1,14 @@
 @includes
 {
-    // Components
-    #include("components\\Button.rvx");
-
-    // Styles
-    #include("styles\\ButtonComponent.css");
-    #include("styles\\TextStyle.css");
-
-    // JavaScript includes
-    #include("scripts\\Test.js");
-}
-
-@script
-{
-    const [buttonText2, setButtonText2] = RVX.newState('buttonText2', 'Button text from reactivity');
-    function Change()
-    {
-        setButtonText2("Button text changed from reactivity");
-    }
+    
 }
 
 @view
 {
     div()
     {
-       Button(
-            buttonText: {buttonText2}, 
-            buttonTextColor: "red",
-            buttonPadding: "10px",
-            counterText: "Counter: ",
-            buttonClick: "Change()"
-            )
-       {
-            
-       }
+        input(placeholder:"Test placeholder")
+        {
+        }
     }
 }
