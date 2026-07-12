@@ -8,7 +8,7 @@
     <Project Path="Rivo.Core/Rivo.Core.vcxproj" Id="f95a5fbc-bedf-4cf7-bc8b-3e889da918ba" />
   </Folder>
   <Folder Name="/Dev/">
-    <Project Path="Rivox.Starter/Rivox.Starter.vcxproj" Id="48cd5b7a-9f71-422b-8cc3-37581bdacc00" />
+    <Project Path="Rivox/Rivox.vcxproj" Id="31d5cd15-224c-4a0e-9623-ee14446723d5" />
   </Folder>
   <Folder Name="/Tests/" />
   <Folder Name="/Utils/">

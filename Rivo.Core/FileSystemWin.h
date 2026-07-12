@@ -25,13 +25,16 @@ public:
 	std::string ReadFile(const std::string& path) override;
 
 	// Write content into file
-	void WriteFile(const std::string& path, const std::string& content) override;
+	bool WriteFile(const std::string& path, const std::string& content) override;
 
 	// Check for exist file
 	bool IsFileExists(const std::string& path) override;
 
 	// Create directory
 	bool CreateDirectory(std::string directoryName) override;
+
+	// Get current directory
+	std::string GetCurrentDirectory() override;
 
 private:
 

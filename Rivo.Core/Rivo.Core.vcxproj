@@ -28,6 +28,7 @@
     <ClInclude Include="..\Shared\Core\Debug.h" />
     <ClInclude Include="..\Shared\Core\IFileSystem.h" />
     <ClInclude Include="..\Shared\Core\ServiceLocator.h" />
+    <ClInclude Include="..\Shared\Core\StopWatch.h" />
     <ClInclude Include="FileSystemWin.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

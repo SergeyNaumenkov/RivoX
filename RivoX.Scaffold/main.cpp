@@ -11,10 +11,13 @@
  *****************************************************************************/
 
 #include <vector>
+#include <filesystem>
 
 #include "IScaffold.h"
-#include <Core/ServiceLocator.h>
-#include <Core/IFileSystem.h>
+#include "Core/ServiceLocator.h"
+#include "Core/IFileSystem.h"
+
+#include "ProjectWritter.h"
 
 class RivoxScaffoldProject : public IScaffold
 {
@@ -26,7 +29,7 @@ public:
 	void CreateProject(std::string projectName) override;
 
 private:
-
+	ProjectWritter mProjectWritter;
 };
 
 RivoxScaffoldProject::RivoxScaffoldProject()
@@ -39,27 +42,6 @@ RivoxScaffoldProject::~RivoxScaffoldProject()
 
 }
 
-std::string htmlTemplate = R"(
-<!DOCTYPE html>
-<html lang="en">
-<head >
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{Title_Project_Name}}</title>
-
-    <link rel="stylesheet" href="MainStyles.css">
-</head>
-<body>
-
-    <div id="app">
-    </div>
-    
-</body>
-<script src="rivox.main.js"></script>
-<script src="index.js"></script>
-</html>
-)";
-
 /// <summary>
 /// Create project 
 /// </summary>
@@ -69,27 +51,31 @@ void RivoxScaffoldProject::CreateProject(std::string projectName)
 	// Get file system
 	std::string fileSystemString = "FileSystem";
 	auto fs = ServiceLocator::Instance()->Get<IFileSystem>(fileSystemString);
+	auto curDir = fs->GetCurrentDirectory();
 
-	std::vector<std::string> subFolders{ "\\scripts\\", "\\styles\\", "\\components\\" };
-
-	auto isCreated = fs->CreateDirectory(projectName);
-	if (!isCreated)
-	{
+	if (!mProjectWritter.Initialize(projectName))
 		return;
-	}
 
-	// Create subfolders
-	for (auto& folderName : subFolders)
-	{
-		isCreated = fs->CreateDirectory(projectName + folderName);
-		if (!isCreated)
-		{
-			return;
-		}
+	if (!mProjectWritter.CreateAllPaths())
+		return;
 
-		// Create file
-		fs->WriteFile(projectName + folderName + "\\index.html", htmlTemplate);
-	}
+	// Write config
+	if (!mProjectWritter.WriteConfigFile())
+		return;
+
+	// Write rivox lib
+	if (!mProjectWritter.WriteRVXLib())
+		return;
+
+	// Write html template
+	if (!mProjectWritter.WriteHTMLTemplate())
+		return;
+
+	// Write rivox template
+	if (!mProjectWritter.WriteRVXTemplate())
+		return;
+
+	Debug::PrintMessage("Project '{}' was created! Type 'rivox run' for build and run project", projectName);
 }
 
 extern "C"

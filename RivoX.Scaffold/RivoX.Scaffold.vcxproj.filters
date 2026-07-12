@@ -16,15 +16,27 @@
     <Filter Include="Source Files\Interfaces">
       <UniqueIdentifier>{81fea1b9-8ad9-4d74-a3b7-a44c80a65249}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Utils">
+      <UniqueIdentifier>{051d2155-5d62-4451-a644-8fce3854f1c8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="ProjectWritter.cpp">
+      <Filter>Source Files\Utils</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Scaffold\IScaffold.h">
       <Filter>Source Files\Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="templates.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ProjectWritter.h">
+      <Filter>Source Files\Utils</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

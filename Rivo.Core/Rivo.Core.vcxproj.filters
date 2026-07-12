@@ -25,6 +25,9 @@
     <Filter Include="Source Files\Services">
       <UniqueIdentifier>{e20ca598-21e7-457b-a819-05c653b3eec9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Timers">
+      <UniqueIdentifier>{4fefb527-d0e7-410d-b8a2-bb9a5190e0be}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Debug.cpp">
@@ -52,6 +55,9 @@
     </ClInclude>
     <ClInclude Include="..\Shared\Core\ServiceLocator.h">
       <Filter>Source Files\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Shared\Core\StopWatch.h">
+      <Filter>Source Files\Timers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

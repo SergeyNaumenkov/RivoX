@@ -99,7 +99,7 @@ std::string FileSystemWin::ReadFile(const std::string& path)
 /// </summary>
 /// <param name="path">Path to file</param>
 /// <param name="content">Content for write into file</param>
-void FileSystemWin::WriteFile(const std::string& path, const std::string& content)
+bool FileSystemWin::WriteFile(const std::string& path, const std::string& content)
 {
 	// Try to open file
 	FileHandler file = CreateFileA(
@@ -115,7 +115,7 @@ void FileSystemWin::WriteFile(const std::string& path, const std::string& conten
 	if (file.handle == INVALID_HANDLE_VALUE)
 	{
 		Debug::PrintError("Failed open '{}' file!", path.c_str());
-		return;
+		return false;
 	}
 
 	// Try to write
@@ -124,8 +124,10 @@ void FileSystemWin::WriteFile(const std::string& path, const std::string& conten
 	if (!res)
 	{
 		Debug::PrintError("Failed write content into '{}'! Win Error: {}", path, GetLastError());
-		return;
+		return false;
 	}
+
+	return true;
 }
 
 /// <summary>
@@ -162,4 +164,21 @@ bool FileSystemWin::CreateDirectory(std::string directoryName)
 	}
 
 	return true;
+}
+
+/// <summary>
+/// Get current directory
+/// </summary>
+/// <returns>string of current directory path</returns>
+std::string FileSystemWin::GetCurrentDirectory()
+{
+	char buffer[MAX_PATH];
+	auto len = ::GetCurrentDirectoryA(MAX_PATH, buffer);
+	if (len == 0)
+	{
+		Debug::PrintError("Failed get current directory!");
+		return "";
+	}
+
+	return std::string(buffer, len);
 }

@@ -24,12 +24,15 @@ public:
 	virtual std::string ReadFile(const std::string& path) = 0;
 
 	// Write content into file
-	virtual void WriteFile(const std::string& path, const std::string& content) = 0;
+	virtual bool WriteFile(const std::string& path, const std::string& content) = 0;
 
 	// Check for exist file
 	virtual bool IsFileExists(const std::string& path) = 0;
 
 	// Create directory
 	virtual bool CreateDirectory(std::string directoryName) = 0;
+
+	// Get current directory
+	virtual std::string GetCurrentDirectory() = 0;
 
 };
