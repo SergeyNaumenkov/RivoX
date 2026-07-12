@@ -12,6 +12,7 @@
  *****************************************************************************/
 
 #include <Windows.h>
+#include <filesystem>
 
 #include "FileSystemWin.h"
 #include "Debug.h"
@@ -164,6 +165,17 @@ bool FileSystemWin::CreateDirectory(std::string directoryName)
 	}
 
 	return true;
+}
+
+/// <summary>
+/// Check for exist directory
+/// </summary>
+/// <param name="path"></param>
+/// <returns></returns>
+bool FileSystemWin::IsDirectoryExists(const std::string& path)
+{
+	std::error_code rc;
+	return std::filesystem::exists(path,rc) && std::filesystem::is_directory(path,rc);
 }
 
 /// <summary>

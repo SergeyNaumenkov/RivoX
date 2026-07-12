@@ -11,7 +11,6 @@
  *****************************************************************************/
 
 #include <vector>
-#include <filesystem>
 
 #include "IScaffold.h"
 #include "Core/ServiceLocator.h"
@@ -52,6 +51,12 @@ void RivoxScaffoldProject::CreateProject(std::string projectName)
 	std::string fileSystemString = "FileSystem";
 	auto fs = ServiceLocator::Instance()->Get<IFileSystem>(fileSystemString);
 	auto curDir = fs->GetCurrentDirectory();
+
+	if (fs->IsDirectoryExists(projectName))
+	{
+		Debug::PrintError("Failed create project '{}' because a project with that name already exists.", projectName);
+		return;
+	}
 
 	if (!mProjectWritter.Initialize(projectName))
 		return;

@@ -33,6 +33,9 @@ public:
 	// Create directory
 	bool CreateDirectory(std::string directoryName) override;
 
+	// Check for exist directory
+	bool IsDirectoryExists(const std::string& path) override;
+
 	// Get current directory
 	std::string GetCurrentDirectory() override;
 

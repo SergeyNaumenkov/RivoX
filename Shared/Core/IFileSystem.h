@@ -32,6 +32,9 @@ public:
 	// Create directory
 	virtual bool CreateDirectory(std::string directoryName) = 0;
 
+	// Check for exist directory
+	virtual bool IsDirectoryExists(const std::string& path) = 0;
+
 	// Get current directory
 	virtual std::string GetCurrentDirectory() = 0;
 
