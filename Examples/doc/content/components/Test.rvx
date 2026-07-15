@@ -1,0 +1,12 @@
+
+
+@view
+{
+    div()
+    {
+        p()
+        {
+           "Second Component!"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+
+
+@view
+{
+    div()
+    {
+        p(color: props.color, fontSize: props.fntSize)
+        {
+            props.text
+        }
+    }
+}

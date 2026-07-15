@@ -39,4 +39,7 @@ private:
 
 	// Parse for section
 	ASTViewNode* ParseForSection(ParserContext& ctx, ASTViewNode*& view);
+
+	// Parse inline component
+	ASTViewNode* ParseInlineComponent(ParserContext& ctx, ASTViewNode*& view);
 };

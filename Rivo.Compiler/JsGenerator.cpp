@@ -97,7 +97,7 @@ json JavaScriptGenerator::ExpandComponents(ASTViewNode* comp)
 		auto root = it->second;
 
 		json nodes = json::array();
-		
+
 		// Save current props for components
 		auto savedProps = mCurrentProps;
 		mCurrentProps = comp->props;
@@ -125,7 +125,30 @@ json JavaScriptGenerator::ExpandComponents(ASTViewNode* comp)
 /// <returns>Compiled JS string</returns>
 std::string JavaScriptGenerator::GenerateRender()
 {
-	std::string output = "function render() {\n";
+	// Generate component snippet functios
+	std::string componentString;
+	for (const auto& [key, value] : mCompiledNodes)
+	{
+		componentString += "function " + key + "(props) {\n";
+		componentString += "\treturn ";
+
+		// Generate js string from ast
+		int compChildIndex = 0;
+		for (auto& child : value->mViewState->childrens)
+		{
+			if (compChildIndex > 0)
+				componentString += ", ";
+
+			componentString += RecursiveViewNodeJson(child);
+
+			compChildIndex++;
+		}
+
+		componentString += "\n}\n";
+	}
+
+	std::string output = componentString + "\n";
+	output += "function render() {\n";
 	output += "\treturn ";
 
 	auto view = mAstRoot->mViewState;
@@ -135,10 +158,10 @@ std::string JavaScriptGenerator::GenerateRender()
 
 	// Generate json tree
 	for (auto& child : view->childrens)
-		renderTree.push_back(RecursiveViewNodeJson(child));
+		output += RecursiveViewNodeJson(child);
 
 	// apply to string
-	output += renderTree[0].dump(4) + ";";
+	//output += renderTree[0].dump(4) + ";";
 
 	output += "\n}";
 	return output;
@@ -157,112 +180,141 @@ static json ResolvePropsBindingValue(const std::string& rawValue)
 	return json{ {"type", "text"}, {"value", rawValue} };
 }
 
-json JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
+std::string JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 {
 	if (viewNode->nodeType == ASTViewNodeType::String)
 	{
-		json node;
-		node["type"] = "text";
-		node["value"] = viewNode->tag;
-		return node;
+		return "\'" + viewNode->tag + "\'";
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Binding)
 	{
-		if (viewNode->tag.rfind("props.", 0) == 0)
-		{
-			std::string propKey = viewNode->tag.substr(6);
-			auto propIt = mCurrentProps.find(propKey);
-
-			if (propIt != mCurrentProps.end())
-				return ResolvePropsBindingValue(propIt->second); // <-- вот тут разница
-
-			return json{ {"type", "text"}, {"value", ""} };
-		}
-
-		return json{ {"type", "binding"}, {"key", viewNode->tag} };
+		return "" + viewNode->tag;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::If)
 	{
-		json node;
+		auto exp = viewNode->condition;
 
-		node["type"] = "if";
-		node["condition"] = viewNode->condition;
+		std::string out = exp + " ? [";
 
-		// Childs
-		json childs = json::array();
+		int index = 0;
 		for (auto& child : viewNode->childrens)
-			childs.push_back(RecursiveViewNodeJson(child));
+		{
+			if (index > 0)
+				out += ",";
 
-		node["children"] = childs;
+			out += RecursiveViewNodeJson(child);
 
-		return node;
+			index++;
+		}
+
+		out += "]: undefined";
+
+		return out;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::For)
 	{
-		json node;
+		auto exp = viewNode->item;
+		auto expList = viewNode->list;
 
-		node["type"] = "for";
-		node["item"] = viewNode->item;
-		node["list"] = viewNode->list;
+		std::string out = expList + ".map(" + exp + "=>\n";
 
-		// Childs
-		json childs = json::array();
+		int index = 0;
+		out += "[";
 		for (auto& child : viewNode->childrens)
-			childs.push_back(RecursiveViewNodeJson(child));
+		{
+			if (index > 0)
+				out += ",";
 
-		node["children"] = childs;
+			out += RecursiveViewNodeJson(child);
 
-		return node;
+			index++;
+		}
+		out += "]";
+		out += ")";
+
+		return out;
+	}
+	else if (viewNode->nodeType == ASTViewNodeType::Component)
+	{
+		std::string component = "({";
+
+		int index = 0;
+		for (auto& prop : viewNode->props)
+		{
+			if (index > 0)
+				component += ",";
+
+			auto key = prop.key;
+			auto value = prop.value;
+
+			if (prop.type == ASTViewElementPropType::String)
+				component += key + ": \'" + value + "\'";
+			else
+				component += key + ": " + value + "";
+
+			index++;
+		}
+
+		component += "})";
+
+		return viewNode->tag + component;
+	}
+	else if (viewNode->nodeType == ASTViewNodeType::Variable)
+	{
+		return viewNode->tag;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Element)
 	{
-		// Check component in registed list
-		if (std::isupper(viewNode->tag[0]))
+		std::string hString = "h(";
+
+		// tag name
+		hString += "\'" + viewNode->tag + "\',";
+
+		// props
+		hString += "{";
+		bool first = true;
+		for (auto& prop : viewNode->props)
 		{
-			return ExpandComponents(viewNode);
+			if (!first)
+				hString += ",";
+
+			std::string propValue = "";
+			switch (prop.type)
+			{
+			case ASTViewElementPropType::String:
+				propValue = " '" + prop.value + "'";
+				break;
+			case ASTViewElementPropType::Number:
+				propValue = " " + prop.value + "";
+				break;
+			case ASTViewElementPropType::Boolean:
+				propValue = " " + prop.value + "";
+				break;
+			default:
+				propValue = " " + prop.value + "";
+				break;
+			}
+
+			hString += prop.key + ":" + propValue;
+
+			first = false;
+		}
+		hString += "},";
+
+		// Childs
+		for (int i = 0; i < viewNode->childrens.size(); i++)
+		{
+			if (i != 0)
+				hString += ",";
+
+			auto ch = viewNode->childrens[i];
+			hString += RecursiveViewNodeJson(ch);
 		}
 
-		json node;
+		// end h function
+		hString += ")";
 
-		// tag of element
-		node["tag"] = viewNode->tag;
-
-		// apply props
-		json props = json::object();
-		for (auto& [key, val] : viewNode->props)
-		{
-			if (val.size() >= 2 && val.front() == '{' && val.back() == '}')
-			{
-				std::string inner = val.substr(1, val.size() - 2); // убрали { }
-
-				if (inner.rfind("props.", 0) == 0)
-				{
-					std::string propKey = inner.substr(6);
-					auto it = mCurrentProps.find(propKey);
-					props[key] = (it != mCurrentProps.end()) ? it->second : "";
-				}
-				else
-				{
-					// this reference to the usual reactive state as an attribute
-					// is not supported yet, we leave it as a stub
-					props[key] = "";
-				}
-			}
-			else
-			{
-				props[key] = val;
-			}
-		}
-		node["props"] = props;
-
-		// get childs
-		json childs = json::array();
-		for (auto& child : viewNode->childrens)
-			childs.push_back(RecursiveViewNodeJson(child));
-
-		node["children"] = childs;
-
-		return node;
+		return hString;
 	}
 
 	return json();
@@ -286,6 +338,6 @@ std::string JavaScriptGenerator::GenerateScripts()
 			output += node->scriptBody + '\n';
 		}
 	}
-	
+
 	return output;
 }

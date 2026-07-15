@@ -43,8 +43,8 @@ namespace RivoX::ParserDebugFunctions
 
 			if (!node->props.empty())
 			{
-				for (auto& [key, val] : node->props)
-					Debug::PrintMessage("{}  @{} = \"{}\"", indent, key, val);
+				/*for (auto& [key, val] : node->props)
+					Debug::PrintMessage("{}  @{} = \"{}\"", indent, key, val);*/
 			}
 
 			for (auto* child : node->childrens)

@@ -136,7 +136,7 @@ void Compiler::Compile(std::string& fileContent)
 		mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
 
 		// Start semantic analysis
-		mSemanticAnalysis->StartAnalysis(rootNode);
+		//mSemanticAnalysis->StartAnalysis(rootNode);
 
 		// Start generation 
 		auto compiledJS = mJSGenerator->StartGenerator();
@@ -144,7 +144,7 @@ void Compiler::Compile(std::string& fileContent)
 		// temp
 		compiledJS +=
 			"\n/* Generate DOM when site is loaded */\n"
-			"const generatedDOM = CreateDOM(render());\n"
+			"const generatedDOM = RVX_Gen.CreateDom(render());\n"
 			"document.getElementById('app').appendChild(generatedDOM);\n";
 
 		// Write style bundle

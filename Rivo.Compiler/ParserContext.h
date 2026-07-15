@@ -37,6 +37,9 @@ public:
 	// Check current token
 	LexerToken Consume(LexerTokenType expectedToken);
 
+	// Get next token type
+	LexerTokenType PredictType();
+
 	// Get current token
 	LexerToken GetCurrentToken();
 

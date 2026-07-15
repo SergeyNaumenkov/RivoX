@@ -55,6 +55,9 @@ void SemanticAnalysis::AnalysisViewSection(ASTViewNode* viewNode)
 /// <param name="node"></param>
 void SemanticAnalysis::ValidateViewNode(ASTViewNode* node)
 {
+	if (node == nullptr)
+		return;
+
 	// Check void tags
 	if (RivoX::HtmlUtils::IsVoidTag(node->tag))
 	{

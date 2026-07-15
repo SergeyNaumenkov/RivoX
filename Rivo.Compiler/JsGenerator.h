@@ -42,7 +42,8 @@ private:
 
 	// Generate render function from view section in AST
 	std::string GenerateRender();
-	json RecursiveViewNodeJson(ASTViewNode* viewNode);
+	//json RecursiveViewNodeJson(ASTViewNode* viewNode);
+	std::string RecursiveViewNodeJson(ASTViewNode* viewNode);
 
 	// Generate js scripts from script section in AST
 	std::string GenerateScripts();
@@ -51,7 +52,7 @@ private:
 	std::unordered_map<std::string, RootNode*> mCompiledNodes;
 
 	// props in components
-	std::unordered_map<std::string, std::string> mCurrentProps;
+	std::vector<ASTViewElementProp> mCurrentProps;
 
 	RootNode* mAstRoot;
 };

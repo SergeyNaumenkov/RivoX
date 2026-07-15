@@ -33,11 +33,21 @@ enum class ASTIncludeType
 enum class ASTViewNodeType
 {
 	Element,
+	Component,
 	String,
 	Variable,
 	Binding,
 	If,
 	For
+};
+
+// View element prop types
+enum class ASTViewElementPropType
+{
+	String,
+	Identifier,
+	Boolean,
+	Number
 };
 
 // Script Node
@@ -61,13 +71,26 @@ struct ASTIncludesNode
 	std::vector<ASTIncludeNode> includes;
 };
 
+struct ASTViewElementProp
+{
+	ASTViewElementPropType type;
+	std::string key;
+	std::string value;
+};
+
+struct MainViewNode
+{
+
+};
+
 // View Node
 // Done from @View section
-struct ASTViewNode
+struct ASTViewNode : public MainViewNode
 {
 	ASTViewNodeType nodeType;
 	std::string tag;
-	std::unordered_map<std::string, std::string> props;
+	//std::unordered_map<std::string, std::string> props;
+	std::vector<ASTViewElementProp> props;
 	std::vector<ASTViewNode*> childrens;
 
 	//  For if block

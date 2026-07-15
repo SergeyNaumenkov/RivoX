@@ -124,6 +124,15 @@ LexerToken ParserContext::Consume(LexerTokenType expectedToken)
 }
 
 /// <summary>
+/// Get next token type
+/// </summary>
+/// <returns></returns>
+LexerTokenType ParserContext::PredictType()
+{
+	return GetCurrentToken().mTokenType;
+}
+
+/// <summary>
 /// Get current token
 /// </summary>
 /// <returns></returns>

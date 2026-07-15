@@ -155,11 +155,13 @@ void IncludeResolver::CompileRVXComponent()
 		}
 
 		lexer.StartLexer();
-
+		 
 		Parser parser = {};
 		auto componentNode = parser.Start(lexer.GetTokens());
 
 		auto f = path.find_last_of('\\');
+		if(f == std::string::npos)
+			f = path.find_last_of('/');
 		auto s = path.find_last_of('.');
 
 		size_t start = (f == std::string::npos) ? 0 : f + 1;
