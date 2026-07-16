@@ -3,8 +3,6 @@ const RVX_Gen = {
 
     // Create DOM from Virtual Tree recived from compiler
     CreateDom: function (virtualTree) {
-        // console.log("tree:", virtualTree);
-
         if (typeof virtualTree === 'function' &&
             virtualTree.__rvx_state) {
             const node = this.CreateTextNode(virtualTree());
@@ -12,6 +10,18 @@ const RVX_Gen = {
                 node.textContent = value;
             });
             return node;
+        }
+
+        if (virtualTree.type) {
+
+            const slot = Rivox.createSlot();
+            slot.component = this.CreateDom(virtualTree.component(virtualTree.componentProps));
+
+            virtualTree.slotVariable.subscribe(({ component, props }) => {
+                slot.replace(component, props);
+            });
+
+            return slot;
         }
 
         if (this.CheckTypeOfElement(virtualTree, "string"))
@@ -80,11 +90,15 @@ const RVX_Gen = {
 
             if (Array.isArray(child)) {
                 this.CreateChildren(child, parentElement);
-                return;
+                return
             }
 
             const c = this.CreateDom(child)
-            if (c) {
+            if (c instanceof RivoxSlot) {
+                c.mount(parentElement);
+                c.insert(c.component);
+            }
+            else {
                 parentElement.appendChild(c);
             }
         });
@@ -105,6 +119,45 @@ function h(tag, props, ...children) {
         props: props || {},
         children: children.flat()
     };
+}
+
+class RivoxSlot {
+    constructor() {
+        this.start = document.createComment('!-')
+        this.end = document.createComment('-!')
+
+        this.nodes = [];
+        this.component;
+    }
+
+    mount(parentNode) {
+        parentNode.appendChild(this.start);
+        parentNode.appendChild(this.end);
+    }
+
+    insert(component) {
+        this.end.parentNode.insertBefore(component, this.end);
+    }
+
+    replace(component, props) {
+        this.clear();
+
+        const compiled = RVX_Gen.CreateDom(component(props));
+        this.insert(compiled);
+    }
+
+    clear() {
+
+        let node = this.start.nextSibling;
+
+        while (node !== this.end) {
+            const next = node.nextSibling;
+            node.remove();
+            node = next;
+        }
+
+        this.nodes = [];
+    }
 }
 
 const Rivox = {
@@ -136,5 +189,43 @@ const Rivox = {
         state.__rvx_state = true;
 
         return state;
+    },
+
+    componentRef: function (initialComponent, initialProps = {}) {
+        let current = {
+            component: initialComponent,
+            props: initialProps
+        };
+
+        const subscribers = [];
+
+        return {
+            get: () => current.component,
+            getProps: () => current.props,
+
+            Change: (component, props = {}) => {
+                current = { component, props }
+                subscribers.forEach(cb => cb(current));
+            },
+
+            subscribe: (callback) => {
+                subscribers.push(callback);
+            },
+
+            __rvx_component_ref: true
+        };
+    },
+
+    mountDynamicComponent: function (componentRef) {
+        return {
+            type: 'rivox-slot-component',
+            component: componentRef.get(),
+            slotVariable: componentRef,
+            componentProps: componentRef.getProps()
+        }
+    },
+
+    createSlot: function () {
+        return new RivoxSlot();
     }
 }

@@ -7,38 +7,15 @@
 
 @script
 {
-    const reactivityText = Rivox.createState('SideBar');
-
-    function Test()
-    {
-        if(reactivityText.get() === 'SideBar')
-            reactivityText.set("Test");
-        else
-            reactivityText.set("SideBar");
-    }
-
-    const stringTest = "Hello from variable!";
-    const isShow = true;
-
-    const items = ['red', 'green', 'black', 'blue'];
+    
 }
 
 @view
 {
     div()
     {
-        p(color: reactivityText)
-        {
-            {reactivityText}
-        }
-
-        button(onClick: "Test()")
-        {
-            "Press me!"
-        }
-
         @component("SideBar", 
-            text: stringTest, 
+            text: "Static SideBar component!", 
             color: "red", 
             fntSize: "30px"
         )
