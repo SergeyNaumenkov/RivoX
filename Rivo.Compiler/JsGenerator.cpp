@@ -67,6 +67,9 @@ std::string JavaScriptGenerator::StartGenerator()
 {
 	std::string output = "";
 
+	// Generate components
+	output += GenerateComponents();
+
 	// Generate view
 	output += "\n\n";
 	output += GenerateRender();
@@ -126,26 +129,26 @@ json JavaScriptGenerator::ExpandComponents(ASTViewNode* comp)
 std::string JavaScriptGenerator::GenerateRender()
 {
 	// Generate component snippet functios
-	std::string componentString;
-	for (const auto& [key, value] : mCompiledNodes)
-	{
-		componentString += "function " + key + "(props) {\n";
-		componentString += "\treturn ";
-
-		// Generate js string from ast
-		int compChildIndex = 0;
-		for (auto& child : value->mViewState->childrens)
+	std::string componentString = "";
+	/*	for (const auto& [key, value] : mCompiledNodes)
 		{
-			if (compChildIndex > 0)
-				componentString += ", ";
+			componentString += "function " + key + "(props) {\n";
+			componentString += "\treturn ";
 
-			componentString += RecursiveViewNodeJson(child);
+			// Generate js string from ast
+			int compChildIndex = 0;
+			for (auto& child : value->mViewState->childrens)
+			{
+				if (compChildIndex > 0)
+					componentString += ", ";
 
-			compChildIndex++;
-		}
+				componentString += RecursiveViewNodeJson(child);
 
-		componentString += "\n}\n";
-	}
+				compChildIndex++;
+			}
+
+			componentString += "\n}\n";
+		}*/
 
 	std::string output = componentString + "\n";
 	output += "function render() {\n";
@@ -186,6 +189,10 @@ std::string JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 	{
 		return "\'" + viewNode->tag + "\'";
 	}
+	else if (viewNode->nodeType == ASTViewNodeType::Identifier)
+	{
+		return "Test";
+	}
 	else if (viewNode->nodeType == ASTViewNodeType::Binding)
 	{
 		return "" + viewNode->tag;
@@ -194,70 +201,86 @@ std::string JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 	{
 		auto exp = viewNode->condition;
 
-		std::string out = exp + " ? [";
+		mJSCodeWriter.WriteCallExpression("Rivox.rvxIfBlock")
+			.WriteArguments(exp)
+			.WriteArrow({}, [&]
+				{
+					mJSCodeWriter.BeginArray();
 
-		int index = 0;
-		for (auto& child : viewNode->childrens)
-		{
-			if (index > 0)
-				out += ",";
+					for (auto& child : viewNode->childrens)
+					{
+						mJSCodeWriter.WriteItem(RecursiveViewNodeJson(child));
+					}
 
-			out += RecursiveViewNodeJson(child);
+					mJSCodeWriter.EndArray();
 
-			index++;
-		}
+				})
+			.WriteEndCallExpression();
 
-		out += "]: undefined";
+		auto s = mJSCodeWriter.GetString();
+		mJSCodeWriter.Reset();
 
-		return out;
+		return s;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::For)
 	{
 		auto exp = viewNode->item;
 		auto expList = viewNode->list;
 
-		std::string out = expList + ".map(" + exp + "=>\n";
+		mJSCodeWriter.WriteCallExpression("Rivox.rvxForBlock")
+			.WriteArguments(expList)
+			.WriteArrow({ "item", "index" }, [&]
+				{
+					mJSCodeWriter.BeginArray();
 
-		int index = 0;
-		out += "[";
-		for (auto& child : viewNode->childrens)
-		{
-			if (index > 0)
-				out += ",";
+					for (auto& child : viewNode->childrens)
+					{
+						mJSCodeWriter.WriteItem(RecursiveViewNodeJson(child));
+					}
 
-			out += RecursiveViewNodeJson(child);
+					mJSCodeWriter.EndArray();
+				})
+			.WriteEndCallExpression();
 
-			index++;
-		}
-		out += "]";
-		out += ")";
+		auto s = mJSCodeWriter.GetString();
+		mJSCodeWriter.Reset();
 
-		return out;
+		return s;
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Component)
 	{
-		std::string component = "({";
-
-		int index = 0;
-		for (auto& prop : viewNode->props)
+		// Build Dynamic component
+		// uses JS Rivox API
+		if (viewNode->tagType == ASTViewElementTagType::Identifier)
 		{
-			if (index > 0)
-				component += ",";
-
-			auto key = prop.key;
-			auto value = prop.value;
-
-			if (prop.type == ASTViewElementPropType::String)
-				component += key + ": \'" + value + "\'";
-			else
-				component += key + ": " + value + "";
-
-			index++;
+			std::string component = "Rivox.mountDynamicComponent(" + viewNode->tag + ")";
+			return component;
 		}
+		else
+		{
+			std::string component = "({";
 
-		component += "})";
+			int index = 0;
+			for (auto& prop : viewNode->props)
+			{
+				if (index > 0)
+					component += ",";
 
-		return viewNode->tag + component;
+				auto key = prop.key;
+				auto value = prop.value;
+
+				if (prop.type == ASTViewElementPropType::String)
+					component += key + ": \'" + value + "\'";
+				else
+					component += key + ": " + value + "";
+
+				index++;
+			}
+
+			component += "})";
+
+			return viewNode->tag + component;
+		}
 	}
 	else if (viewNode->nodeType == ASTViewNodeType::Variable)
 	{
@@ -290,6 +313,28 @@ std::string JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 			case ASTViewElementPropType::Boolean:
 				propValue = " " + prop.value + "";
 				break;
+			case ASTViewElementPropType::Identifier:
+			{
+				if (mCurrentComponent)
+				{
+					auto it = mCurrentComponent->mConstants->mConstants.find(prop.value);
+					if (it != mCurrentComponent->mConstants->mConstants.end())
+					{
+						propValue = " \'" + it->second + "\'";
+					}
+					else
+					{
+						propValue = " " + prop.value + "";
+					}
+				}
+				else {
+					if (prop.type == ASTViewElementPropType::Identifier)
+						propValue = " " + prop.value + "";
+					else
+						propValue = " \'" + prop.value + "\'";
+				}
+				break;
+			}
 			default:
 				propValue = " " + prop.value + "";
 				break;
@@ -318,6 +363,79 @@ std::string JavaScriptGenerator::RecursiveViewNodeJson(ASTViewNode* viewNode)
 	}
 
 	return json();
+}
+
+/// <summary>
+/// Generate components
+/// </summary>
+/// <returns></returns>
+std::string JavaScriptGenerator::GenerateComponents()
+{
+	std::string output;
+	for (const auto& [name, component] : mCompiledNodes)
+	{
+		auto cmp = component->mComponentNode;
+
+		output += "function ";
+
+		// parse functino declaration
+		if (cmp->mProps != nullptr)
+		{
+			output += name + "(" + cmp->mProps->mAliasName + ") {\n";
+
+			// Insert prop table
+			output += cmp->mProps->mAliasName + " = {\n";
+			for (const auto& [key, prop] : cmp->mProps->mProps)
+			{
+				if (prop.type == ASTComponentProp::PropType::String)
+					output += key + ": \'" + prop.propValue + "\',\n";
+				else
+					output += key + ": " + prop.propValue + ",\n";
+			}
+
+			output += "..." + cmp->mProps->mAliasName + "\n";
+			output += "};\n";
+		}
+		else
+			output += name + "() {\n";
+
+		// parse 
+
+		// Insert local scope script data
+		if (cmp->mScriptNode)
+			output += cmp->mScriptNode->scriptBody;
+
+		output += "return {\n";
+		output += "type: 'component',\n";
+
+		// set setup function
+		output += "setup() {\n";
+		output += "},\n";
+
+		output += "render() {\n return ";
+
+		// Parse view section
+		if (cmp->mViewState)
+		{
+			for (auto& child : cmp->mViewState->childrens)
+			{
+				mCurrentComponent = cmp;
+				output += RecursiveViewNodeJson(child);
+				mCurrentComponent = nullptr;
+			}
+		}
+
+		output += "},\n";
+
+		// on mount event
+		output += "onMount() {\n";
+		output += "}\n";
+
+		output += "\n}}\n";
+
+	}
+
+	return output;
 }
 
 /// <summary>

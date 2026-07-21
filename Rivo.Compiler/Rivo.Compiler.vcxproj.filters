@@ -52,6 +52,9 @@
     <Filter Include="Source Files\Exceptions\Enums">
       <UniqueIdentifier>{4477b2a5-1219-4d61-bbf8-fc300423cd15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Code Gen">
+      <UniqueIdentifier>{2e10eb9f-854e-4937-887e-2d3523a1e4ba}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -108,6 +111,12 @@
     <ClInclude Include="SemanticErrorCodes.h">
       <Filter>Source Files\Exceptions\Enums</Filter>
     </ClInclude>
+    <ClInclude Include="ComponentParser.h">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="JSCodeWriter.h">
+      <Filter>Source Files\Code Gen</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -145,6 +154,12 @@
     </ClCompile>
     <ClCompile Include="SemanticAnalysis.cpp">
       <Filter>Source Files\Analysis</Filter>
+    </ClCompile>
+    <ClCompile Include="ComponentParser.cpp">
+      <Filter>Source Files\Parser\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="JSCodeWriter.cpp">
+      <Filter>Source Files\Code Gen</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

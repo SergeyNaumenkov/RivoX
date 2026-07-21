@@ -157,6 +157,24 @@ void ViewParser::ParseElementAttributes(ParserContext& ctx, ASTViewNode*& view)
 					result += ctx.Consume(LexerTokenType::Identifier).mToken;
 				}
 
+				// Concat strings if in props def function
+				if (ctx.PredictType() == LexerTokenType::LeftParen)
+				{
+					ctx.Consume(LexerTokenType::LeftParen);
+
+					result += "(";
+					while (!ctx.Check(LexerTokenType::RightParen))
+					{
+						result += ctx.Consume(LexerTokenType::Identifier).mToken;
+
+						// Eat ,
+						if (ctx.Check(LexerTokenType::Comma))
+							ctx.Consume(LexerTokenType::Comma);
+					}
+					result += ")";
+					ctx.Consume(LexerTokenType::RightParen);
+				}
+
 				elementProp.value = result;
 			}
 			// if binding - parse it :)
@@ -422,9 +440,15 @@ ASTViewNode* ViewParser::ParseInlineComponent(ParserContext& ctx, ASTViewNode*& 
 	std::string componentName = "";
 
 	if (ctx.PredictType() == LexerTokenType::Identifier)
+	{
 		componentNode->tag = ctx.Consume(LexerTokenType::Identifier).mToken;
+		componentNode->tagType = ASTViewElementTagType::Identifier;
+	}
 	else if (ctx.PredictType() == LexerTokenType::String)
+	{
 		componentNode->tag = ctx.Consume(LexerTokenType::String).mToken;
+		componentNode->tagType = ASTViewElementTagType::String;
+	}
 
 	// Parse props for component
 	ASTViewElementProp props = {};
@@ -468,7 +492,7 @@ ASTViewNode* ViewParser::ParseInlineComponent(ParserContext& ctx, ASTViewNode*& 
 	ctx.Consume(LexerTokenType::LeftBrace);
 
 	// Eat }
-	//ctx.Consume(LexerTokenType::RightBrace);
+	ctx.Consume(LexerTokenType::RightBrace);
 
 	return componentNode;
 }

@@ -1,12 +1,110 @@
+/*****************************************************************************
+ * Copyright (c) 2026 Sergey Naumenkov
+ *
+ * File:	SideBar.rvx
+ * Date		Created: 20.07.2026
+ * Author:  Sergey Naumenkov
+ * License: MIT (see LICENSE file for details)
+ *
+ * Description:
+ *		Static inline component for SideBar nav menu
+ *****************************************************************************/
 
-
-@view
+@component("SideBar")
 {
-    div()
+    @props
     {
-        p(color: props.color, fontSize: props.fntSize)
+        test: "testStringProps"
+    }
+
+    // const data for all component scope ( not for @script )
+    @static
+    {
+        listTitleClassName: "rivox-docs-sidebar-title-list top-20",
+        listItemClassName: "rivox-docs-sidebar-item-list",
+        mainContainerClassName: "rivox-docs-sidebar"
+    }
+
+    @script
+    {
+        const introList = [
+        { title: 'Introduction', link: '#Introduction', onClick: "ChangeComponent(0)"},
+        { title: 'Getting Started', link: '#GettingStarted', onClick: "ChangeComponent(1)"},
+        { title: 'Installation', link: '#PlatformInstallation', onClick: "ChangeComponent(2)"},
+        ];
+
+        const basicsList = [
+            { title: 'View Syntax', link: '#ViewSyntax'},
+            { title: 'Reactivity Basics', link: '#Reactivity'},
+            { title: 'Conditional Rendering', link: '#ConditionalRendering'},
+            { title: 'List Rendering', link: '#ListRendering'},
+            ];
+            
+    
+        const componentsList = [
+            { title: 'Component Basics', link: '#ComponentBasic'},
+            { title: 'Props', link: '#ComponentProps'},
+            { title: 'Static/Dynamic components', link: '#StaticDynamicComponents'},
+            ];
+    
+        const styleList = [
+            { title: 'Scoped Styles', link: '#ScopedStyles'},
+            { title: 'Global Styles', link: '#GlobalStyles'},
+            ];
+    }
+
+    @view
+    {
+        // main container for sidebar view
+        div(class: mainContainerClassName)
         {
-            props.text
+            // 1
+            p(class: listTitleClassName)
+            {
+                "Introduction"
+            }
+
+            // items 
+            @for(item for introList)
+            {
+                a(href: item.link, class: listItemClassName, onClick: item.onClick){{item.title}}
+            }
+
+            // 2
+            p(class: listTitleClassName)
+            {
+                "Basics"
+            }
+
+            // items 
+            @for(item for basicsList)
+            {
+                a(href: item.link, class: listItemClassName){{item.title}}
+            }
+
+            // 3
+            p(class: listTitleClassName)
+            {
+                "Components"
+            }
+
+            // items 
+            @for(item for componentsList)
+            {
+                a(href: item.link, class: listItemClassName){{item.title}}
+            }
+
+            // 4
+            p(class: listTitleClassName)
+            {
+                "Styles"
+            }
+
+            // items 
+            @for(item for styleList)
+            {
+                a(href: item.link, class: listItemClassName){{item.title}}
+            }
         }
     }
 }

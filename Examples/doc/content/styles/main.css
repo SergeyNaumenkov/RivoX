@@ -1,0 +1,137 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+#app {
+    height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.rivox-main-view {
+    background-color: #1a1a1a;
+    height: 100%;
+
+    color: white;
+}
+
+.rivox-main-container-view {
+    max-width: 1400px;
+    display: flex;
+    margin: 0 auto;
+}
+
+.rivox-docs-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+
+    padding: 15px;
+    
+    font-weight: 500;
+
+    border-right: 1px solid gray;
+}
+
+.rivox-main-content
+{
+    flex: 1;
+    padding: 13px;
+    width: 200px;
+}
+
+.rivox-docs-sidebar-title-list {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+
+    margin-bottom: 10px;
+}
+
+.rivox-docs-sidebar-item-list {
+    text-decoration: none;
+    color: #a0a0a0;
+    font-size: 13px;
+
+    line-height: 20px;
+
+    transition: color .5s ease;
+}
+
+.rivox-docs-sidebar-item-list:hover {
+    color: white;
+    cursor: pointer;
+}
+
+.top-20 {
+    margin-top: 20px;
+}
+
+.rivox-header-main-container {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid gray;
+}
+
+.rivox-header-content-container
+{
+    width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+}
+
+.rivox-items-container {
+    display: flex;
+}
+
+.rivox-header-item {
+    color: white;
+    padding: 10px;
+    font-size: 14px;
+
+    transition: color 0.5s ease;
+}
+
+.rivox-header-item:hover {
+    color: green;
+    cursor: pointer;
+}
+
+.rivox-header-logo-text
+{
+    font-size: 30px;
+    font-weight: bold;
+}
+
+
+/* Intro page */
+.rivox-basic-text
+{
+    color: #ffffffDE;
+    margin-top: 20px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,24 +1,75 @@
-
 @includes
 {
-    #include("components/SideBar.rvx");
-    #include("components/Test.rvx");
+    #include("styles/main.css");
+
+    //#include("components/SideBar.rvx");
+   // #include("components/Header.rvx");
+
+  //  #include("components/Pages/Intro/Intro.rvx");
 }
 
 @script
 {
-    
+    const isShow = Rivox.createState(true);
+    const items = Rivox.createState(['red','blue','green','brown']);
+    function ShowHide()
+    {
+        isShow.set(!isShow.get());
+    }
 }
 
 @view
 {
-    div()
+    /* div(class: "rivox-main-view")
     {
-        @component("SideBar", 
-            text: "Static SideBar component!", 
-            color: "red", 
-            fntSize: "30px"
-        )
-        {}
-    }
+        // Header 
+        @component("Header"){}
+
+        div(class: "rivox-main-container-view")
+        {
+            // Side navigation bar
+            @component("SideBar"){}
+
+            div(class: "rivox-main-content")
+            {
+                @component(currentComponent){}
+            }
+        }
+    } */
+
+   div()
+   {
+        p()
+        {
+            "Its from main"
+        }
+
+        button(onClick: ShowHide)
+        {
+            "Press me"
+        }
+
+        @for(item from items)
+        {
+            p(color: item)
+            {
+                "Text: "
+                {item}
+            }
+            
+        }
+
+        @if(isShow)
+        {
+            p()
+            {
+                "Its secomd item!"
+            }
+
+             p()
+            {
+                "Its secomd item!"
+            }
+        }
+   }
 }

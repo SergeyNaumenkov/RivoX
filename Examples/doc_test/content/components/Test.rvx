@@ -1,0 +1,13 @@
+@script
+{
+    import {createState} from 'Rivox'
+    const messsage = createState('Hello world!');
+}
+
+@view
+{
+    h1()
+    {
+        {message}
+    }
+}

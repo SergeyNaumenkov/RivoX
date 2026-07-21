@@ -1,39 +1,19 @@
-function SideBar(props = {}) {
-    return h('div', {}, h('p', {}, props.text))
-}
+import { h, Rivox } from './modules/Rivox/index.js'
 
-function Test(props = {}) {
-    return h('div', {},
-        h('button', props, props.text)
-    )
-}
+
 
 function render() {
-    return h('div', {},
-        h('button', { onClick: 'Start()' }, "Press me"),
-        h('p', {}, "text"),
-        Rivox.mountDynamicComponent(component)
-    )
+    return h('div', {}, h('p', {}, 'Its from main'), h('button', { onClick: ShowHide }, 'Press me'),
+        Rivox.rvxForBlock(items, (item, index) => [h('p', { color: item }, 'Text: ', item)]),
+        Rivox.rvxIfBlock(isShow, () => [h('p', {}, 'Its secomd item!'), h('p', {}, 'Its secomd item!')]))
 }
 
-const component = Rivox.componentRef(SideBar, { text: 'Hello' });
-function Start() {
-    if (component.get() === Test)
-        component.Change(SideBar, { text: 'Hello' });
-    else
-        component.Change(Test,
-            {
-                onClick: 'Start()',
-                text: 'new text here!',
-                color: 'red',
-                padding: '5px',
-                fontSize: '20px',
-                margin: '20px',
-                width: '200px'
-            }
-        );
+const isShow = Rivox.createState(true);
+const items = Rivox.createState(['red', 'blue', 'green', 'brown']);
+function ShowHide() {
+    isShow.set(!isShow.get());
 }
 
 /* Generate DOM when site is loaded */
-const generatedDOM = RVX_Gen.CreateDom(render());
-document.getElementById('app').appendChild(generatedDOM);
+const app = Rivox.mount(render());
+document.getElementById('app').appendChild(app);

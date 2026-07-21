@@ -21,6 +21,7 @@
 #include "IncludeParser.h"
 #include "ScriptParser.h"
 #include "ViewParser.h"
+#include "ComponentParser.h"
 
 // Analysis
 #include "SemanticAnalysis.h"
@@ -42,4 +43,5 @@ private:
 	ScriptParser mScriptSectionParser;
 	IncludeParser mIncludeParser;
 	ViewParser mViewParser;
+	ComponentParser mComponentParser;
 };

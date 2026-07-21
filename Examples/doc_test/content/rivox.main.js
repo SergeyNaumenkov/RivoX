@@ -12,13 +12,55 @@ const RVX_Gen = {
             return node;
         }
 
-        if (virtualTree.type) {
+        if (virtualTree.type === 'rivox-slot-component') {
 
             const slot = Rivox.createSlot();
             slot.component = this.CreateDom(virtualTree.component(virtualTree.componentProps));
 
             virtualTree.slotVariable.subscribe(({ component, props }) => {
                 slot.replace(component, props);
+            });
+
+            return slot;
+        }
+        else if (virtualTree.type === 'rivox-slot-if-condition') {
+
+            console.log("d: ", virtualTree);
+
+            const slot = Rivox.createSlot();
+
+            const buildBranch = () => {
+                const array = virtualTree.condition();
+                return array.map(n => RVX_Gen.CreateDom(n));
+            };
+
+            if (virtualTree.variable.get())
+                slot.component = buildBranch();
+
+            virtualTree.variable.subscribe((show) => {
+                slot.clear();
+                if (show) {
+                    const nodes = buildBranch();
+                    nodes.forEach(n => RVX_Gen.insertChild(slot, n));
+                }
+            });
+
+            return slot;
+        }
+        else if (virtualTree.type === 'rivox-slot-for') {
+            const slot = Rivox.createSlot();
+
+            const buildItems = () => {
+                const list = virtualTree.variable.get();
+                const nested = list.map((item, index) => virtualTree.renderItem(item, index));
+                return nested.flat().map(n => RVX_Gen.CreateDom(n));
+            }
+
+            slot.component = buildItems();
+
+            virtualTree.variable.subscribe(() => {
+                slot.clear();
+                buildItems().forEach(node => slot.insert(node));
             });
 
             return slot;
@@ -38,6 +80,13 @@ const RVX_Gen = {
         this.CreateChildren(childrens, el);
 
         return el;
+    },
+
+    InsertNode: function (parentSlot, node) {
+        if (node instanceof RivoxSlot)
+            node.mount(parentSlot.end.parentNode ? parentSlot.end.parentNode : null);
+        else
+            parentSlot.insert(node);
     },
 
     CreateElement: function (tagName) {
@@ -82,6 +131,19 @@ const RVX_Gen = {
         }
     },
 
+    insertChild: function (parentSlot, child) {
+        if (child instanceof RivoxSlot) {
+            child.mountBefore(parentSlot.end.parentNode, parentSlot.end);
+            if (Array.isArray(child.component))
+                child.component.forEach(n => this.insertChild(child, n));
+            else if (child.component)
+                this.insertChild(child, child.component);
+        }
+        else {
+            parentSlot.insert(child);
+        }
+    },
+
     CreateChildren: function (childList, parentElement) {
         //console.log('Resolving childs!');
         childList.forEach(child => {
@@ -95,8 +157,17 @@ const RVX_Gen = {
 
             const c = this.CreateDom(child)
             if (c instanceof RivoxSlot) {
+
                 c.mount(parentElement);
-                c.insert(c.component);
+
+                if (Array.isArray(c.component)) {
+                    // array node. for if for and etc
+                    c.component.forEach(node => this.insertChild(c, node));
+                }
+                else {
+                    // Single node
+                    this.insertChild(c, c.component);
+                }
             }
             else {
                 parentElement.appendChild(c);
@@ -133,6 +204,11 @@ class RivoxSlot {
     mount(parentNode) {
         parentNode.appendChild(this.start);
         parentNode.appendChild(this.end);
+    }
+
+    mountBefore(parentNode, refNode) {
+        parentNode.insertBefore(this.start, refNode);
+        parentNode.insertBefore(this.end, refNode);
     }
 
     insert(component) {
@@ -191,6 +267,7 @@ const Rivox = {
         return state;
     },
 
+    /* Allow new dynamic component ref */
     componentRef: function (initialComponent, initialProps = {}) {
         let current = {
             component: initialComponent,
@@ -214,6 +291,22 @@ const Rivox = {
 
             __rvx_component_ref: true
         };
+    },
+
+    mountIf: function (variable, condition) {
+        return {
+            type: 'rivox-slot-if-condition',
+            variable: variable,
+            condition: condition
+        }
+    },
+
+    mountFor: function (variable, renderItem) {
+        return {
+            type: 'rivox-slot-for',
+            variable: variable,
+            renderItem
+        }
     },
 
     mountDynamicComponent: function (componentRef) {

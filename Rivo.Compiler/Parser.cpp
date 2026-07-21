@@ -15,12 +15,12 @@
 
 #include "Exceptions/ParserException.h"
 
-// Only for debug
+ // Only for debug
 #include "ParserDebugUtils.h"
 
 Parser::Parser()
 {
-	
+
 }
 
 Parser::~Parser()
@@ -57,6 +57,11 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 			else if (sectionName == "script")
 			{
 				rootNode->mScriptNode = mScriptSectionParser.Parse(mParserCtx);
+				continue;
+			}
+			else if (sectionName == "component") // Start parse component
+			{
+				rootNode->mComponentNode = mComponentParser.Parse(mParserCtx);
 				continue;
 			}
 		}

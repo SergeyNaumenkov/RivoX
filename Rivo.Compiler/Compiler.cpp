@@ -139,13 +139,15 @@ void Compiler::Compile(std::string& fileContent)
 		//mSemanticAnalysis->StartAnalysis(rootNode);
 
 		// Start generation 
-		auto compiledJS = mJSGenerator->StartGenerator();
+		std::string compiledJS = "import { h, Rivox } from './modules/Rivox/index.js'\n";
+
+		compiledJS += mJSGenerator->StartGenerator();
 
 		// temp
 		compiledJS +=
 			"\n/* Generate DOM when site is loaded */\n"
-			"const generatedDOM = RVX_Gen.CreateDom(render());\n"
-			"document.getElementById('app').appendChild(generatedDOM);\n";
+			"const app = Rivox.mount(render());\n"
+			"document.getElementById('app').appendChild(app);\n";
 
 		// Write style bundle
 		mIncludeResolver->WriteStylesBundle();

@@ -1,0 +1,61 @@
+/*****************************************************************************
+ * Copyright (c) 2026 Sergey Naumenkov
+ *
+ * File:	Header.rvx
+ * Date		Created: 20.07.2026
+ * Author:  Sergey Naumenkov
+ * License: MIT (see LICENSE file for details)
+ *
+ * Description:
+ *		Static Header component
+ *****************************************************************************/
+
+@component("Header")
+{
+    // no need props
+
+    @static
+    {
+        mainClassName: "rivox-header-main-container"
+    }
+    
+    @script
+    {
+        const menuItems = [
+            {title: 'Docs', link: '#'},
+            {title: 'About', link: '#'},
+            {title: 'Support', link: '#'},
+            {title: 'Install', link: '#'},
+        ]
+    }
+
+    @view
+    {
+        div(class: mainClassName)
+        {
+            div(class: "rivox-header-content-container")
+            {
+                p(class: "rivox-header-logo-text")
+                {
+                    "Rivo"
+                    span(fontSize: "30px", color: "#ff4d4f")
+                    {
+                        "X"
+                    }
+                }
+
+                div(class: "rivox-items-container")
+                {
+                    // Items
+                    @for(item from menuItems)
+                    {
+                        p(class: "rivox-header-item")
+                        {
+                            {item.title}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

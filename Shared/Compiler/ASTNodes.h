@@ -33,6 +33,7 @@ enum class ASTIncludeType
 enum class ASTViewNodeType
 {
 	Element,
+	Identifier,
 	Component,
 	String,
 	Variable,
@@ -43,6 +44,14 @@ enum class ASTViewNodeType
 
 // View element prop types
 enum class ASTViewElementPropType
+{
+	String,
+	Identifier,
+	Boolean,
+	Number
+};
+
+enum class ASTViewElementTagType
 {
 	String,
 	Identifier,
@@ -89,6 +98,8 @@ struct ASTViewNode : public MainViewNode
 {
 	ASTViewNodeType nodeType;
 	std::string tag;
+	ASTViewElementTagType tagType;
+
 	//std::unordered_map<std::string, std::string> props;
 	std::vector<ASTViewElementProp> props;
 	std::vector<ASTViewNode*> childrens;
@@ -101,6 +112,46 @@ struct ASTViewNode : public MainViewNode
 	std::string list;
 };
 
+struct ASTComponentProp
+{
+	enum class PropType
+	{
+		String,
+		Identifier,
+		Number
+	};
+
+	// props: key and value
+	std::string propValue;
+
+	// prop type
+	PropType type;
+};
+
+struct ASTComponentProps
+{
+	// Custom name for section, default (if user is not def new name = "_props_")
+	std::string mAliasName = "props";
+
+	std::unordered_map<std::string, ASTComponentProp> mProps;
+};
+
+struct ASTComponentConstants
+{
+	// key(name) and value
+	std::unordered_map<std::string, std::string> mConstants;
+};
+
+struct ASTComponent
+{
+	std::string mComponentName;
+
+	ASTComponentProps* mProps = nullptr;
+	ASTComponentConstants* mConstants = nullptr;
+	ASTScriptNode* mScriptNode = nullptr;
+	ASTViewNode* mViewState = nullptr;
+};
+
 // Main Root Node
 // For storage another nodes
 struct RootNode
@@ -108,4 +159,7 @@ struct RootNode
 	ASTIncludesNode* mIncludeNode = nullptr;
 	ASTViewNode* mViewState = nullptr;
 	ASTScriptNode* mScriptNode = nullptr;
+
+	// component system
+	ASTComponent* mComponentNode = nullptr;
 };
