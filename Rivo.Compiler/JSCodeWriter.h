@@ -1,20 +1,15 @@
-/*****************************************************************************
- * Copyright (c) 2026 Sergey Naumenkov
- *
- * File:	JSCodeWriter.h
- * Date		Created: 21.07.2026
- * Author:  Sergey Naumenkov
- * License: MIT (see LICENSE file for details)
- *
- * Description:
- *		Special class for writing java script code, with formatting
- *****************************************************************************/
-
 #pragma once
+
+#include "Core/Debug.h"
 
 #include <string>
 #include <vector>
 #include <functional>
+
+enum class JSOperators
+{
+	Equal
+};
 
 class JSCodeWriter
 {
@@ -22,72 +17,57 @@ public:
 	JSCodeWriter();
 	~JSCodeWriter();
 
-	// Write JS function
-	JSCodeWriter& WriteFunction(std::string funcTemplate);
-
-	// Write JS expression
-	JSCodeWriter& WriteCallExpression(std::string expr);
-
-	// Write JS arguments
-	JSCodeWriter& WriteArguments(std::string argument);
-
-	// Write arrow
+	// --- Structure ---
+	JSCodeWriter& WriteFunction(std::string funcName, std::vector<std::string> args, std::function<void()> body);
 	JSCodeWriter& WriteArrow(std::vector<std::string> args, std::function<void()> body);
 
-	// Write raw
-	JSCodeWriter& WriteRaw(std::string rawString);
+	JSCodeWriter& WriteReturn(std::function<void()> body);
+	JSCodeWriter& WriteReturnObject(std::function<void()> body);
 
-	// Write item
-	template<typename Container>
-	JSCodeWriter& WriteItems(const Container& container)
-	{
-		bool first = true;
-		for (auto& item : container)
-		{
-			if (!first)
-				mJSString += ",";
+	JSCodeWriter& WriteAssignment(std::string target, std::function<void()> value);
+	JSCodeWriter& WriteVariable(std::string varType, std::string varName, std::function<void()> value);
 
-			mJSString += item;
-
-			first = false;
-		}
-
-		return *this;
-	}
-
-	template<typename Item>
-	JSCodeWriter& WriteItem(const Item& item)
-	{
-		if (GetCurrentContext().hasItems)
-			mJSString += ",";
-
-		mJSString += item;
-
-		GetCurrentContext().hasItems = true;
-
-		return *this;
-	}
-
-	JSCodeWriter& BeginArray();
-	JSCodeWriter& EndArray();
-
-	// Write Array
+	// --- Objects / Arrays ---
+	JSCodeWriter& WriteObject(std::function<void()> body);
 	JSCodeWriter& WriteArray(std::function<void()> body);
 
-	// End call expression
+	// Comma-aware entries — all share the same context-stack comma logic
+	JSCodeWriter& WriteProperty(std::string key);          // inside object: key: <value written next>
+	JSCodeWriter& WriteMethod(std::string name, std::function<void()> body); // inside object: name() { body }
+	JSCodeWriter& WriteSpread(std::string expr);            // ...expr
+	JSCodeWriter& WriteItem(std::string item);               // raw array/arg item
+	JSCodeWriter& WriteItem(std::function<void()> body);               // raw array/arg item
+
+	template<typename Container, typename Fn>
+	JSCodeWriter& WriteItems(const Container& container, Fn&& fn)
+	{
+		for (auto& item : container)
+			WriteItem(fn(item));
+		return *this;
+	}
+
+	// --- Calls ---
+	JSCodeWriter& WriteCallExpression(std::string callee);
+	JSCodeWriter& WriteArguments(std::vector<std::string> args); // writes each via WriteItem (comma-aware)
 	JSCodeWriter& WriteEndCallExpression();
 
-	// Get String
-	std::string GetString();
+	// --- Literals / raw ---
+	JSCodeWriter& WriteString(std::string value);
+	JSCodeWriter& WriteNumber(std::string value);
+	JSCodeWriter& WriteRaw(std::string value);
+	JSCodeWriter& WriteOperator(JSOperators op);
 
+	std::string GetString() const;
 	void Reset();
 
 private:
-	struct Context {
-		bool hasItems = false;
-	};
-	std::vector<Context> mContextStack;
-	Context& GetCurrentContext() { return mContextStack.back(); }
+	struct Context { bool hasItems = false; };
 
+	void PushContext();
+	void PopContext();
+	Context& CurrentContext();
+	void WriteCommaIfNeeded();
+
+	std::vector<Context> mContextStack;
 	std::string mJSString;
 };

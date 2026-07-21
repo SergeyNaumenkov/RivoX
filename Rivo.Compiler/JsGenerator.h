@@ -16,9 +16,10 @@
 
 #include "JSCodeWriter.h"
 
- // nlohmann/json
-#include "nlohmann/json/json.hpp"
-using json = nlohmann::ordered_json;
+// blocks
+#include "ControlFlowGenerator.h"
+#include "ComponentGenerator.h"
+#include "ElementGenerator.h"
 
 class JavaScriptGenerator
 {
@@ -40,17 +41,14 @@ public:
 
 private:
 
-	json ExpandComponents(ASTViewNode* comp);
-
 	// Generate render function from view section in AST
 	std::string GenerateRender();
 
 	//json RecursiveViewNodeJson(ASTViewNode* viewNode);
-	std::string RecursiveViewNodeJson(ASTViewNode* viewNode);
+	std::string RecursiveParseViewNode(ASTViewNode* viewNode, ASTComponent* currentComponent = nullptr);
 
 	// Generate components
 	std::string GenerateComponents();
-	ASTComponent* mCurrentComponent;
 
 	// Generate js scripts from script section in AST
 	std::string GenerateScripts();
@@ -58,10 +56,11 @@ private:
 	std::string mJavaScriptMergedBundle;
 	std::unordered_map<std::string, RootNode*> mCompiledNodes;
 
-	JSCodeWriter mJSCodeWriter;
-
-	// props in components
-	std::vector<ASTViewElementProp> mCurrentProps;
-
 	RootNode* mAstRoot;
+
+	// Generators
+
+	ControlFlowGenerator mControlFlowGenerator;
+	ComponentGenerator mComponentGenerator;
+	ElementGenerator mElementGenerator;
 };

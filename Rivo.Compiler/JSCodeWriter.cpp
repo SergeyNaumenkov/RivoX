@@ -1,57 +1,49 @@
-/*****************************************************************************
- * Copyright (c) 2026 Sergey Naumenkov
- *
- * File:	JSCodeWriter.cpp
- * Date		Created: 21.07.2026
- * Author:  Sergey Naumenkov
- * License: MIT (see LICENSE file for details)
- *
- * Description:
- *		Special class for writing java script code, with formatting
- *****************************************************************************/
-
 #include "JSCodeWriter.h"
 
-JSCodeWriter::JSCodeWriter()
+JSCodeWriter::JSCodeWriter() {}
+JSCodeWriter::~JSCodeWriter() {}
+
+// ----------------- internal context helpers -----------------
+
+void JSCodeWriter::PushContext()
 {
-	mJSString = "";
+	mContextStack.push_back(Context{});
 }
 
-JSCodeWriter::~JSCodeWriter()
+void JSCodeWriter::PopContext()
 {
-
+	//Debug::Assert(!mContextStack.empty(), "JSCodeWriter: PopContext on empty stack");
+	mContextStack.pop_back();
 }
 
-/// <summary>
-/// Write JS function
-/// </summary>
-/// <param name="funcTemplate"></param>
-/// <returns></returns>
-JSCodeWriter& JSCodeWriter::WriteFunction(std::string funcTemplate)
+JSCodeWriter::Context& JSCodeWriter::CurrentContext()
 {
-	mJSString += "function ";
-
-	return *this;
+	//Debug::Assert(!mContextStack.empty(), "JSCodeWriter: no active context — did you forget BeginObject/BeginArray/WriteArguments?");
+	return mContextStack.back();
 }
 
-/// <summary>
-/// Write JS expression
-/// </summary>
-/// <param name="expr"></param>
-/// <returns></returns>
-JSCodeWriter& JSCodeWriter::WriteCallExpression(std::string expr)
+void JSCodeWriter::WriteCommaIfNeeded()
 {
-	mJSString += expr + "(";
-	return *this;
+	auto& ctx = CurrentContext();
+	if (ctx.hasItems)
+		mJSString += ",";
+	ctx.hasItems = true;
 }
 
-/// <summary>
-/// Write JS arguments
-/// </summary>
-/// <returns></returns>
-JSCodeWriter& JSCodeWriter::WriteArguments(std::string argument)
+// ----------------- structure -----------------
+
+JSCodeWriter& JSCodeWriter::WriteFunction(std::string funcName, std::vector<std::string> args, std::function<void()> body)
 {
-	mJSString += argument + ",";
+	mJSString += "function " + funcName + "(";
+
+	PushContext();
+	for (auto& arg : args)
+		WriteItem(arg);
+	PopContext();
+
+	mJSString += ") {\n";
+	body();
+	mJSString += "}\n";
 
 	return *this;
 }
@@ -59,82 +51,172 @@ JSCodeWriter& JSCodeWriter::WriteArguments(std::string argument)
 JSCodeWriter& JSCodeWriter::WriteArrow(std::vector<std::string> args, std::function<void()> body)
 {
 	mJSString += "(";
-	for (int i = 0; i < args.size(); i++)
-	{
-		if (i > 0)
-			mJSString += ",";
 
-		mJSString += args[i];
-	}
+	PushContext();
+	for (auto& arg : args)
+		WriteItem(arg);
+	PopContext();
 
-	mJSString += ") =>";
-
+	mJSString += ") => ";
 	body();
 
 	return *this;
 }
 
-/// <summary>
-/// Write raw
-/// </summary>
-/// <param name="rawString"></param>
-/// <returns></returns>
-JSCodeWriter& JSCodeWriter::WriteRaw(std::string rawString)
+JSCodeWriter& JSCodeWriter::WriteReturn(std::function<void()> body)
 {
-	mJSString += rawString;
+	mJSString += "return ";
+	body();
+	mJSString += ";\n";
 	return *this;
 }
 
-JSCodeWriter& JSCodeWriter::BeginArray()
+JSCodeWriter& JSCodeWriter::WriteReturnObject(std::function<void()> body)
 {
-	mContextStack.push_back(Context({}));
-	mJSString += "[";
+	mJSString += "return ";
+	WriteObject(body);
+	mJSString += ";\n";
 	return *this;
 }
 
-JSCodeWriter& JSCodeWriter::EndArray()
+JSCodeWriter& JSCodeWriter::WriteAssignment(std::string target, std::function<void()> value)
 {
-	mContextStack.pop_back();
-	mJSString += "]";
+	mJSString += target;
+	WriteOperator(JSOperators::Equal);
+	value();
+	mJSString += ";\n";
 	return *this;
 }
 
-/// <summary>
-/// Write Array
-/// </summary>
-/// <param name="array"></param>
-/// <returns></returns>
+JSCodeWriter& JSCodeWriter::WriteVariable(std::string varType, std::string varName, std::function<void()> value)
+{
+	mJSString += varType + " " + varName;
+	WriteOperator(JSOperators::Equal);
+	value();
+	mJSString += ";\n";
+	return *this;
+}
+
+// ----------------- objects / arrays -----------------
+
+JSCodeWriter& JSCodeWriter::WriteObject(std::function<void()> body)
+{
+	mJSString += "{";
+	PushContext();
+	body();
+	PopContext();
+	mJSString += "}";
+	return *this;
+}
+
 JSCodeWriter& JSCodeWriter::WriteArray(std::function<void()> body)
 {
 	mJSString += "[";
+	PushContext();
 	body();
+	PopContext();
 	mJSString += "]";
-
 	return *this;
 }
 
-/// <summary>
-/// End call expression
-/// </summary>
-/// <returns></returns>
+JSCodeWriter& JSCodeWriter::WriteProperty(std::string key)
+{
+	WriteCommaIfNeeded();
+	mJSString += key + ": ";
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteMethod(std::string name, std::function<void()> body)
+{
+	WriteCommaIfNeeded();
+	mJSString += name + "() {\n";
+	body();
+	mJSString += "}\n";
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteSpread(std::string expr)
+{
+	WriteCommaIfNeeded();
+	mJSString += "..." + expr;
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteItem(std::string item)
+{
+	WriteCommaIfNeeded();
+	mJSString += item;
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteItem(std::function<void()> body)
+{
+	WriteCommaIfNeeded();
+	body();
+	return *this;
+}
+
+// ----------------- calls -----------------
+
+JSCodeWriter& JSCodeWriter::WriteCallExpression(std::string callee)
+{
+	mJSString += callee + "(";
+	PushContext();
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteArguments(std::vector<std::string> args)
+{
+	for (auto& arg : args)
+		WriteItem(arg);
+	return *this;
+}
+
 JSCodeWriter& JSCodeWriter::WriteEndCallExpression()
 {
+	PopContext();
 	mJSString += ")";
 	return *this;
 }
 
-/// <summary>
-/// Get String
-/// </summary>
-/// <returns></returns>
-std::string JSCodeWriter::GetString()
+// ----------------- literals / raw -----------------
+
+JSCodeWriter& JSCodeWriter::WriteString(std::string value)
+{
+	mJSString += "'" + value + "'";
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteNumber(std::string value)
+{
+	mJSString += value;
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteRaw(std::string value)
+{
+	mJSString += value;
+	return *this;
+}
+
+JSCodeWriter& JSCodeWriter::WriteOperator(JSOperators op)
+{
+	switch (op)
+	{
+	case JSOperators::Equal:
+		mJSString += " = ";
+		break;
+	}
+	return *this;
+}
+
+std::string JSCodeWriter::GetString() const
 {
 	return mJSString;
 }
 
 void JSCodeWriter::Reset()
 {
-	mJSString = "";
+	mJSString.clear();
+	mContextStack.clear();
 }
-
-

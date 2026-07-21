@@ -148,7 +148,10 @@
     <ClInclude Include="..\Shared\Compiler\LexerTokens.h" />
     <ClInclude Include="..\Shared\Exceptions\ParserException.h" />
     <ClInclude Include="CompilerException.h" />
+    <ClInclude Include="ComponentGenerator.h" />
     <ClInclude Include="ComponentParser.h" />
+    <ClInclude Include="ControlFlowGenerator.h" />
+    <ClInclude Include="ElementGenerator.h" />
     <ClInclude Include="HtmlUtils.h" />
     <ClInclude Include="IncludeParser.h" />
     <ClInclude Include="IncludeResolver.h" />
@@ -166,7 +169,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp" />
+    <ClCompile Include="ComponentGenerator.cpp" />
     <ClCompile Include="ComponentParser.cpp" />
+    <ClCompile Include="ControlFlowGenerator.cpp" />
+    <ClCompile Include="ElementGenerator.cpp" />
     <ClCompile Include="HtmlUtils.cpp" />
     <ClCompile Include="IncludeParser.cpp" />
     <ClCompile Include="IncludeResolver.cpp" />

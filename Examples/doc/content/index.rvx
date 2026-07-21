@@ -2,8 +2,8 @@
 {
     #include("styles/main.css");
 
-    //#include("components/SideBar.rvx");
-   // #include("components/Header.rvx");
+    #include("components/SideBar.rvx");
+    #include("components/Header.rvx");
 
   //  #include("components/Pages/Intro/Intro.rvx");
 }
@@ -49,6 +49,7 @@
             "Press me"
         }
 
+        
         @for(item from items)
         {
             p(color: item)
@@ -71,5 +72,10 @@
                 "Its secomd item!"
             }
         }
+
+        
+
+        @component("Header"){}
+        @component("SideBar"){}
    }
 }

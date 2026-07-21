@@ -13,6 +13,10 @@
 @component("Header")
 {
     // no need props
+   /*  @props as main
+    {
+        fontSize: "20px"
+    } */
 
     @static
     {

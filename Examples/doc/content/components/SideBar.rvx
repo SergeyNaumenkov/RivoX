@@ -67,7 +67,7 @@
             // items 
             @for(item for introList)
             {
-                a(href: item.link, class: listItemClassName, onClick: item.onClick){{item.title}}
+                a(href: item.link, class: listItemClassName){{item.title}}
             }
 
             // 2

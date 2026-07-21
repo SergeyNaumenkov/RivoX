@@ -55,6 +55,9 @@
     <Filter Include="Source Files\Code Gen">
       <UniqueIdentifier>{2e10eb9f-854e-4937-887e-2d3523a1e4ba}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Generators\JavaScript\CodeGen">
+      <UniqueIdentifier>{c6fdde43-5c79-4544-b89d-0833f9d355e2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Shared\Compiler\ICompiler.h">
@@ -117,6 +120,15 @@
     <ClInclude Include="JSCodeWriter.h">
       <Filter>Source Files\Code Gen</Filter>
     </ClInclude>
+    <ClInclude Include="ControlFlowGenerator.h">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClInclude>
+    <ClInclude Include="ComponentGenerator.h">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClInclude>
+    <ClInclude Include="ElementGenerator.h">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -160,6 +172,15 @@
     </ClCompile>
     <ClCompile Include="JSCodeWriter.cpp">
       <Filter>Source Files\Code Gen</Filter>
+    </ClCompile>
+    <ClCompile Include="ControlFlowGenerator.cpp">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClCompile>
+    <ClCompile Include="ComponentGenerator.cpp">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClCompile>
+    <ClCompile Include="ElementGenerator.cpp">
+      <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
