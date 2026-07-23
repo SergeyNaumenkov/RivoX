@@ -96,12 +96,23 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 		ctx.Consume(LexerTokenType::Colon);
 
 		ASTComponentProp prop = {};
-		
+
 
 		if (ctx.PredictType() == LexerTokenType::String)
 		{
 			prop.propValue = ctx.Consume(LexerTokenType::String).mToken;
 			prop.type = ASTComponentProp::PropType::String;
+		}
+		else if (ctx.PredictType() == LexerTokenType::LeftBracket) // array
+		{
+			ctx.Consume(LexerTokenType::LeftBracket);
+			prop.arrayElement = {
+				{ASTComponentProp::PropType::String, "Sergey", {}},
+				{ASTComponentProp::PropType::String, "Oleg", {}},
+				{ASTComponentProp::PropType::String, "Igor", {}},
+			};
+			ctx.Consume(LexerTokenType::RightBracket);
+			prop.type = ASTComponentProp::PropType::Array;
 		}
 		else
 		{

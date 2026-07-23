@@ -367,6 +367,15 @@ ASTViewNode* ViewParser::ParseForSection(ParserContext& ctx, ASTViewNode*& view)
 	// Get list name 
 	forNode->list = ctx.Consume(LexerTokenType::Identifier).mToken;
 
+	// if next token after list name is dot - parse expression
+	if (ctx.PredictType() == LexerTokenType::Dot)
+	{
+		ctx.Consume(LexerTokenType::Dot);
+		auto member = ctx.Consume(LexerTokenType::Identifier).mToken;
+
+		forNode->list += "." + member;
+	}
+
 	// Eat )
 	ctx.Consume(LexerTokenType::RightParen);
 
@@ -469,6 +478,17 @@ ASTViewNode* ViewParser::ParseInlineComponent(ParserContext& ctx, ASTViewNode*& 
 			{
 				props.value = ctx.Consume(LexerTokenType::String).mToken;
 				props.type = ASTViewElementPropType::String;
+			}
+			else if (ctx.PredictType() == LexerTokenType::LeftBracket) // array
+			{
+				ctx.Consume(LexerTokenType::LeftBracket);
+				props.arrayElements = {
+					{ASTViewElementPropType::String, "Sergey", {}},
+					{ASTViewElementPropType::String, "Oleg", {}},
+					{ASTViewElementPropType::String, "Igor", {}},
+				};
+				ctx.Consume(LexerTokenType::RightBracket);
+				props.type = ASTViewElementPropType::Array;
 			}
 			else if (ctx.PredictType() == LexerTokenType::Identifier)
 			{

@@ -29,7 +29,7 @@ ControlFlowGenerator::~ControlFlowGenerator()
 /// Generate @if block
 /// </summary>
 /// <returns></returns>
-std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode)
+std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode)
 {
 	// Get list name
 	auto condition = astViewNode->condition;
@@ -44,7 +44,7 @@ std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, ASTC
 					{
 						writer.WriteItems(astViewNode->childrens, [&](auto& child)
 							{
-								return recursiveParseViewNode(child, currentComponent);
+								return recursiveParseViewNode(child, ctx);
 							});
 					});
 			})
@@ -59,7 +59,7 @@ std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, ASTC
 /// <param name="astViewNode"></param>
 /// <param name="recurviceParseViewNode"></param>
 /// <returns></returns>
-std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode)
+std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode)
 {
 	JSCodeWriter writer;
 
@@ -75,7 +75,7 @@ std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, AST
 					{
 						writer.WriteItems(astViewNode->childrens, [&](auto& child)
 							{
-								return recursiveParseViewNode(child, currentComponent);
+								return recursiveParseViewNode(child, ctx);
 							});
 					});
 			})

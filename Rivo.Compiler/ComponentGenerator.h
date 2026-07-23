@@ -20,6 +20,8 @@
  // include js code writer
 #include "JSCodeWriter.h"
 
+#include "GeneratorContext.h"
+
 class ComponentGenerator
 {
 public:
@@ -30,7 +32,7 @@ public:
 	std::string GenerateComponentCall(ASTViewNode* astViewNode);
 
 	// Generate component function for insert in javascript index file
-	std::string GenerateComponentFunction(std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode, std::string componentName, ASTComponent* componentNode);
+	std::string GenerateComponentFunction(std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode, std::string componentName, GeneratorContext& ctx);
 
 private:
 	void WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer);

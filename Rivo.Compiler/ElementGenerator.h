@@ -20,6 +20,8 @@
  // include js code writer
 #include "JSCodeWriter.h"
 
+#include "GeneratorContext.h"
+
 class ElementGenerator
 {
 public:
@@ -27,9 +29,9 @@ public:
 	~ElementGenerator();
 
 	// Generate element call string
-	std::string GenerateElementCall(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode);
+	std::string GenerateElementCall(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode);
 
 private:
-	void WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, ASTComponent* currentComponent);
+	void WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx);
 
 };

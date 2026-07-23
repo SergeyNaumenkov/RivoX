@@ -23,14 +23,14 @@ const RendererComponentUtils = {
 
 export const RendererComponent = {
     createComponent(vnode) {
-        const { dom, instance } = RendererComponentUtils.buildComponent(vnode.component());
+        const { dom, instance } = RendererComponentUtils.buildComponent(vnode.component(vnode.props));
         return dom;
     },
 
     createDynamicComponent(vnode) {
         let currentInstance = null;
 
-        const { dom, instance } = RendererComponentUtils.buildComponent(vnode.component()());
+        const { dom, instance } = RendererComponentUtils.buildComponent(vnode.component()(vnode.props));
 
         // Create slot
         const slot = Rivox.createSlot();
@@ -47,7 +47,7 @@ export const RendererComponent = {
             if (currentInstance && currentInstance.onUnMount)
                 currentInstance.onUnMount();
 
-            const { dom, instance } = RendererComponentUtils.buildComponent(component());
+            const { dom, instance } = RendererComponentUtils.buildComponent(component(vnode.props));
 
             currentInstance = instance;
 

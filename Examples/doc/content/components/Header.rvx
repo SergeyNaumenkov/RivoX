@@ -13,10 +13,11 @@
 @component("Header")
 {
     // no need props
-   /*  @props as main
+    @props as main
     {
-        fontSize: "20px"
-    } */
+        fontSize: "20px",
+        allUsers: []
+    }
 
     @static
     {
@@ -37,7 +38,16 @@
     {
         div(class: mainClassName)
         {
-            div(class: "rivox-header-content-container")
+           @for(item from main.allUsers)
+            {
+                p()
+                {
+                    "UserName: "
+                    {item}
+                }
+            }
+
+            /* div(class: "rivox-header-content-container")
             {
                 p(class: "rivox-header-logo-text")
                 {
@@ -59,7 +69,7 @@
                         }
                     }
                 }
-            }
+            } */
         }
     }
 }

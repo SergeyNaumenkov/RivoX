@@ -17,6 +17,8 @@
 
 #include "ASTNodes.h"
 
+#include "GeneratorContext.h"
+
 class ControlFlowGenerator
 {
 public:
@@ -24,10 +26,10 @@ public:
 	~ControlFlowGenerator();
 
 	// Generate @if block
-	std::string GenerateIfBlock(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode);
+	std::string GenerateIfBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode);
 
 	// Generate @for block
-	std::string GenerateForBlock(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode);
+	std::string GenerateForBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode);
 private:
 
 };

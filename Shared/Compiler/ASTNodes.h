@@ -48,7 +48,8 @@ enum class ASTViewElementPropType
 	String,
 	Identifier,
 	Boolean,
-	Number
+	Number,
+	Array
 };
 
 enum class ASTViewElementTagType
@@ -85,6 +86,8 @@ struct ASTViewElementProp
 	ASTViewElementPropType type;
 	std::string key;
 	std::string value;
+
+	std::vector<ASTViewElementProp> arrayElements;
 };
 
 struct MainViewNode
@@ -118,14 +121,19 @@ struct ASTComponentProp
 	{
 		String,
 		Identifier,
+		Array,
 		Number
 	};
 
-	// props: key and value
-	std::string propValue;
-
 	// prop type
 	PropType type;
+
+	// props: key and value
+	// Only for flat value
+	std::string propValue;
+
+	// prop value for array, object
+	std::vector<ASTComponentProp> arrayElement;
 };
 
 struct ASTComponentProps

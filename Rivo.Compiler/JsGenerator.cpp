@@ -118,7 +118,7 @@ std::string JavaScriptGenerator::GenerateRender()
 	return writer.GetString();
 }
 
-std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, ASTComponent* currentComponent)
+std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx)
 {
 	switch (viewNode->nodeType)
 	{
@@ -129,15 +129,15 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, A
 	case ASTViewNodeType::Binding:
 		return viewNode->tag;
 	case ASTViewNodeType::If:
-		return mControlFlowGenerator.GenerateIfBlock(viewNode, currentComponent, [this](ASTViewNode* child, ASTComponent* currentComponent) { return RecursiveParseViewNode(child, currentComponent); });
+		return mControlFlowGenerator.GenerateIfBlock(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	case ASTViewNodeType::For:
-		return mControlFlowGenerator.GenerateForBlock(viewNode, currentComponent, [this](ASTViewNode* child, ASTComponent* currentComponent) { return RecursiveParseViewNode(child, currentComponent); });
+		return mControlFlowGenerator.GenerateForBlock(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	case ASTViewNodeType::Component:
 		return mComponentGenerator.GenerateComponentCall(viewNode);
 	case ASTViewNodeType::Variable:
 		return viewNode->tag;
 	case ASTViewNodeType::Element:
-		return mElementGenerator.GenerateElementCall(viewNode, currentComponent, [this](ASTViewNode* child, ASTComponent* currentComponent) { return RecursiveParseViewNode(child, currentComponent); });
+		return mElementGenerator.GenerateElementCall(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	default:
 		return std::string();
 	}
@@ -153,11 +153,13 @@ std::string JavaScriptGenerator::GenerateComponents()
 
 	for (const auto& [name, component] : mCompiledNodes)
 	{
+		GeneratorContext currentContext(component->mComponentNode);
+
 		// Generate component function from compiled component nodes
 		outComponentString += mComponentGenerator.GenerateComponentFunction(
-			[this](ASTViewNode* child, ASTComponent* currentComponent) { return RecursiveParseViewNode(child, currentComponent); },
+			[this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); },
 			name,
-			component->mComponentNode);
+			currentContext);
 	}
 
 	return outComponentString;
@@ -171,16 +173,5 @@ std::string JavaScriptGenerator::GenerateScripts()
 {
 	auto scripts = mAstRoot->mScriptNode;
 	std::string output = scripts ? scripts->scriptBody : "";
-
-	// insert script from compiled components
-	for (auto& cmp : mCompiledNodes)
-	{
-		auto node = cmp.second->mScriptNode;
-		if (node)
-		{
-			output += node->scriptBody + '\n';
-		}
-	}
-
 	return output;
 }

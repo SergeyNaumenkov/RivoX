@@ -129,6 +129,9 @@
     <ClInclude Include="ElementGenerator.h">
       <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
     </ClInclude>
+    <ClInclude Include="GeneratorContext.h">
+      <Filter>Source Files\Generators</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -181,6 +184,9 @@
     </ClCompile>
     <ClCompile Include="ElementGenerator.cpp">
       <Filter>Source Files\Generators\JavaScript\CodeGen</Filter>
+    </ClCompile>
+    <ClCompile Include="GeneratorContext.cpp">
+      <Filter>Source Files\Generators</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

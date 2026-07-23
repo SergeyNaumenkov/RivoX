@@ -21,6 +21,9 @@
 #include "ComponentGenerator.h"
 #include "ElementGenerator.h"
 
+// Context
+#include "GeneratorContext.h"
+
 class JavaScriptGenerator
 {
 public:
@@ -45,7 +48,7 @@ private:
 	std::string GenerateRender();
 
 	//json RecursiveViewNodeJson(ASTViewNode* viewNode);
-	std::string RecursiveParseViewNode(ASTViewNode* viewNode, ASTComponent* currentComponent = nullptr);
+	std::string RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx = {nullptr});
 
 	// Generate components
 	std::string GenerateComponents();

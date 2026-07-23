@@ -1,4 +1,3 @@
-#include "ElementGenerator.h"
 /*****************************************************************************
  * Copyright (c) 2026 Sergey Naumenkov
  *
@@ -10,6 +9,8 @@
  * Description:
  *		Generator for dom elements via rivox 'h' function
  *****************************************************************************/
+
+#include "ElementGenerator.h"
 
 ElementGenerator::ElementGenerator()
 {
@@ -27,7 +28,7 @@ ElementGenerator::~ElementGenerator()
 /// <param name="astViewNode"></param>
 /// <param name="recursiveParseViewNode"></param>
 /// <returns></returns>
-std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, ASTComponent* currentComponent, std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode)
+std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode)
 {
 	JSCodeWriter writer;
 
@@ -38,12 +39,12 @@ std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, ASTC
 				writer.WriteObject([&]
 					{
 						for (auto& prop : astViewNode->props)
-							WriteElementProps(prop, writer, currentComponent);
+							WriteElementProps(prop, writer, ctx);
 					});
 			})
 		.WriteItems(astViewNode->childrens, [&](auto& child)
 			{
-				return recursiveParseViewNode(child, currentComponent);
+				return recursiveParseViewNode(child, ctx);
 			})
 		.WriteEndCallExpression();
 
@@ -54,7 +55,7 @@ std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, ASTC
 /*
 	UTILS
 */
-void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, ASTComponent* currentComponent)
+void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx)
 {
 	switch (prop.type)
 	{
@@ -69,17 +70,15 @@ void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter&
 		break;
 	case ASTViewElementPropType::Identifier:
 	{
-		// Get from @static section
-		if (currentComponent)
+		auto constantValue = ctx.ResolveStaticContants(prop.value);
+		if (constantValue)
 		{
-			auto it = currentComponent->mConstants->mConstants.find(prop.value);
-			if (it != currentComponent->mConstants->mConstants.end())
-			{
-				if(prop.type == ASTViewElementPropType::String)
-					writer.WriteProperty(prop.key).WriteString(it->second);
-				else 
-					writer.WriteProperty(prop.key).WriteString(it->second);
-			}
+			// FIXME 001: Fix this code. 
+			// Now prop.type always is identifier,because expression in @static maybe a number.
+			if (prop.type == ASTViewElementPropType::String)
+				writer.WriteProperty(prop.key).WriteString(*constantValue);
+			else
+				writer.WriteProperty(prop.key).WriteString(*constantValue);
 		}
 		else
 		{

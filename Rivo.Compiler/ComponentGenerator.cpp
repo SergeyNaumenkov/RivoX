@@ -43,15 +43,65 @@ std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode)
 	return writer.GetString();
 }
 
+std::string SerializePropArray(std::vector<ASTComponentProp> array)
+{
+	std::string out = "[";
+	int index = 0;
+	for (const auto& arr : array)
+	{
+		if (index > 0)
+			out += ", ";
+
+		switch (arr.type)
+		{
+		case ASTComponentProp::PropType::String:
+			out += "\'" + arr.propValue + "\'";
+		default:
+			break;
+		}
+
+		index++;
+	}
+
+	out += "]";
+	return out;
+}
+
+std::string SerializePropArray(std::vector<ASTViewElementProp> array)
+{
+	std::string out = "[";
+	int index = 0;
+	for (const auto& arr : array)
+	{
+		if (index > 0)
+			out += ", ";
+
+		switch (arr.type)
+		{
+		case ASTViewElementPropType::String:
+			out += "\'" + arr.key + "\'";
+		default:
+			break;
+		}
+
+		index++;
+	}
+
+	out += "]";
+	return out;
+}
+
 /// <summary>
 /// Generate component function for insert in javascript index file
 /// </summary>
 /// <param name="compiledNodes"></param>
 /// <param name="recursiveParseViewNode"></param>
 /// <returns></returns>
-std::string ComponentGenerator::GenerateComponentFunction(std::function<std::string(ASTViewNode*, ASTComponent*)> recursiveParseViewNode, std::string componentName, ASTComponent* componentNode)
+std::string ComponentGenerator::GenerateComponentFunction(std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode, std::string componentName, GeneratorContext& ctx)
 {
 	JSCodeWriter writer;
+
+	auto componentNode = ctx.GetCurrentComponent();
 
 	// Prepare script section 
 	auto scrBody = componentNode->mScriptNode ? componentNode->mScriptNode->scriptBody : "";
@@ -76,6 +126,8 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 
 									if (prop.type == ASTComponentProp::PropType::String)
 										writer.WriteString(prop.propValue);
+									else if (prop.type == ASTComponentProp::PropType::Array)
+										writer.WriteRaw(SerializePropArray(prop.arrayElement));
 									else
 										writer.WriteRaw(prop.propValue);
 								}
@@ -103,7 +155,7 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 
 									for (auto& child : componentNode->mViewState->childrens)
 									{
-										writer.WriteRaw(recursiveParseViewNode(child, componentNode));
+										writer.WriteRaw(recursiveParseViewNode(child, ctx));
 										componentNode = nullptr;
 									}
 								});
@@ -127,6 +179,10 @@ void ComponentGenerator::WriteComponentCallProps(ASTViewElementProp& prop, JSCod
 	case ASTViewElementPropType::String:
 		writer.WriteProperty(prop.key)
 			.WriteString(prop.value);
+		break;
+	case ASTViewElementPropType::Array:
+		writer.WriteProperty(prop.key)
+			.WriteRaw(SerializePropArray(prop.arrayElements));
 		break;
 	case ASTViewElementPropType::Identifier:
 		writer.WriteProperty(prop.key)
