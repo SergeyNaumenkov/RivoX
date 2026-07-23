@@ -16,7 +16,7 @@
     @props as main
     {
         fontSize: "20px",
-        allUsers: []
+        allUsers: ['test']
     }
 
     @static

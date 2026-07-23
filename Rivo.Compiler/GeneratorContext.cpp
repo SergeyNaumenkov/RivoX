@@ -40,5 +40,5 @@ std::optional<std::string> GeneratorContext::ResolveStaticContants(std::string k
 	if (it == mCurrentComponentNode->mConstants->mConstants.end())
 		return std::nullopt;
 
-	return it->second;
+	return it->second.value;
 }

@@ -152,6 +152,7 @@
     <ClInclude Include="ComponentParser.h" />
     <ClInclude Include="ControlFlowGenerator.h" />
     <ClInclude Include="ElementGenerator.h" />
+    <ClInclude Include="ExpressionSerializer.h" />
     <ClInclude Include="GeneratorContext.h" />
     <ClInclude Include="HtmlUtils.h" />
     <ClInclude Include="IncludeParser.h" />
@@ -174,6 +175,7 @@
     <ClCompile Include="ComponentParser.cpp" />
     <ClCompile Include="ControlFlowGenerator.cpp" />
     <ClCompile Include="ElementGenerator.cpp" />
+    <ClCompile Include="ExpressionSerializer.cpp" />
     <ClCompile Include="GeneratorContext.cpp" />
     <ClCompile Include="HtmlUtils.cpp" />
     <ClCompile Include="IncludeParser.cpp" />

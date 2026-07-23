@@ -108,7 +108,8 @@ std::string JavaScriptGenerator::GenerateRender()
 				// Write array
 				writer.WriteArray([&] {
 					// Write vnode
-					writer.WriteItems(mAstRoot->mViewState->childrens, [&](auto& child) {
+					auto* rootElement = static_cast<ASTViewElementNode*>(mAstRoot->mViewState);
+					writer.WriteItems(rootElement->children, [&](auto& child) {
 						return RecursiveParseViewNode(child);
 						});
 					});
@@ -120,24 +121,32 @@ std::string JavaScriptGenerator::GenerateRender()
 
 std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx)
 {
-	switch (viewNode->nodeType)
+	auto* view = static_cast<ASTViewElementNode*>(viewNode);
+
+	switch (view->nodeType)
 	{
 	case ASTViewNodeType::String:
-		return "\'" + viewNode->tag + "\'";
+		return "\'" + view->tag + "\'";
 	case ASTViewNodeType::Identifier:
-		return "" + viewNode->tag + "";
+		return "" + view->tag + "";
 	case ASTViewNodeType::Binding:
-		return viewNode->tag;
+		return view->tag;
 	case ASTViewNodeType::If:
-		return mControlFlowGenerator.GenerateIfBlock(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	{
+		auto ifView = static_cast<ASTViewIfNode*>(viewNode);
+		return mControlFlowGenerator.GenerateIfBlock(ifView, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	}
 	case ASTViewNodeType::For:
-		return mControlFlowGenerator.GenerateForBlock(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	{
+		auto forView = static_cast<ASTViewForNode*>(viewNode);
+		return mControlFlowGenerator.GenerateForBlock(forView, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	}
 	case ASTViewNodeType::Component:
-		return mComponentGenerator.GenerateComponentCall(viewNode);
+		return mComponentGenerator.GenerateComponentCall(view);
 	case ASTViewNodeType::Variable:
-		return viewNode->tag;
+		return view->tag;
 	case ASTViewNodeType::Element:
-		return mElementGenerator.GenerateElementCall(viewNode, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+		return mElementGenerator.GenerateElementCall(view, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	default:
 		return std::string();
 	}

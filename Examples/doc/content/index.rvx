@@ -77,7 +77,7 @@
 
         
 
-        @component("Header", fontSize: "12px", allUsers: []){}
+        @component("Header", fontSize: "12px", allUsers: ['comma', 'and', 'banned!']){}
         /* @component("SideBar"){} */
    }
 }

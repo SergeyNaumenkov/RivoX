@@ -12,6 +12,8 @@
 
 #include "ComponentGenerator.h"
 
+#include "ExpressionSerializer.h"
+
 ComponentGenerator::ComponentGenerator()
 {
 
@@ -31,11 +33,13 @@ std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode)
 {
 	JSCodeWriter writer;
 
+	auto view = static_cast<ASTViewElementNode*>(astViewNode);
+
 	writer.WriteCallExpression("h")
-		.WriteItem(astViewNode->tag + ",")
+		.WriteItem(view->tag + ",")
 		.WriteObject([&]
 			{
-				for (auto& prop : astViewNode->props)
+				for (auto& prop : view->props)
 					WriteComponentCallProps(prop, writer);
 			})
 		.WriteEndCallExpression();
@@ -76,9 +80,9 @@ std::string SerializePropArray(std::vector<ASTViewElementProp> array)
 		if (index > 0)
 			out += ", ";
 
-		switch (arr.type)
+		switch (arr.value.type)
 		{
-		case ASTViewElementPropType::String:
+		case ASTExpressionType::String:
 			out += "\'" + arr.key + "\'";
 		default:
 			break;
@@ -122,14 +126,8 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 							{
 								for (const auto& [key, prop] : componentNode->mProps->mProps)
 								{
-									writer.WriteProperty(key);
-
-									if (prop.type == ASTComponentProp::PropType::String)
-										writer.WriteString(prop.propValue);
-									else if (prop.type == ASTComponentProp::PropType::Array)
-										writer.WriteRaw(SerializePropArray(prop.arrayElement));
-									else
-										writer.WriteRaw(prop.propValue);
+									auto expr = Rivox::Expression::Serialize(prop);
+									writer.WriteProperty(key).WriteRaw(expr);
 								}
 
 								writer.WriteSpread(componentNode->mProps->mAliasName);
@@ -150,10 +148,12 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 						{
 							writer.WriteReturn([&]
 								{
-									if (!componentNode->mViewState)
+									auto view = static_cast<ASTViewElementNode*>(componentNode->mViewState);
+
+									if (!view)
 										return;
 
-									for (auto& child : componentNode->mViewState->childrens)
+									for (auto& child : view->children)
 									{
 										writer.WriteRaw(recursiveParseViewNode(child, ctx));
 										componentNode = nullptr;
@@ -174,23 +174,9 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 */
 void ComponentGenerator::WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer)
 {
-	switch (prop.type)
-	{
-	case ASTViewElementPropType::String:
-		writer.WriteProperty(prop.key)
-			.WriteString(prop.value);
-		break;
-	case ASTViewElementPropType::Array:
-		writer.WriteProperty(prop.key)
-			.WriteRaw(SerializePropArray(prop.arrayElements));
-		break;
-	case ASTViewElementPropType::Identifier:
-		writer.WriteProperty(prop.key)
-			.WriteRaw(prop.value);
-		break;
-	case ASTViewElementPropType::Number:
-		writer.WriteProperty(prop.key)
-			.WriteNumber(prop.value);
-		break;
-	}
+	// Get expression
+	auto expr = Rivox::Expression::Serialize(prop.value);
+
+	// Write
+	writer.WriteProperty(prop.key).WriteRaw(expr);
 }

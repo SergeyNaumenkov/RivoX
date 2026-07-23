@@ -132,6 +132,9 @@
     <ClInclude Include="GeneratorContext.h">
       <Filter>Source Files\Generators</Filter>
     </ClInclude>
+    <ClInclude Include="ExpressionSerializer.h">
+      <Filter>Source Files\Code Gen</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Compiler.cpp">
@@ -187,6 +190,9 @@
     </ClCompile>
     <ClCompile Include="GeneratorContext.cpp">
       <Filter>Source Files\Generators</Filter>
+    </ClCompile>
+    <ClCompile Include="ExpressionSerializer.cpp">
+      <Filter>Source Files\Code Gen</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

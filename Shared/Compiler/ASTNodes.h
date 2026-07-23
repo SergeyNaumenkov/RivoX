@@ -16,11 +16,11 @@
 #include <string>
 #include <vector>
 
-/*
-	TYPES
-*/
+ /*
+	 TYPES
+ */
 
-// Include Node Types
+ // Include Node Types
 enum class ASTIncludeType
 {
 	Component,
@@ -40,24 +40,6 @@ enum class ASTViewNodeType
 	Binding,
 	If,
 	For
-};
-
-// View element prop types
-enum class ASTViewElementPropType
-{
-	String,
-	Identifier,
-	Boolean,
-	Number,
-	Array
-};
-
-enum class ASTViewElementTagType
-{
-	String,
-	Identifier,
-	Boolean,
-	Number
 };
 
 // Script Node
@@ -81,38 +63,70 @@ struct ASTIncludesNode
 	std::vector<ASTIncludeNode> includes;
 };
 
-struct ASTViewElementProp
+// new code
+enum class ASTExpressionType
 {
-	ASTViewElementPropType type;
-	std::string key;
-	std::string value;
-
-	std::vector<ASTViewElementProp> arrayElements;
+	String,
+	Number,
+	Boolean,
+	Identifier,
+	MemberAccess,
+	Array
 };
 
-struct MainViewNode
+struct ASTExpression
 {
+	ASTExpressionType type;
 
+	std::string value;
+	std::vector<ASTExpression> arrayElements; // For array items
+
+	ASTExpression* object; // Member access ( props )
+	std::string property; // Member access ( right expr )
+};
+
+struct ASTPropDeclaration
+{
+	std::string name;
+	ASTExpression defaultValue;
+};
+
+struct ASTViewElementProp
+{
+	std::string key;
+	ASTExpression value;
 };
 
 // View Node
 // Done from @View section
-struct ASTViewNode : public MainViewNode
+struct ASTViewNode
 {
 	ASTViewNodeType nodeType;
+	virtual ~ASTViewNode() = default;
+};
+
+struct ASTViewElementNode : public ASTViewNode
+{
 	std::string tag;
-	ASTViewElementTagType tagType;
-
-	//std::unordered_map<std::string, std::string> props;
 	std::vector<ASTViewElementProp> props;
-	std::vector<ASTViewNode*> childrens;
+	std::vector<ASTViewNode*> children;
+};
 
-	//  For if block
-	std::string condition;
+struct ASTViewIfNode : public ASTViewNode
+{
+	ASTExpression condition;
 
-	// For for block
+	// child node of If block
+	std::vector<ASTViewNode*> children;
+};
+
+struct ASTViewForNode : public ASTViewNode
+{
 	std::string item;
-	std::string list;
+	ASTExpression list;
+
+	// child node of for block
+	std::vector<ASTViewNode*> children;
 };
 
 struct ASTComponentProp
@@ -141,13 +155,13 @@ struct ASTComponentProps
 	// Custom name for section, default (if user is not def new name = "_props_")
 	std::string mAliasName = "props";
 
-	std::unordered_map<std::string, ASTComponentProp> mProps;
+	std::unordered_map<std::string, ASTExpression> mProps;
 };
 
 struct ASTComponentConstants
 {
 	// key(name) and value
-	std::unordered_map<std::string, std::string> mConstants;
+	std::unordered_map<std::string, ASTExpression> mConstants;
 };
 
 struct ASTComponent

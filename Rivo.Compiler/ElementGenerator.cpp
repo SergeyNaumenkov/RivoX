@@ -12,6 +12,8 @@
 
 #include "ElementGenerator.h"
 
+#include "ExpressionSerializer.h"
+
 ElementGenerator::ElementGenerator()
 {
 
@@ -32,17 +34,19 @@ std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, Gene
 {
 	JSCodeWriter writer;
 
+	auto view = static_cast<ASTViewElementNode*>(astViewNode);
+
 	writer.WriteCallExpression("h")
-		.WriteItem("'" + astViewNode->tag + "'") // Write tag name
+		.WriteItem("'" + view->tag + "'") // Write tag name
 		.WriteItem([&] // Write props
 			{
 				writer.WriteObject([&]
 					{
-						for (auto& prop : astViewNode->props)
+						for (auto& prop : view->props)
 							WriteElementProps(prop, writer, ctx);
 					});
 			})
-		.WriteItems(astViewNode->childrens, [&](auto& child)
+		.WriteItems(view->children, [&](auto& child)
 			{
 				return recursiveParseViewNode(child, ctx);
 			})
@@ -57,37 +61,59 @@ std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, Gene
 */
 void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx)
 {
-	switch (prop.type)
+	auto expr = Rivox::Expression::Serialize(prop.value);
+
+	// If expr is Identifier - begin check in constant storage map
+	if (prop.value.type == ASTExpressionType::Identifier)
 	{
-	case ASTViewElementPropType::String:
-		writer.WriteProperty(prop.key).WriteString(prop.value);
-		break;
-	case ASTViewElementPropType::Number:
-		writer.WriteProperty(prop.key).WriteNumber(prop.value);
-		break;
-	case ASTViewElementPropType::Boolean:
-		writer.WriteProperty(prop.key).WriteRaw(prop.value);
-		break;
-	case ASTViewElementPropType::Identifier:
-	{
-		auto constantValue = ctx.ResolveStaticContants(prop.value);
+		auto constantValue = ctx.ResolveStaticContants(prop.value.value);
 		if (constantValue)
 		{
 			// FIXME 001: Fix this code. 
 			// Now prop.type always is identifier,because expression in @static maybe a number.
-			if (prop.type == ASTViewElementPropType::String)
-				writer.WriteProperty(prop.key).WriteString(*constantValue);
-			else
-				writer.WriteProperty(prop.key).WriteString(*constantValue);
+			writer.WriteProperty(prop.key).WriteString(*constantValue);
 		}
-		else
+		else // just write as Identifier expression, because const storage is not found variable
 		{
-			if (prop.type == ASTViewElementPropType::Identifier)
-				writer.WriteProperty(prop.key).WriteRaw(prop.value);
-			else
-				writer.WriteProperty(prop.key).WriteString(prop.value);
+			writer.WriteProperty(prop.key).WriteRaw(expr);
 		}
 	}
-	break;
+	else
+	{
+		writer.WriteProperty(prop.key).WriteRaw(expr);
 	}
+
+	/*	switch (prop.type)
+		{
+		case ASTViewElementPropType::String:
+			writer.WriteProperty(prop.key).WriteString(prop.value);
+			break;
+		case ASTViewElementPropType::Number:
+			writer.WriteProperty(prop.key).WriteNumber(prop.value);
+			break;
+		case ASTViewElementPropType::Boolean:
+			writer.WriteProperty(prop.key).WriteRaw(prop.value);
+			break;
+		case ASTViewElementPropType::Identifier:
+		{
+			auto constantValue = ctx.ResolveStaticContants(prop.value);
+			if (constantValue)
+			{
+				// FIXME 001: Fix this code.
+				// Now prop.type always is identifier,because expression in @static maybe a number.
+				if (prop.type == ASTViewElementPropType::String)
+					writer.WriteProperty(prop.key).WriteString(*constantValue);
+				else
+					writer.WriteProperty(prop.key).WriteString(*constantValue);
+			}
+			else
+			{
+				if (prop.type == ASTViewElementPropType::Identifier)
+					writer.WriteProperty(prop.key).WriteRaw(prop.value);
+				else
+					writer.WriteProperty(prop.key).WriteString(prop.value);
+			}
+		}
+		break;
+		}*/
 }

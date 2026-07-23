@@ -41,9 +41,11 @@ void SemanticAnalysis::StartAnalysis(RootNode* rootNode)
 /// <param name="viewNode"></param>
 void SemanticAnalysis::AnalysisViewSection(ASTViewNode* viewNode)
 {
-	ValidateViewNode(viewNode);
+	auto* view = static_cast<ASTViewElementNode*>(viewNode);
 
-	for (auto& child : viewNode->childrens)
+	ValidateViewNode(view);
+
+	for (auto& child : view->children)
 	{
 		AnalysisViewSection(child);
 	}
@@ -55,19 +57,21 @@ void SemanticAnalysis::AnalysisViewSection(ASTViewNode* viewNode)
 /// <param name="node"></param>
 void SemanticAnalysis::ValidateViewNode(ASTViewNode* node)
 {
-	if (node == nullptr)
+	auto* view = static_cast<ASTViewElementNode*>(node);
+
+	if (view == nullptr)
 		return;
 
 	// Check void tags
-	if (RivoX::HtmlUtils::IsVoidTag(node->tag))
+	if (RivoX::HtmlUtils::IsVoidTag(view->tag))
 	{
 		// if tag is void 
 		// check his childrens
-		if (!node->childrens.empty())
+		if (!view->children.empty())
 		{
 			throw SemanticException(
 				RivoX::Diagnostics::SemanticErrorCode::VoidTagContainsChildren,
-				std::format("void tag: '{}' can't contain children!", node->tag));
+				std::format("void tag: '{}' can't contain children!", view->tag));
 		}
 	}
 }

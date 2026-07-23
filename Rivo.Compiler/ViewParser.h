@@ -29,17 +29,17 @@ private:
 	ASTViewNode* ParseViewChildrens(ParserContext& ctx);
 
 	// Parse attributes
-	void ParseElementAttributes(ParserContext& ctx, ASTViewNode*& view);
+	void ParseElementAttributes(ParserContext& ctx, ASTViewElementNode*& view);
 
 	// Parse element childrens
-	void ParseElementChildrens(ParserContext& ctx, ASTViewNode*& view);
+	void ParseElementChildrens(ParserContext& ctx, ASTViewElementNode*& view);
 
 	// Parse if section
-	ASTViewNode* ParseIfSection(ParserContext& ctx, ASTViewNode*& view);
+	ASTViewNode* ParseIfSection(ParserContext& ctx);
 
 	// Parse for section
-	ASTViewNode* ParseForSection(ParserContext& ctx, ASTViewNode*& view);
+	ASTViewNode* ParseForSection(ParserContext& ctx);
 
 	// Parse inline component
-	ASTViewNode* ParseInlineComponent(ParserContext& ctx, ASTViewNode*& view);
+	ASTViewNode* ParseInlineComponent(ParserContext& ctx);
 };

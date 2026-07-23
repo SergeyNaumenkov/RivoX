@@ -39,27 +39,27 @@ namespace RivoX::ParserDebugFunctions
 		{
 		case ASTViewNodeType::Element:
 		{
-			Debug::PrintMessage("{}[Element] <{}>", indent, node->tag);
+			//Debug::PrintMessage("{}[Element] <{}>", indent, node->tag);
 
-			if (!node->props.empty())
-			{
+			//if (!node->props.empty())
+			//{
 				/*for (auto& [key, val] : node->props)
 					Debug::PrintMessage("{}  @{} = \"{}\"", indent, key, val);*/
-			}
+			//}
 
-			for (auto* child : node->childrens)
-				DebugPrintViewNode(child, depth + 1);
+			//for (auto* child : node->childrens)
+			//	DebugPrintViewNode(child, depth + 1);
 
 			break;
 		}
 		case ASTViewNodeType::String:
 		{
-			Debug::PrintMessage("{}[Text] \"{}\"", indent, node->tag);
+			//Debug::PrintMessage("{}[Text] \"{}\"", indent, node->tag);
 			break;
 		}
 		case ASTViewNodeType::Variable:
 		{
-			Debug::PrintMessage("{}[Interpolation] {{{}}}", indent, node->tag);
+			//Debug::PrintMessage("{}[Interpolation] {{{}}}", indent, node->tag);
 			break;
 		}
 		}
@@ -84,8 +84,8 @@ namespace RivoX::ParserDebugFunctions
 		if (root->mViewState)
 		{
 			Debug::PrintMessage("[AST] ViewNode:");
-			for (auto* child : root->mViewState->childrens)
-				DebugPrintViewNode(child, 1);
+			//for (auto* child : root->mViewState->childrens)
+			//	DebugPrintViewNode(child, 1);
 		}
 		else
 		{

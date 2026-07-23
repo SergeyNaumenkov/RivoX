@@ -12,6 +12,8 @@
 
 #include "ComponentParser.h"
 
+#include "ExpressionSerializer.h"
+
 ComponentParser::ComponentParser()
 {
 
@@ -96,9 +98,9 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 		ctx.Consume(LexerTokenType::Colon);
 
 		ASTComponentProp prop = {};
+		auto expr = Rivox::Expression::ParseExpression(ctx);
 
-
-		if (ctx.PredictType() == LexerTokenType::String)
+/*		if (ctx.PredictType() == LexerTokenType::String)
 		{
 			prop.propValue = ctx.Consume(LexerTokenType::String).mToken;
 			prop.type = ASTComponentProp::PropType::String;
@@ -118,7 +120,7 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 		{
 			prop.propValue = ctx.Consume(LexerTokenType::Number).mToken;
 			prop.type = ASTComponentProp::PropType::Number;
-		}
+		}*/
 
 		auto it = props->mProps.find(keyName);
 		if (it != props->mProps.end())
@@ -128,7 +130,7 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 		}
 		else
 		{
-			props->mProps[keyName] = prop;
+			props->mProps[keyName] = expr;
 		}
 
 
@@ -159,16 +161,12 @@ ASTComponentConstants* ComponentParser::ParseConstantsSection(ParserContext& ctx
 	while (!ctx.Check(LexerTokenType::RightBrace))
 	{
 		// Get constant name
-		auto keyName = ctx.Consume(LexerTokenType::Identifier).mToken;
+		auto keyName = Rivox::Expression::ParseExpression(ctx).value;
 
 		// Skip :
 		ctx.Consume(LexerTokenType::Colon);
 
-		std::string keyValue;
-		if (ctx.PredictType() == LexerTokenType::String)
-			keyValue = ctx.Consume(LexerTokenType::String).mToken;
-		else
-			keyValue = ctx.Consume(LexerTokenType::Number).mToken;
+		auto expr = Rivox::Expression::ParseExpression(ctx);
 
 		// Skip , after prop 
 		if (ctx.Check(LexerTokenType::Comma))
@@ -182,7 +180,7 @@ ASTComponentConstants* ComponentParser::ParseConstantsSection(ParserContext& ctx
 		}
 		else
 		{
-			constants->mConstants[keyName] = keyValue;
+			constants->mConstants[keyName] = expr;
 		}
 	}
 

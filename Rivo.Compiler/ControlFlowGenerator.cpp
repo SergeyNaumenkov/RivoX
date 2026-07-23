@@ -10,10 +10,13 @@
  *		Generator for @if @for and etc directives
  *****************************************************************************/
 
+#include "ASTNodes.h"
 #include "ControlFlowGenerator.h"
 
 // include js code writer
 #include "JSCodeWriter.h"
+
+#include "ExpressionSerializer.h"
 
 ControlFlowGenerator::ControlFlowGenerator()
 {
@@ -31,18 +34,20 @@ ControlFlowGenerator::~ControlFlowGenerator()
 /// <returns></returns>
 std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode)
 {
+	const auto astIfBlock = static_cast<ASTViewIfNode*>(astViewNode);
+
 	// Get list name
-	auto condition = astViewNode->condition;
+	auto condition = astIfBlock->condition;
 	JSCodeWriter writer;
 
 	// Generate Rivox if block for vnode
 	writer.WriteCallExpression("Rivox.rvxIfBlock")
-		.WriteItem(condition + ",") // insert condition name
+		.WriteItem(condition.value + ",") // insert condition name
 		.WriteArrow({ "item", "index" }, [&] // Create arrow function
 			{
 				writer.WriteArray([&]
 					{
-						writer.WriteItems(astViewNode->childrens, [&](auto& child)
+						writer.WriteItems(astIfBlock->children, [&](auto& child)
 							{
 								return recursiveParseViewNode(child, ctx);
 							});
@@ -61,19 +66,20 @@ std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, Gene
 /// <returns></returns>
 std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, GeneratorContext& ctx, std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode)
 {
+	const auto astForBlock = static_cast<ASTViewForNode*>(astViewNode);
 	JSCodeWriter writer;
 
 	// Get list name 
-	auto expList = astViewNode->list;
+	auto expList = astForBlock->list;
 
 	// Generate @for block in vnode
 	writer.WriteCallExpression("Rivox.rvxForBlock")
-		.WriteItem(expList + ",") // insert list name
+		.WriteItem(Rivox::Expression::Serialize(expList) + ",") // insert list name
 		.WriteArrow({ "item", "index" }, [&] // generate arrow function with vnode child
 			{
 				writer.WriteArray([&]
 					{
-						writer.WriteItems(astViewNode->childrens, [&](auto& child)
+						writer.WriteItems(astForBlock->children, [&](auto& child)
 							{
 								return recursiveParseViewNode(child, ctx);
 							});
