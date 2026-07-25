@@ -33,6 +33,7 @@ enum class LexerTokenType
 	Colon, // :
 	Semicolon, // ;
 	Hash, // #
+	Spread, // ...
 	RawBlock, // in script section
 
 	EndOfFile

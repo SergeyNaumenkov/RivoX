@@ -39,9 +39,14 @@ void IncludeResolver::Resolve(ASTIncludesNode* node)
 		{
 		case ASTIncludeType::Component:
 		{
-			if (std::find(mComponentPaths.begin(), mComponentPaths.end(), inc.path) == mComponentPaths.end())
+			auto it = std::find_if(mIncludes.begin(), mIncludes.end(), [&](const ASTIncludeNode& existing)
+				{
+					return existing.path == inc.path; 
+				});
+
+			if (it == mIncludes.end())
 			{
-				mComponentPaths.push_back(inc.path);
+				mIncludes.push_back(inc);
 			}
 			break;
 		}
@@ -141,9 +146,9 @@ void IncludeResolver::CompileRVXComponent()
 	std::string fileSystemString = "FileSystem";
 	auto fs = ServiceLocator::Instance()->Get<IFileSystem>(fileSystemString);
 
-	for (auto& path : mComponentPaths)
+	for (auto& component : mIncludes)
 	{
-		std::string componentContent = fs->ReadFile("content\\" + path);
+		std::string componentContent = fs->ReadFile("content\\" + component.path);
 
 		// Start lexer
 		Lexer lexer = {};
@@ -159,15 +164,7 @@ void IncludeResolver::CompileRVXComponent()
 		Parser parser = {};
 		auto componentNode = parser.Start(lexer.GetTokens());
 
-		auto f = path.find_last_of('\\');
-		if(f == std::string::npos)
-			f = path.find_last_of('/');
-		auto s = path.find_last_of('.');
-
-		size_t start = (f == std::string::npos) ? 0 : f + 1;
-
-		auto componentName = path.substr(start, s - start);
-		mComponents[componentName] = componentNode;
+		mComponents[component.includeAlias] = componentNode;
 	}
 }
 

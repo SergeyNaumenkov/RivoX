@@ -47,8 +47,8 @@ public:
 
 private:
 
-	std::vector<std::string> mComponentPaths;
-	std::unordered_map<std::string,RootNode*> mComponents;
+	std::vector<ASTIncludeNode> mIncludes;
+	std::unordered_map<std::string,RootNode*> mComponents;	
 
 	std::vector<std::string> mStylePaths;
 	std::vector<std::string> mJSPaths;

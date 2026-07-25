@@ -53,6 +53,8 @@ std::string TokenToString(LexerTokenType type)
 		return "Colon";
 	case LexerTokenType::Dot:
 		return "Dot";
+	case LexerTokenType::Spread:
+		return "Spread";
 	default:
 		return "None";
 		break;
@@ -166,7 +168,7 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-	//PrintAllTokens(mTokens);
+	PrintAllTokens(mTokens);
 
 	AddToken(LexerTokenType::EndOfFile, "EOF");
 }
@@ -335,9 +337,18 @@ void Lexer::CheckSingleSymbols(char ch)
 		Advance();
 		break;
 	case '.':
+	{
+		if (PeekChar(1) == '.' && PeekChar(2) == '.')
+		{
+			Advance();Advance();Advance(); // Eat 3 dots
+			AddToken(LexerTokenType::Spread, "...");
+			break;
+		}
 		AddToken(LexerTokenType::Dot, ".");
 		Advance();
+
 		break;
+	}
 	case '#':
 		//AddToken(LexerTokenType::Hash, "#");
 		Advance();

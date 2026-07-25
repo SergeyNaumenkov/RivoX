@@ -28,6 +28,10 @@ export const RendererComponent = {
     },
 
     createDynamicComponent(vnode) {
+        if (vnode.component() === null) {
+            return document.createDocumentFragment();
+        }
+
         let currentInstance = null;
 
         const { dom, instance } = RendererComponentUtils.buildComponent(vnode.component()(vnode.props));

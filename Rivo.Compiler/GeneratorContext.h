@@ -25,7 +25,7 @@ public:
 	ASTComponent* GetCurrentComponent();
 
 	// try get value from @static section
-	std::optional<std::string> ResolveStaticContants(std::string keyName);
+	std::optional<ASTExpression> ResolveStaticVariable(std::string keyName);
 
 private:
 	ASTComponent* mCurrentComponentNode;

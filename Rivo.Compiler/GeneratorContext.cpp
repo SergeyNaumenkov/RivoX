@@ -31,14 +31,17 @@ ASTComponent* GeneratorContext::GetCurrentComponent()
 /// </summary>
 /// <param name="keyName"></param>
 /// <returns></returns>
-std::optional<std::string> GeneratorContext::ResolveStaticContants(std::string keyName)
+std::optional<ASTExpression> GeneratorContext::ResolveStaticVariable(std::string keyName)
 {
 	if (!mCurrentComponentNode)
 		return std::nullopt;
 
-	auto it = mCurrentComponentNode->mConstants->mConstants.find(keyName);
-	if (it == mCurrentComponentNode->mConstants->mConstants.end())
+	if (mCurrentComponentNode->mScope.mStaticVars.empty())
 		return std::nullopt;
 
-	return it->second.value;
+	auto it = mCurrentComponentNode->mScope.mStaticVars.find(keyName);
+	if (it == mCurrentComponentNode->mScope.mStaticVars.end())
+		return std::nullopt;
+
+	return it->second;
 }

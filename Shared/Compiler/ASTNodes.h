@@ -52,6 +52,7 @@ struct ASTScriptNode
 // Node for one include
 struct ASTIncludeNode
 {
+	std::string includeAlias;
 	ASTIncludeType type;
 	std::string path;
 };
@@ -71,7 +72,8 @@ enum class ASTExpressionType
 	Boolean,
 	Identifier,
 	MemberAccess,
-	Array
+	Array,
+	Object
 };
 
 struct ASTExpression
@@ -83,6 +85,9 @@ struct ASTExpression
 
 	ASTExpression* object; // Member access ( props )
 	std::string property; // Member access ( right expr )
+
+	// for object value
+	std::vector<std::pair<std::string, ASTExpression>> objectEntries;
 };
 
 struct ASTPropDeclaration
@@ -95,6 +100,7 @@ struct ASTViewElementProp
 {
 	std::string key;
 	ASTExpression value;
+	bool isSpread = false;
 };
 
 // View Node
@@ -158,10 +164,9 @@ struct ASTComponentProps
 	std::unordered_map<std::string, ASTExpression> mProps;
 };
 
-struct ASTComponentConstants
+struct ASTComponentScope
 {
-	// key(name) and value
-	std::unordered_map<std::string, ASTExpression> mConstants;
+	std::unordered_map<std::string, ASTExpression> mStaticVars;
 };
 
 struct ASTComponent
@@ -169,9 +174,10 @@ struct ASTComponent
 	std::string mComponentName;
 
 	ASTComponentProps* mProps = nullptr;
-	ASTComponentConstants* mConstants = nullptr;
 	ASTScriptNode* mScriptNode = nullptr;
 	ASTViewNode* mViewState = nullptr;
+
+	ASTComponentScope mScope;
 };
 
 // Main Root Node

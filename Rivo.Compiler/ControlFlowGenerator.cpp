@@ -71,10 +71,16 @@ std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, Gen
 
 	// Get list name 
 	auto expList = astForBlock->list;
+	std::string forListVar = Rivox::Expression::Serialize(expList);
+
+	if (auto staticVar = ctx.ResolveStaticVariable(expList.value))
+	{
+		forListVar = Rivox::Expression::Serialize(*staticVar);
+	}
 
 	// Generate @for block in vnode
 	writer.WriteCallExpression("Rivox.rvxForBlock")
-		.WriteItem(Rivox::Expression::Serialize(expList) + ",") // insert list name
+		.WriteItem(forListVar + ",") // insert list name
 		.WriteArrow({ "item", "index" }, [&] // generate arrow function with vnode child
 			{
 				writer.WriteArray([&]

@@ -47,54 +47,6 @@ std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode)
 	return writer.GetString();
 }
 
-std::string SerializePropArray(std::vector<ASTComponentProp> array)
-{
-	std::string out = "[";
-	int index = 0;
-	for (const auto& arr : array)
-	{
-		if (index > 0)
-			out += ", ";
-
-		switch (arr.type)
-		{
-		case ASTComponentProp::PropType::String:
-			out += "\'" + arr.propValue + "\'";
-		default:
-			break;
-		}
-
-		index++;
-	}
-
-	out += "]";
-	return out;
-}
-
-std::string SerializePropArray(std::vector<ASTViewElementProp> array)
-{
-	std::string out = "[";
-	int index = 0;
-	for (const auto& arr : array)
-	{
-		if (index > 0)
-			out += ", ";
-
-		switch (arr.value.type)
-		{
-		case ASTExpressionType::String:
-			out += "\'" + arr.key + "\'";
-		default:
-			break;
-		}
-
-		index++;
-	}
-
-	out += "]";
-	return out;
-}
-
 /// <summary>
 /// Generate component function for insert in javascript index file
 /// </summary>

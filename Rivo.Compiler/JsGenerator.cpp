@@ -13,6 +13,8 @@
 #include "Core/Debug.h"
 #include "JsGenerator.h"
 
+#include "ExpressionSerializer.h"
+
 JavaScriptGenerator::JavaScriptGenerator()
 {
 	mAstRoot = nullptr;
@@ -119,6 +121,30 @@ std::string JavaScriptGenerator::GenerateRender()
 	return writer.GetString();
 }
 
+std::string EscapeJsString(const std::string& raw)
+{
+	std::string result;
+	result.reserve(raw.size());
+	for (char c : raw)
+	{
+		switch (c)
+		{
+		case '\n':
+			break;
+		case '\r':
+			break;
+		case '\t': 
+			break;
+		case '"':  
+			break;
+		case '\\': 
+			break;
+		default: result += c;
+		}
+	}
+	return result;
+}
+
 std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx)
 {
 	auto* view = static_cast<ASTViewElementNode*>(viewNode);
@@ -126,11 +152,18 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 	switch (view->nodeType)
 	{
 	case ASTViewNodeType::String:
-		return "\'" + view->tag + "\'";
+		return "\'" + EscapeJsString(view->tag) + "\'";
 	case ASTViewNodeType::Identifier:
 		return "" + view->tag + "";
 	case ASTViewNodeType::Binding:
-		return view->tag;
+	{
+		// if it static const - try find it
+		auto staticVar = ctx.ResolveStaticVariable(view->tag);
+		if (staticVar)
+			return Rivox::Expression::Serialize(*staticVar);
+		else 
+			return view->tag;
+	}
 	case ASTViewNodeType::If:
 	{
 		auto ifView = static_cast<ASTViewIfNode*>(viewNode);

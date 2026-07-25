@@ -42,6 +42,19 @@ std::string Rivox::Expression::Serialize(const ASTExpression& expr)
 		result += "]";
 		return result;
 	}
+
+	case ASTExpressionType::Object:
+	{
+		std::string result = "{";
+		for (size_t i = 0; i < expr.objectEntries.size(); ++i)
+		{
+			result += expr.objectEntries[i].first + ": " + Serialize(expr.objectEntries[i].second);
+			if (i + 1 < expr.objectEntries.size()) result += ", ";
+		}
+		result += "}";
+		return result;
+	}
+
 	default:
 		break;
 	}
@@ -122,6 +135,34 @@ ASTExpression Rivox::Expression::ParsePrimaryExpression(ParserContext& ctx)
 		ctx.Consume(LexerTokenType::RightBracket);
 
 		return arr;
+	}
+
+	// @Object | { smthg }
+	if (ctx.PredictType() == LexerTokenType::LeftBrace)
+	{
+		ctx.Consume(LexerTokenType::LeftBrace);
+
+		ASTExpression obj = {};
+		obj.type = ASTExpressionType::Object;
+
+		while (ctx.PredictType() != LexerTokenType::RightBrace)
+		{
+			// get object key name
+			std::string key = ctx.Consume(LexerTokenType::Identifier).mToken;
+			ctx.Consume(LexerTokenType::Colon);
+
+			// get value
+			ASTExpression value = ParseExpression(ctx);
+
+			obj.objectEntries.push_back({ key, value });
+
+			if (ctx.PredictType() == LexerTokenType::Comma)
+				ctx.Consume(LexerTokenType::Comma);
+		}
+
+		ctx.Consume(LexerTokenType::RightBrace);
+
+		return obj;
 	}
 
 	return {};

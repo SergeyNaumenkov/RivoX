@@ -1,0 +1,83 @@
+@component("WhatIsRVX")
+{
+
+    @static
+    {
+        textMainClass: "rivox-what-is-text rivox-mt-40"
+    }
+
+    @script
+    {
+        const puprsText = [
+            "A Component framework for a single page(SPA) or a section of a large site",
+            "A Full Single Page Application(SPA)",
+            "A Full-Stack app, using RivoX s built-in backend runtime",
+            "A Full-Stack app, using your own backend"
+        ]
+
+        function toc()
+        {
+            console.log("test");
+        }
+    }
+
+    @view
+    {
+        div()
+        {
+            p(class:"rivox-what-is-title") { "What is RivoX?" }
+
+            hr(class: "rivox-what-is-hr") {}
+
+            p(class: textMainClass) { 
+                "RivoX is a compiled, 
+                full-stack framework built around its own DSL and native C++ compiler.Instead of shipping 
+                a runtime interpreter, RivoX compiles your .rvx files directly into efficient,
+                dependency-free JavaScript - no virtual DOM diffing overhead, 
+                no framework runtime bloat." 
+            }
+            hr(class: "rivox-what-is-hr") {}
+
+            p(class: "rivox-what-is-sub-title rivox-mt-40") { "Small Example" }
+
+            p(class: textMainClass) { "The " span(class: "rivox-directive-declare"){"@view"} " block describes the markup state. 
+                   This block includes a full description of the markup of the component, 
+                   which is then embedded in your application." 
+            }
+
+            hr(class: "rivox-what-is-hr") {}
+
+            p(class: "rivox-what-is-sub-title rivox-mt-40") { "The purpose of rivox" }
+
+            p(class: textMainClass) { 
+                "RivoX is designed for creating single-page websites (SPA) 
+                This is the same with sites generated via SSG(Static Site Generation) with a full backend,
+                while RivoX does not limit you - if required, the backend can be replaced to suit your needs, 
+                the main applications are listed below:" 
+            }
+
+            ul(class: "rivox-what-is-unordered-list rivox-mt-20")
+            {
+                @for(item from puprsText)
+                {
+                    li() {{item}}
+                }
+            }
+
+            hr(class: "rivox-what-is-hr") {}
+
+            p(class: "rivox-what-is-sub-title rivox-mt-40") { "One File - One Component" }
+
+            p(class: textMainClass) { 
+                "Unlike frameworks, which require separating logic, markup, 
+                and other vital parts of a component into separate files, 
+                RivoX allows you to combine all of this in a single component file
+                without forcing you to run between files."
+                br(){}"All component files must have a directive at the top 
+                of the " span(class: "rivox-directive-declare"){"@component(YourComponentName)"}" file.
+                This is how the compiler understands that this is not a root file,
+                but an embedded component, and opens up all the features of RivoX 
+                components for you." 
+            }
+    }
+}

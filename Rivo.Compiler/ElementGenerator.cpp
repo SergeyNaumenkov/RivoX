@@ -62,16 +62,34 @@ std::string ElementGenerator::GenerateElementCall(ASTViewNode* astViewNode, Gene
 void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx)
 {
 	auto expr = Rivox::Expression::Serialize(prop.value);
+	if (prop.isSpread)
+	{
+		auto spreadStatic = ctx.ResolveStaticVariable(expr);
+		if (spreadStatic)
+		{
+			auto spredValue = spreadStatic.value();
+			for (auto& [key, value] : spredValue.objectEntries)
+				writer.WriteProperty(key).WriteRaw(Rivox::Expression::Serialize(value));
+
+			return;
+		}
+	}
+
+	if (prop.key == "onClick")
+	{
+		std::string lamba = "() => " + expr;
+		expr = lamba;
+	}
 
 	// If expr is Identifier - begin check in constant storage map
 	if (prop.value.type == ASTExpressionType::Identifier)
 	{
-		auto constantValue = ctx.ResolveStaticContants(prop.value.value);
+		auto constantValue = ctx.ResolveStaticVariable(prop.value.value);
 		if (constantValue)
 		{
 			// FIXME 001: Fix this code. 
 			// Now prop.type always is identifier,because expression in @static maybe a number.
-			writer.WriteProperty(prop.key).WriteString(*constantValue);
+			writer.WriteProperty(prop.key).WriteRaw(Rivox::Expression::Serialize(*constantValue));
 		}
 		else // just write as Identifier expression, because const storage is not found variable
 		{

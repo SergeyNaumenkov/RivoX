@@ -113,105 +113,136 @@ void ViewParser::ParseElementAttributes(ParserContext& ctx, ASTViewElementNode*&
 		// Parse until we won't get to ')'
 		while (!ctx.Check(LexerTokenType::RightParen))
 		{
-			// Get attribute key name
-			auto key = ctx.Consume(LexerTokenType::Identifier).mToken;
-
-			// Eat :
-			ctx.Consume(LexerTokenType::Colon);
-
-			std::string value;
-
-			elementProp.key = key;
-			elementProp.value = Rivox::Expression::ParseExpression(ctx);
-
-			// if string value - just parse it
-/*			if (ctx.Check(LexerTokenType::String))
+			// If it spread just eat 
+			if (ctx.PredictType() == LexerTokenType::Spread)
 			{
-				elementProp.type = ASTViewElementPropType::String;
-				elementProp.key = key;
-				elementProp.value = ctx.Consume(LexerTokenType::String).mToken;
+				ctx.Consume(LexerTokenType::Spread).mToken;
+				auto spreadValue = Rivox::Expression::ParseExpression(ctx);
+
+				elementProp.value = spreadValue;
+				elementProp.isSpread = true;
+				view->props.push_back(elementProp);
 			}
-			// if boolean value
-			else if (ctx.Check(LexerTokenType::Boolean))
+			else
 			{
-				elementProp.type = ASTViewElementPropType::Boolean;
+				// Get attribute key name
+				auto key = ctx.Consume(LexerTokenType::Identifier).mToken;
+
+				// Eat :
+				ctx.Consume(LexerTokenType::Colon);
+
+				std::string value;
+
 				elementProp.key = key;
-				elementProp.value = ctx.Consume(LexerTokenType::Boolean).mToken;
-			}
-			// if Number value
-			else if (ctx.Check(LexerTokenType::Number))
-			{
-				elementProp.type = ASTViewElementPropType::Number;
-				elementProp.key = key;
-				elementProp.value = ctx.Consume(LexerTokenType::Number).mToken;
-			}
-			else if (ctx.Check(LexerTokenType::Identifier))
-			{
-				elementProp.type = ASTViewElementPropType::Identifier;
-				elementProp.key = key;
+				elementProp.value = Rivox::Expression::ParseExpression(ctx);
 
-				std::string result;
-
-				result += ctx.Consume(LexerTokenType::Identifier).mToken;
-
-				while (ctx.Check(LexerTokenType::Dot))
-				{
-					ctx.Consume(LexerTokenType::Dot);
-
-					result += ".";
-					result += ctx.Consume(LexerTokenType::Identifier).mToken;
-				}
-
-				// Concat strings if in props def function
 				if (ctx.PredictType() == LexerTokenType::LeftParen)
 				{
-					ctx.Consume(LexerTokenType::LeftParen);
-
-					result += "(";
 					while (!ctx.Check(LexerTokenType::RightParen))
 					{
-						result += ctx.Consume(LexerTokenType::Identifier).mToken;
-
-						// Eat ,
-						if (ctx.Check(LexerTokenType::Comma))
-							ctx.Consume(LexerTokenType::Comma);
+						ctx.Consume(LexerTokenType::LeftParen).mToken;
+						elementProp.value.value += "(";
+						auto c = ctx.Consume(LexerTokenType::Number).mToken;
+						elementProp.value.value += c;
+						elementProp.value.value += ")";
 					}
-					result += ")";
-					ctx.Consume(LexerTokenType::RightParen);
+
+					ctx.Consume(LexerTokenType::RightParen).mToken;
 				}
 
-				elementProp.value = result;
-			}
-			// if binding - parse it :)
-			else if (ctx.Check(LexerTokenType::LeftBrace))
-			{
-				ctx.Consume(LexerTokenType::LeftBrace);
-
-				// Get binding var name
-				std::string key2 = ctx.Consume(LexerTokenType::Identifier).mToken;
-
-				// Concrate strings
-				while (ctx.Check(LexerTokenType::Dot))
+				// if string value - just parse it
+	/*			if (ctx.Check(LexerTokenType::String))
 				{
-					ctx.Consume(LexerTokenType::Dot);
-					key2 += ".";
-					key2 += ctx.Consume(LexerTokenType::Identifier).mToken;
+					elementProp.type = ASTViewElementPropType::String;
+					elementProp.key = key;
+					elementProp.value = ctx.Consume(LexerTokenType::String).mToken;
+				}
+				// if boolean value
+				else if (ctx.Check(LexerTokenType::Boolean))
+				{
+					elementProp.type = ASTViewElementPropType::Boolean;
+					elementProp.key = key;
+					elementProp.value = ctx.Consume(LexerTokenType::Boolean).mToken;
+				}
+				// if Number value
+				else if (ctx.Check(LexerTokenType::Number))
+				{
+					elementProp.type = ASTViewElementPropType::Number;
+					elementProp.key = key;
+					elementProp.value = ctx.Consume(LexerTokenType::Number).mToken;
+				}
+				else if (ctx.Check(LexerTokenType::Identifier))
+				{
+					elementProp.type = ASTViewElementPropType::Identifier;
+					elementProp.key = key;
+
+					std::string result;
+
+					result += ctx.Consume(LexerTokenType::Identifier).mToken;
+
+					while (ctx.Check(LexerTokenType::Dot))
+					{
+						ctx.Consume(LexerTokenType::Dot);
+
+						result += ".";
+						result += ctx.Consume(LexerTokenType::Identifier).mToken;
+					}
+
+					// Concat strings if in props def function
+					if (ctx.PredictType() == LexerTokenType::LeftParen)
+					{
+						ctx.Consume(LexerTokenType::LeftParen);
+
+						result += "(";
+						while (!ctx.Check(LexerTokenType::RightParen))
+						{
+							result += ctx.Consume(LexerTokenType::Identifier).mToken;
+
+							// Eat ,
+							if (ctx.Check(LexerTokenType::Comma))
+								ctx.Consume(LexerTokenType::Comma);
+						}
+						result += ")";
+						ctx.Consume(LexerTokenType::RightParen);
+					}
+
+					elementProp.value = result;
+				}
+				// if binding - parse it :)
+				else if (ctx.Check(LexerTokenType::LeftBrace))
+				{
+					ctx.Consume(LexerTokenType::LeftBrace);
+
+					// Get binding var name
+					std::string key2 = ctx.Consume(LexerTokenType::Identifier).mToken;
+
+					// Concrate strings
+					while (ctx.Check(LexerTokenType::Dot))
+					{
+						ctx.Consume(LexerTokenType::Dot);
+						key2 += ".";
+						key2 += ctx.Consume(LexerTokenType::Identifier).mToken;
+					}
+
+					// Eat }
+					ctx.Consume(LexerTokenType::RightBrace);
+
+					value = "{" + key2 + "}";
 				}
 
-				// Eat }
-				ctx.Consume(LexerTokenType::RightBrace);
+				// Save it
+				view->props.push_back(elementProp);
 
-				value = "{" + key2 + "}";
+				// Eat ,
+				if (ctx.Check(LexerTokenType::Comma))
+					ctx.Consume(LexerTokenType::Comma);
+			}*/
+
+				view->props.push_back(elementProp);
 			}
 
-			// Save it
-			view->props.push_back(elementProp);
-
-			// Eat ,
 			if (ctx.Check(LexerTokenType::Comma))
 				ctx.Consume(LexerTokenType::Comma);
-		}*/
-			view->props.push_back(elementProp);
 		}
 
 		ctx.Consume(LexerTokenType::RightParen);

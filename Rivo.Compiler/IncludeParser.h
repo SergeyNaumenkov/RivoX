@@ -24,7 +24,9 @@ public:
 	// Parse include section
 	ASTIncludesNode* Parse(ParserContext& ctx);
 
-private:
 	// Get AST include node based on ctx data
 	ASTIncludeNode GetIncludeNodeFromContext(std::string extension, std::string includePath);
+
+private:
+	
 };

@@ -1,83 +1,34 @@
-@includes
-{
-    #include("styles/main.css");
-
-    //#include("components/SideBar.rvx");
-    #include("components/Header.rvx");
-
-  //  #include("components/Pages/Intro/Intro.rvx");
-}
+import TocTemplate from "components/TocTemplate.rvx";
 
 @script
 {
-    const isShow = Rivox.createState(true);
-    const items = Rivox.createState(['red','blue','green','brown']);
-    function ShowHide()
-    {
-        isShow.set(!isShow.get());
-    }
-
-    const users = Rivox.createState(['Sergey', 'Igor', 'Uriy']);
+   //const currentComponent = Rivox.createState(WhatIsRVX);
+   //const tocCurrentData = Rivox.createState(['test2']);
 }
 
 @view
 {
-    /* div(class: "rivox-main-view")
-    {
-        // Header 
-        @component("Header"){}
-
-        div(class: "rivox-main-container-view")
-        {
-            // Side navigation bar
-            @component("SideBar"){}
-
-            div(class: "rivox-main-content")
-            {
-                @component(currentComponent){}
-            }
-        }
-    } */
-
    div()
    {
-        p()
-        {
-            "Its from main"
-        }
+        // insert Header component
+        @component("TocTemplate") {}
+        //@component("Header") {}
 
-        button(onClick: ShowHide)
-        {
-            "Press me"
-        }
-
-        
-        @for(item from items)
-        {
-            p(color: item)
+        div(class: "rivox-app-content-container"){
+            aside(class: "rivox-sidebar")
             {
-                "Text: "
-                {item}
-            }
-            
-        }
-
-        @if(isShow)
-        {
-            p()
-            {
-                "Its secomd item!"
+              //  @component("SideBar"){}
             }
 
-             p()
+            main(class: "rivox-docs-main")
             {
-                "Its secomd item!"
+              //  @component(currentComponent){}
+            }
+
+            aside(class: "rivox-props")
+            {
+             //   @component("TocTemplate", tocData: tocCurrentData){}
             }
         }
-
-        
-
-        @component("Header", fontSize: "12px", allUsers: ['comma', 'and', 'banned!']){}
-        /* @component("SideBar"){} */
    }
 }

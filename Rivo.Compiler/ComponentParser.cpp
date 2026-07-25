@@ -49,17 +49,39 @@ ASTComponent* ComponentParser::Parse(ParserContext& ctx)
 
 	while (!ctx.Check(LexerTokenType::RightBrace))
 	{
-		auto secName = ctx.Consume(LexerTokenType::Section).mToken;
-		if (secName == "props")
-			component->mProps = ParsePropsSection(ctx);
-		else if (secName == "static")
-			component->mConstants = ParseConstantsSection(ctx);
-		else if (secName == "script")
-			component->mScriptNode = mScriptParser.Parse(ctx);
-		else if (secName == "view")
-			component->mViewState = mViewParser.Parse(ctx);
-		else
+		if (ctx.Check(LexerTokenType::Section))
+		{
+			auto secName = ctx.Consume(LexerTokenType::Section).mToken;
+			if (secName == "props")
+				component->mProps = ParsePropsSection(ctx);
+			else if (secName == "script")
+				component->mScriptNode = mScriptParser.Parse(ctx);
+			else if (secName == "view")
+				component->mViewState = mViewParser.Parse(ctx);
+		}
+		else if (ctx.Check(LexerTokenType::Identifier))
+		{
+			auto name = ctx.Consume(LexerTokenType::Identifier).mToken;
+			if (name == "static")
+			{
+				// get static var name
+				auto varName = ctx.Consume(LexerTokenType::Identifier).mToken;
+
+				ctx.Consume(LexerTokenType::Equal);
+
+				// get var content
+				auto varContent = Rivox::Expression::ParseExpression(ctx);
+
+				ctx.Consume(LexerTokenType::Semicolon);
+
+				// Save it
+				component->mScope.mStaticVars[varName] = varContent;
+
+				continue;
+			}
+
 			ctx.Advance();
+		}
 	}
 
 	return component;
@@ -144,48 +166,4 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 	ctx.Consume(LexerTokenType::RightBrace);
 
 	return props;
-}
-
-/// <summary>
-/// Parse @constants section
-/// </summary>
-/// <param name="ctx"></param>
-/// <returns></returns>
-ASTComponentConstants* ComponentParser::ParseConstantsSection(ParserContext& ctx)
-{
-	auto constants = new ASTComponentConstants();
-
-	// eat {
-	ctx.Consume(LexerTokenType::LeftBrace);
-
-	while (!ctx.Check(LexerTokenType::RightBrace))
-	{
-		// Get constant name
-		auto keyName = Rivox::Expression::ParseExpression(ctx).value;
-
-		// Skip :
-		ctx.Consume(LexerTokenType::Colon);
-
-		auto expr = Rivox::Expression::ParseExpression(ctx);
-
-		// Skip , after prop 
-		if (ctx.Check(LexerTokenType::Comma))
-			ctx.Consume(LexerTokenType::Comma);
-
-		auto it = constants->mConstants.find(keyName);
-		if (it != constants->mConstants.end())
-		{
-			// Send exception because key for constant is repeated!
-			//continue;
-		}
-		else
-		{
-			constants->mConstants[keyName] = expr;
-		}
-	}
-
-	// eat }
-	ctx.Consume(LexerTokenType::RightBrace);
-
-	return constants;
 }

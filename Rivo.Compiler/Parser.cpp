@@ -18,6 +18,8 @@
  // Only for debug
 #include "ParserDebugUtils.h"
 
+#include "ExpressionSerializer.h"
+
 Parser::Parser()
 {
 
@@ -38,6 +40,7 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 
 	RootNode* rootNode = new RootNode();
 	auto token = mParserCtx.PeekToken();
+	ASTIncludesNode* importNode = new ASTIncludesNode();
 
 	while (!mParserCtx.Check(LexerTokenType::EndOfFile))
 	{
@@ -62,6 +65,37 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 			else if (sectionName == "component") // Start parse component
 			{
 				rootNode->mComponentNode = mComponentParser.Parse(mParserCtx);
+				continue;
+			}
+		}
+		else if (mParserCtx.Check(LexerTokenType::Identifier))
+		{
+			auto name = mParserCtx.Consume(LexerTokenType::Identifier).mToken;
+			if (name == "import")
+			{
+				auto importAlias = mParserCtx.Consume(LexerTokenType::Identifier).mToken;
+
+				// skip from
+				mParserCtx.Consume(LexerTokenType::Identifier);
+
+				// Get path to import
+				auto importPath = mParserCtx.Consume(LexerTokenType::String).mToken;
+
+				ASTIncludeNode imprtNode = {};
+				imprtNode.path = importPath;
+
+				auto moveTo = importPath.find_last_of(".");
+				auto ext = importPath.substr(moveTo + 1);
+
+				imprtNode.includeAlias = importAlias;
+				imprtNode.type = mIncludeParser.GetIncludeNodeFromContext(ext, importPath).type;
+
+				Debug::PrintMessage("import : {} = {};", importAlias, importPath);
+
+				importNode->includes.push_back(imprtNode);
+
+				rootNode->mIncludeNode = importNode;
+
 				continue;
 			}
 		}

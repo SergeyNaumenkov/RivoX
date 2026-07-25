@@ -21,55 +21,48 @@
 
     @static
     {
-        mainClassName: "rivox-header-main-container"
+       projectGitHubLink: "https://github.com/SergeyNaumenkov/RivoX"
     }
     
     @script
     {
-        const menuItems = [
-            {title: 'Docs', link: '#'},
-            {title: 'About', link: '#'},
-            {title: 'Support', link: '#'},
-            {title: 'Install', link: '#'},
-        ]
+       
     }
 
     @view
     {
-        div(class: mainClassName)
+        div(class: "rivox-header-main-container")
         {
-           @for(item from main.allUsers)
+            // Left block ( logo )
+            div()
             {
-                p()
-                {
-                    "UserName: "
-                    {item}
-                }
+                p(class:"rivox-header-logo-text") {"RivoX"}
             }
 
-            /* div(class: "rivox-header-content-container")
+            // Center block ( search )
+            div()
             {
-                p(class: "rivox-header-logo-text")
+                input(placeholder: "Search in documentation",
+                      class: "rivox-header-search-bar") {}
+            }
+
+            // Right block ( Links )
+            div(class: "rivox-header-another-section")
+            {
+                a(class: "rivox-header-link",
+                  href: projectGitHubLink) {"GitHub"}
+
+                // Version selector
+                select()
                 {
-                    "Rivo"
-                    span(fontSize: "30px", color: "#ff4d4f")
-                    {
-                        "X"
-                    }
+                    option() { "v 1.0.0" }
+                    option() { "v 0.1.0" }
+                    option() { "v 0.0.1" }
                 }
 
-                div(class: "rivox-items-container")
-                {
-                    // Items
-                    @for(item from menuItems)
-                    {
-                        p(class: "rivox-header-item")
-                        {
-                            {item.title}
-                        }
-                    }
-                }
-            } */
+                // Theme changer
+                button() {"Dark"}
+            }
         }
     }
 }

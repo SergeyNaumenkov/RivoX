@@ -31,9 +31,6 @@ private:
 	// Parse @props section
 	ASTComponentProps* ParsePropsSection(ParserContext& ctx);
 
-	// Parse @constants section
-	ASTComponentConstants* ParseConstantsSection(ParserContext& ctx);
-
 	ScriptParser mScriptParser;
 	ViewParser mViewParser;
 };
