@@ -1,67 +1,36 @@
-/*****************************************************************************
- * Copyright (c) 2026 Sergey Naumenkov
- *
- * File:	Header.rvx
- * Date		Created: 20.07.2026
- * Author:  Sergey Naumenkov
- * License: MIT (see LICENSE file for details)
- *
- * Description:
- *		Static Header component
- *****************************************************************************/
-
-@component("Header")
+@component("RivoxHeader")
 {
-    // no need props
-    @props as main
-    {
-        fontSize: "20px",
-        allUsers: ['test']
-    }
+    static headerMainClass = "rivox-header-main-container";
 
-    @static
-    {
-       projectGitHubLink: "https://github.com/SergeyNaumenkov/RivoX"
-    }
-    
-    @script
-    {
-       
-    }
+    // list of header navigation
+    static listOfNav = [
+        {title: "General", link: ""},
+        {title: "Docs", link: ""},
+        {title: "About", link: ""},
+    ];
 
     @view
     {
-        div(class: "rivox-header-main-container")
+        header(class: headerMainClass)
         {
-            // Left block ( logo )
-            div()
+            div(class: "rivox-header-sub-container")
             {
-                p(class:"rivox-header-logo-text") {"RivoX"}
-            }
-
-            // Center block ( search )
-            div()
-            {
-                input(placeholder: "Search in documentation",
-                      class: "rivox-header-search-bar") {}
-            }
-
-            // Right block ( Links )
-            div(class: "rivox-header-another-section")
-            {
-                a(class: "rivox-header-link",
-                  href: projectGitHubLink) {"GitHub"}
-
-                // Version selector
-                select()
+                div(class: "rivox-header-left-block")
                 {
-                    option() { "v 1.0.0" }
-                    option() { "v 0.1.0" }
-                    option() { "v 0.0.1" }
+                    // Logo text
+                    p(class: "rivox-header-logo-text", title: "Go to homepage") { "RivoX" }
+                    
+                    // list of header navigation
+                    @for(item from listOfNav) {
+                        a(href: item.link, class: "rivox-header-link") {{item.title}}
+                    }
                 }
 
-                // Theme changer
-                button() {"Dark"}
+                div(class: "rivox-header-right-block")
+                {
+                    input(placeholder: "Search documentation", class: "rivox-header-input-search") {}
+                    button(href: "", class: "rivox-header-button-link"){"GitHub"}
+                }
             }
         }
     }

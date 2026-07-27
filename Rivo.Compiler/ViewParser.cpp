@@ -19,6 +19,7 @@
 
 // utils
 #include "HtmlUtils.h"
+#include <Exceptions/ParserException.h>
 
 ViewParser::ViewParser()
 {
@@ -142,101 +143,13 @@ void ViewParser::ParseElementAttributes(ParserContext& ctx, ASTViewElementNode*&
 					{
 						ctx.Consume(LexerTokenType::LeftParen).mToken;
 						elementProp.value.value += "(";
-						auto c = ctx.Consume(LexerTokenType::Number).mToken;
-						elementProp.value.value += c;
+						auto c = Rivox::Expression::ParseExpression(ctx);
+						elementProp.value.value += Rivox::Expression::Serialize(c);
 						elementProp.value.value += ")";
 					}
 
 					ctx.Consume(LexerTokenType::RightParen).mToken;
 				}
-
-				// if string value - just parse it
-	/*			if (ctx.Check(LexerTokenType::String))
-				{
-					elementProp.type = ASTViewElementPropType::String;
-					elementProp.key = key;
-					elementProp.value = ctx.Consume(LexerTokenType::String).mToken;
-				}
-				// if boolean value
-				else if (ctx.Check(LexerTokenType::Boolean))
-				{
-					elementProp.type = ASTViewElementPropType::Boolean;
-					elementProp.key = key;
-					elementProp.value = ctx.Consume(LexerTokenType::Boolean).mToken;
-				}
-				// if Number value
-				else if (ctx.Check(LexerTokenType::Number))
-				{
-					elementProp.type = ASTViewElementPropType::Number;
-					elementProp.key = key;
-					elementProp.value = ctx.Consume(LexerTokenType::Number).mToken;
-				}
-				else if (ctx.Check(LexerTokenType::Identifier))
-				{
-					elementProp.type = ASTViewElementPropType::Identifier;
-					elementProp.key = key;
-
-					std::string result;
-
-					result += ctx.Consume(LexerTokenType::Identifier).mToken;
-
-					while (ctx.Check(LexerTokenType::Dot))
-					{
-						ctx.Consume(LexerTokenType::Dot);
-
-						result += ".";
-						result += ctx.Consume(LexerTokenType::Identifier).mToken;
-					}
-
-					// Concat strings if in props def function
-					if (ctx.PredictType() == LexerTokenType::LeftParen)
-					{
-						ctx.Consume(LexerTokenType::LeftParen);
-
-						result += "(";
-						while (!ctx.Check(LexerTokenType::RightParen))
-						{
-							result += ctx.Consume(LexerTokenType::Identifier).mToken;
-
-							// Eat ,
-							if (ctx.Check(LexerTokenType::Comma))
-								ctx.Consume(LexerTokenType::Comma);
-						}
-						result += ")";
-						ctx.Consume(LexerTokenType::RightParen);
-					}
-
-					elementProp.value = result;
-				}
-				// if binding - parse it :)
-				else if (ctx.Check(LexerTokenType::LeftBrace))
-				{
-					ctx.Consume(LexerTokenType::LeftBrace);
-
-					// Get binding var name
-					std::string key2 = ctx.Consume(LexerTokenType::Identifier).mToken;
-
-					// Concrate strings
-					while (ctx.Check(LexerTokenType::Dot))
-					{
-						ctx.Consume(LexerTokenType::Dot);
-						key2 += ".";
-						key2 += ctx.Consume(LexerTokenType::Identifier).mToken;
-					}
-
-					// Eat }
-					ctx.Consume(LexerTokenType::RightBrace);
-
-					value = "{" + key2 + "}";
-				}
-
-				// Save it
-				view->props.push_back(elementProp);
-
-				// Eat ,
-				if (ctx.Check(LexerTokenType::Comma))
-					ctx.Consume(LexerTokenType::Comma);
-			}*/
 
 				view->props.push_back(elementProp);
 			}
@@ -342,6 +255,20 @@ ASTViewNode* ViewParser::ParseIfSection(ParserContext& ctx)
 	// Get condition
 	ifBlockNode->condition = Rivox::Expression::ParseExpression(ctx);
 
+	if (ctx.PredictType() == LexerTokenType::LeftParen)
+	{
+		while (!ctx.Check(LexerTokenType::RightParen))
+		{
+			ctx.Consume(LexerTokenType::LeftParen).mToken;
+			ifBlockNode->condition.value += "(";
+			auto c = Rivox::Expression::ParseExpression(ctx);
+			ifBlockNode->condition.value += Rivox::Expression::Serialize(c);
+			ifBlockNode->condition.value += ")";
+		}
+
+		ctx.Consume(LexerTokenType::RightParen).mToken;
+	}
+
 	// Eat all until we won't get to ')'
 	while (!ctx.Check(LexerTokenType::RightParen))
 		ctx.Advance();
@@ -399,6 +326,18 @@ ASTViewNode* ViewParser::ParseForSection(ParserContext& ctx)
 	forBlockNode->item = ctx.Consume(LexerTokenType::Identifier).mToken;
 
 	// Skip 'from' word
+	if (ctx.GetCurrentToken().mToken != "from")
+	{
+		LexerToken current = ctx.PeekToken();
+		extern std::string TokenToString(LexerTokenType type);
+
+		std::string TokenTypeToString(LexerTokenType tokenType);
+		throw ParserException(
+			"Expected '" + TokenTypeToString(LexerTokenType::Identifier) + "(from)' " + "but got '" + TokenTypeToString(current.mTokenType) + "' ('" + current.mToken + "')",
+			current.mLine,
+			current.mColumn
+		);
+	}
 	ctx.Consume(LexerTokenType::Identifier);
 
 	// Get list name 

@@ -164,9 +164,15 @@ struct ASTComponentProps
 	std::unordered_map<std::string, ASTExpression> mProps;
 };
 
+struct ASTComponentStaticVar
+{
+	ASTExpression expression;
+	bool isExported = false;
+};
+
 struct ASTComponentScope
 {
-	std::unordered_map<std::string, ASTExpression> mStaticVars;
+	std::unordered_map<std::string, ASTComponentStaticVar> mStaticVars;
 };
 
 struct ASTComponent

@@ -117,6 +117,20 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 				});
 		});
 
+	// Geneate exported inline vars
+	auto crntCmpt = ctx.GetCurrentComponent();
+	if (crntCmpt != nullptr)
+	{
+		for (auto& [name, staticVar] : crntCmpt->mScope.mStaticVars)
+		{
+			if (staticVar.isExported)
+			{
+				writer.WriteRaw(componentName + "." + name + " = ")
+					.WriteRaw(Rivox::Expression::Serialize(staticVar.expression) + ";\n");
+			}
+		}
+	}
+
 
 	return writer.GetString();
 }

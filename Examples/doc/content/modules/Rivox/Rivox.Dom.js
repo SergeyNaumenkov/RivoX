@@ -7,7 +7,6 @@ export function h(tag, props, ...children) {
 
     // Component
     if (RendererUtils.isReactivityState(tag)) {
-        console.log('detected!1');
 
         return {
             type: 'dynamic-component',
@@ -16,7 +15,6 @@ export function h(tag, props, ...children) {
         }
     }
     else if (typeof tag === "function") {
-        console.log('detected!2');
 
         return {
             type: "component",

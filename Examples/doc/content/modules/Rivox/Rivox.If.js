@@ -3,10 +3,11 @@ import { Slot } from "./Rivox.Slot.js"
 
 export const IfCondition = {
     createIfCondition(vnode) {
+        console.log('vnode: ', vnode.condition());
         const slot = Slot.createSlot();
 
         const buildContent = () => {
-            if (vnode.condition.get()) {
+            if (vnode.condition()) {
                 return Rivox.mount(vnode.render());
             }
 

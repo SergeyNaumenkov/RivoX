@@ -1,0 +1,198 @@
+@component("Architecture")
+{
+    export static toc = [
+        'RivoX Architecture', 
+        'Compiler', 
+        'Semantic Analysis', 
+        "Runtime",
+        "Reactivity"
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+    static runtimeTasksList = [
+        "Create DOM elements",
+        "Registering reactivity bindings",
+        "Handling events",
+        "Updating affected DOM nodes",
+    ];
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Introduction > " span(class: 'rivox-content-navigation-active') {"Architecture"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"RivoX Architecture"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The RivoX architecture was designed so that at the compilation stage everything
+                was compiled as much as possible, and everything that does not require
+                compilation got into the runtime."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Compiler"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX is a compiled language that allows you to compile the "span(class: "rivox-keywork-highlighter"){".rvx"}" source file
+                and create optimized JavaScript, which controls DOM and runtime reactivity at the output.
+                Instead of interpreting templates directly in the browser.
+                "br(){}"RivoX analyzes the source code at the compilation stage, optimizes it,
+                generates an intermediate representation, and eventually creates an optimized JavaScript file
+                that starts building the DOM and managing reactivity in runtime."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "Below is the full path of the "span(class: "rivox-keywork-highlighter"){".rvx"}" 
+                file from the Compile button to the full embedding in the browser:"
+            }
+
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "The full cycle of the .rvx file" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content")
+                {
+                    // Rivox
+                    div(class: "rivox-block-section-left")
+                    {
+                        //p() { "The full cycle of the .rvx file" }
+
+                        div(class: "rivox-flow")
+                        {
+                            p(class: "rivox-step") {"Source(.rvx)"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Lexical Analysis"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Parsing"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Abstract Syntax Tree (AST)"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Semantic Analysis"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"JavaScript Generation"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"RivoX Runtime"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step step-done") {"Browser DOM"}
+                        }
+                    }
+                }
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "Since the compiler analyzes everything at compile time, 
+                this allows you to cause an error before generating JavaScript and prevent incorrect code 
+                from entering the final JavaScript."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Semantic Analysis"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "After compiling the "span(class: "rivox-keywork-highlighter"){".rvx"}" file, 
+                semantic analysis is started. 
+                This is a very important intermediate step after compilation, 
+                because it will reveal all the semantic errors that could have been made in the "span(class: "rivox-keywork-highlighter"){".rvx"}" file."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "It is he who informs that children have been passed to the input element, 
+                although by convention HTML void tags cannot have children. 
+                Or that <img should have an src.
+                "br(){}"By default, such errors cause the compiler to crash, 
+                then you can configure it to simply issue a warning, and generation continues."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Runtime"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Runtime performs everything just not as large a set of tasks as the compiler does,
+                here is a list of tasks that runtime performs:"
+            }
+
+            @for(item from runtimeTasksList)
+            {
+                ul(class: "rivox-list") { li(class: "rivox-list-item") {{item}} }
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "And that is why the runtime environment does not analyze the template and 
+                even more so compile them, but puts all its efforts into creating an optimized DOM 
+                and managing reactive states."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Reactivity"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Even at the compilation stage, a variable that will be reactive is marked with a special describe
+                construct, and when the runtime environment sees it, 
+                it understands that it is a reactive variable and not static content.
+                "br(){}"When a reactive variable is created, a link to a node in the DOM is attached to it, 
+                so that the content referenced by the reactive variable can be updated 
+                point-by-point without redrawing the entire DOM."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Architecture Note" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content")
+                {
+                    // Rivox
+                    div(class: "rivox-block-section-left")
+                    {
+                        p(color: "gray")
+                        {
+                            "* The RivoX architecture is intentionally split into two independent parts: 
+                            "br(){}"a compiler responsible for analysis and JavaScript generation, 
+                            and "br(){}"a lightweight runtime responsible only for 
+                            rendering and reactive DOM updates. *"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

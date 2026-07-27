@@ -2,7 +2,7 @@ html,
 body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    height: 100vh;
 }
 
 * {
@@ -41,82 +41,139 @@ body {
 
 #app {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #0B0D14;
+    background-color: #000000;
 
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: 100vh;
 }
 
-#app > div{
+.rivox-sub-app-container {
     height: 100%;
     display: flex;
     flex-direction: column;
     min-height: 0;
-}
-
-.rivox-sidebar
-{
-    height: 100%;
-    overflow-y: auto;
 }
 
 .rivox-docs-main {
     flex: 1;
-    padding: 40px;
-    margin: 40px;
+    margin-top: 30px;
+    padding: 35px;
+
+    height: 100%;
+    min-width: 860px;
     overflow-y: auto;
-    min-width: 0;
+}
+
+.rivox-app-content-container {
+    flex: 1;
+    display: flex;
+
+    overflow-x: hidden;
+    overflow-y: hidden;
+
+    min-height: 0;
+    width: 100%;
+    max-width: 75%;
+    padding: 12px 20px;
+
+    margin: 0 auto;
+}
+
+
+.rivox-sidebar {
+    flex: 0 0 260px;
+    height: 100%;
+    overflow-y: auto;
 }
 
 .rivox-props {
-    width: 500px;
-    padding: 20px;
-    overflow-y: auto;
-}
+    flex: 0 0 360px;
+    margin-top: 30px;
+    padding: 35px;
 
-.rivox-app-content-container
-{
-    flex: 1;
-    display: flex;
-    justify-content: center;
+    height: 100%;
     overflow-y: auto;
-    min-height: 0;
 }
 
 /* HEADER */
-.rivox-header-main-container {
-    background-color: #0B0D14;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 15px;
 
-    border-bottom: 1px solid #151921;
+.rivox-header-main-container {
+    border-bottom: 1px solid #202020;
+    padding: 12px 20px;
+    color: white;
+    background-color: #0a0a0a;
+    flex-shrink: 0;
+}
+
+.rivox-header-sub-container {
+    max-width: 75%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .rivox-header-logo-text {
-    color: #7746F4;
     font-size: 30px;
     font-weight: bold;
+    margin-right: 50px;
+
+    transition: color 0.3s ease;
+}
+
+.rivox-header-logo-text:hover {
+    cursor: pointer;
+    color: #7c5cf0;
 }
 
 .rivox-header-link {
     text-decoration: none;
-    color: white;
+    color: #9a9aa5;
+    font-size: 14px;
+
+    transition: color 0.2s ease;
 }
 
-.rivox-header-search-bar {
-    padding: 10px;
-    width: 350px;
-    background-color: transparent;
-    border: 1px solid #151921;
-    border-radius: 10px;
+.rivox-header-link:hover {
+    color: #7c5cf0;
 }
 
-.rivox-header-another-section {
+.rivox-header-left-block {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.rivox-header-right-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rivox-header-input-search {
+    padding: 10px;
+    background-color: #111115;
+    border: none;
+    border-radius: 10px;
+    min-width: 300px;
+}
+
+.rivox-header-button-link {
+    padding: 8px;
+    width: 130px;
+    border: 1px solid #202020;
+    border-radius: 10px;
+    background-color: transparent;
+    color: white;
+
+    transition: all 0.4s ease;
+}
+
+.rivox-header-button-link:hover {
+    color: #7c5cf0;
+    background-color: #111115;
+    cursor: pointer;
 }
 
 /* END HEADER */
@@ -124,138 +181,304 @@ body {
 /* SIDEBAR */
 
 .rivox-sidebar-main-container {
-    padding: 20px;
-    width: 350px;
-    overflow-y: hidden;
+    margin-top: 40px;
+}
+
+.rivox-sidebar-section-container {
+    display: flex;
+    flex-direction: column;
 }
 
 .rivox-sidebar-title {
-    color: gray;
-    font-size: 17px;
+    color: white;
+    font-size: 14px;
     font-weight: bold;
 }
 
-.rivox-sidebar-item-container {
-    margin-top: 10px;
-    border-left: 3px solid #151921;
+.rivox-sidebar-section-item {
+    color: #a1a1a1;
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 6px;
 
-    padding-left: 15px;
-    margin-left: 3px;
+    transition: color 0.4s ease;
 }
 
-.rivox-sidebar-item {
-    color: rgb(160, 160, 160);
-    line-height: 30px;
-
-    transition: color 0.3s ease;
-    position: relative;
-}
-
-.rivox-sidebar-item-active {
-    color: #7746F4;
-    font-weight: 500;
-}
-
-.rivox-sidebar-item-active::before {
-    content: "";
-    position: absolute;
-
-    left: -20px;
-    top: 50%;
-    transform: translateY(-50%);
-
-    width: 7px;
-    height: 7px;
-    border-radius: 100%;
-
-    background: #7746F4;
-}
-
-.rivox-sidebar-item:hover {
-    color: white;
+.rivox-sidebar-section-item:hover {
+    color: #7c5cf0;
     cursor: pointer;
+
 }
 
 /* END SIDEBAR */
 
-.rivox-mt-20
-{
+/* SHARED */
+
+.rivox-main-content-updated-date {
+    color: gray;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    font-size: 12px;
+}
+
+.rivox-content-main-text {
+    color: #d6d6d6;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.rivox-main-content-hr {
+    border: none;
+    height: 1px;
+    background-color: #202020;
+
+    margin: 30px 0px;
+}
+
+.rivox-keywork-highlighter {
+    font-weight: bold;
+    font-size: 16px;
+    color: #7746F4;
+}
+
+.rivox-keywork-highlighter:hover {
+    cursor: pointer;
+}
+
+.rivox-list {}
+
+.rivox-list-item {
+    color: white;
+    list-style: none;
+    line-height: 1.7;
+    padding-left: 16px;
+    font-size: 15px;
+    position: relative;
+}
+
+.rivox-list-item::before {
+    content: "-";
+    position: absolute;
+    left: 0px;
+    color: #444444;
+}
+
+.rivox-content-navigation {
+    color: #8b8b95;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.rivox-content-navigation-active {
+    color: white;
+    font-size: 15px;
+    font-weight: bolder;
+    margin-bottom: 30px;
+}
+
+.rivox-toc-list-item {
+    color: white;
+    list-style: none;
+    line-height: 1.7;
+    color: #8b8b95;
+    font-size: 14px;
+
+    transition: color 0.4s ease;
+}
+
+.rivox-toc-list-item:hover {
+    color: #7c5cf0;
+    cursor: pointer;
+}
+
+.tok-keyword {
+    color: #7c5cf0;
+    font-size: 16px;
+}
+
+.tok-string {
+    color: #98c379;
+    font-size: 16px;
+}
+
+.tok-comment {
+    color: #6b6b76;
+    font-style: italic;
+    font-size: 16px;
+}
+
+.tok-punctuation {
+    color: #9a9aa5;
+    font-size: 16px;
+}
+
+.rivox-main-title-of-page {
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* END SHARED */
+
+/* UTILS */
+
+.rivox-mb-20 {
+    margin-bottom: 20px;
+}
+
+.rivox-mb-10 {
+    margin-bottom: 10px;
+}
+
+.rivox-mt-20 {
     margin-top: 20px;
 }
 
-.rivox-mt-40
-{
-    margin-top: 40px;
+.rivox-mt-30 {
+    margin-top: 30px;
 }
 
-/*  */
+/* UTILS END */
 
-.rivox-what-is-title
-{
-    font-size: 38px;
-    color: white;
-    font-weight: bold;
-}
+.rivox-block-section-container {
+    color: #8b8b95;
+    width: 100%;
+    background-color: transparent;
 
-.rivox-what-is-text
-{
-    color: white;
-    font-size: 16px;
-    line-height: 30px;
-}
 
-.rivox-what-is-sub-title
-{
-    font-size: 24px;
-    color: white;
-}
-
-.rivox-what-is-hr
-{
-    margin-top: 50px;
-    border: 1px solid #151921;
-}
-
-.rivox-what-is-unordered-list
-{
-    list-style: none;
-    color: white;
-}
-
-.rivox-what-is-unordered-list li
-{
-    display: flex;
-    align-items: center;
-    margin-top: 10px;
-    gap: 10px;
-}
-
-.rivox-what-is-unordered-list li::before
-{
-    content: "";
-    display: block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: #252A36;
-
-    flex-shrink: 0;
-}
-
-/*  */
-
-.rivox-directive-declare
-{
-    font-weight: bold;
-    color: #7746F4;
+    border: 1px solid #111115;
     border-radius: 10px;
-    padding: 5px;
-
-    transition: color 0.2s ease;
 }
 
-.rivox-directive-declare:hover
-{
+.rivox-block-section-header {
+    padding: 20px;
+}
+
+.rivox-block-section-content {
+    display: flex;
+    padding: 20px;
+    background-color: #0a0a0a;
+    gap: 24px;
+    user-select: none;
+}
+
+.rivox-block-section-divider {
+    border: none;
+    height: 1px;
+    background-color: #202020;
+}
+
+.rivox-block-section-left {
+    flex: 1;
     color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rivox-block-section-right {
+    flex: 1;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rivox-flow {
+    margin-top: 24px;
+}
+
+.rivox-step {
+    padding: 10px;
+    border: 1px solid #111115;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.step-done {
+    padding: 10px;
+    border: 1px solid green;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.rivox-arrow {
+    padding: 10px;
+    display: flex;
+    color: gray;
+    justify-content: center;
+}
+
+.rivox-code-template-starter {
+    margin-right: 10px;
+}
+
+.rivox-code-template-error {
+    color: red;
+    margin-right: 5px;
+}
+
+.rivox-code-template-ltBlue {
+    color: lightblue;
+    margin-right: 5px;
+}
+
+.rivox-code-template-warning {
+    color: yellow;
+    margin-right: 5px;
+}
+
+.rivox-code-template-white {
+    color: white;
+    margin-right: 5px;
+}
+
+.rivox-code-template-green {
+    color: green;
+    margin-right: 5px;
+}
+
+.rivox-link-code {
+    color: #7c5cf0;
+    text-decoration: underline;
+
+    transition: color 0.4s ease;
+}
+
+.rivox-link-code:hover {
+    color: #3e0fe7;
     cursor: pointer;
+}
+
+.quote-block {
+    color: white;
+    padding: 24px;
+    background-color: #0a0a0a;
+    border: 1px solid #111115;
+    border-left: 2px solid #3e0fe7;
+    border-radius: 20px;
+}
+
+.quote-block-title {
+    font-size: 15px;
+    color: gray;
+    font-weight: bold;
+}
+
+.quote-block-main-content
+{
+    margin-top: 15px;
+}
+
+.quote-block-text {
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.quote-block-text-mark {
+    font-size: 35px;
+    font-weight: bold;
+    color: #3e0fe7;
 }

@@ -1,0 +1,243 @@
+@component("WhyRivox")
+{
+    // exported static var inside a component in JS
+    export static toc = [
+        "Why Rivox?",
+        "Different approach to developmen", 
+        "Built around compilation",
+        "Without Virtual DOM",
+        "Compile-time diagnostics",
+        "Our Approach"
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    static bltArndCmpltnList = [
+        "A optimize generated code",
+        "A validate component structure",
+        "A detect common mistake before the application runs",
+        "A generate lightweight JavaScript",
+    ];
+
+    static rvxStepsList = [
+        "RivoX Source",
+        "Compiler",
+        "Register subscribe",
+        "State Change",
+        "Point-update in DOM"
+    ];
+
+    @view 
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Introduction > " span(class: 'rivox-content-navigation-active') {"Why Rivox?"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Why RivoX?"}
+
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "This page will tell you why and why RivoX was created."
+            }
+
+            // different
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "___") {"Different approach to development"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX does not position itself as a killer of other framworks,
+                 but exists in order to allocate its own for projects where 
+                 it is possible to use a single language, using three different 
+                 ecosystems for this purpose."
+            }
+
+            // Compile 
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "___") {"Built around compilation"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Almost all popular and modern frameworks use interpretation for their system,
+                which does most of its work in the browser,
+                but RivoX has taken a different path and compiles most of it on the server side rather 
+                than the clients browser. This approach allows:"
+            }
+
+            @for(item from bltArndCmpltnList)
+            {
+                ul(class: "rivox-list") { li(class: "rivox-list-item") {{item}} }
+            }
+            
+            // NO VDOM
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "___") {"Without Virtual DOM"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Many frameworks are based on Virtual DOM,
+                which requires you to create a new virtual tree after each change, 
+                compare it with the old virtual tree, and if you find a change in the tree,
+                apply it. For small sites, this approach is cheap,
+                but if the site is large in terms of the amount of content,
+                then there may be different consequences."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "Initially, RivoX followed the same path of dynamic content updates,
+                 but later the system was modified."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "However, since RivoX is compilable, a different principle of reactive data update was chosen for it.
+                When compiling the DSL source code, the compiler can see where the reactive variable is used
+                and where the static variable is used.
+                "br(){}"For reactive variables, the compiler generates a call into the runtime,
+                which registers a subscription and remembers exactly which DOM node depends on that variable.
+                "br(){}"When the site changes this variable, the runtime does not go through the entire tree, 
+                it just looks up the node that was saved in the subscription and simply redraws it.
+                "br(){}"This approach allows you to get rid of the heavy calculation of two virtual trees."
+            }
+
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Comparing the two approaches" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content")
+                {
+                    // Rivox
+                    div(class: "rivox-block-section-left")
+                    {
+                        p() { "Compiled(RivoX)" }
+
+                        div(class: "rivox-flow")
+                        {
+                            p(class: "rivox-step") {"RivoX Source"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Compiler"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Register subscribe"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"State Change"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step step-done") {"Point-update in DOM"}
+                        }
+                    }
+
+                    // Another
+                    div(class: "rivox-block-section-right")
+                    {
+                        p() { "Interpreted(VDOM)" }
+
+                        div(class: "rivox-flow")
+                        {
+                            p(class: "rivox-step") {"Source "}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Interpreter "}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Create Virtual Tree"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"State Change"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Render Virtual DOM"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step") {"Diff"}
+                            p(class: "rivox-arrow") { "↓" }
+
+                            p(class: "rivox-step step-done") {"Patch DOM"}
+                        }
+                    }
+                }
+            }
+            
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "___") {"Compile-time diagnostics"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Since RivoX is a compiled language, 
+                it runs an analyzer at the compilation stage, 
+                which performs diagnostics of the original "span(class: "rivox-keywork-highlighter"){".rvx"}" file. 
+                This allows the compiler to report detailed diagnostics and stop compilation before invalid JavaScript is generated."
+            }
+
+            // Terminal block
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Terminal: RivoX build" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content", gap: "0px")
+                {
+                    span(class: "rivox-code-template-starter") {"> "}
+                    span(class: "rivox-code-template-error") {"[RVX100]"}
+                    span(class: "rivox-code-template-white") {"index.rvx(196,17):"}
+                    span(class: "rivox-code-template-warning") {"Expected"}
+                    span(class: "rivox-code-template-ltBlue") {"{"}
+                    span(class: "rivox-code-template-white") {"but got"}
+                    span(class: "rivox-code-template-error") {"}"}
+                }
+            }
+
+            //
+            p(class: mainTextStyleClass) 
+            {
+                "See the Error Codes Reference for a complete list of compiler diagnostics: "
+                span(class: "rivox-link-code") {" Reference/Error Codes"}
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "___") {"Our Approach"}
+
+            // Our Approach quote block
+            div(class: "quote-block rivox-mt-30")
+            {
+                p(class: "quote-block-title") {"Our Approach"}
+                
+                div(class: "quote-block-main-content")
+                {
+                    p(class: "quote-block-text") {"Compile "span(class: "quote-block-text-mark"){"more."}""}
+                    p(class: "quote-block-text") {"Execute "span(class: "quote-block-text-mark"){"less."}""}
+                }
+                
+                p(class: mainTextStyleClass) 
+                {
+                    "RivoX shifts as much work as possible to compile time,
+                    allowing the runtime to focus only on creating and updating the DOM."
+                }
+            }
+        }
+    }
+}

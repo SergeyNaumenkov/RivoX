@@ -1,149 +1,162 @@
-@component("SideBar")
+@component("RivoxSideBar")
 {
+    static sideBarMainStyle = "rivox-sidebar-main-container";
+    static titleStyleClass = "rivox-sidebar-title rivox-mb-10";
+    static itemSectionStyleClass = "rivox-sidebar-section-item";
+
+    // Lists for sections
+    static introList = [
+        {title: "What is RivoX?", link: Test},
+        {title: "Why RivoX?", link: WhyRivox},
+        {title: "Architecture overview", link: Architecture}
+    ];
+
+    // Getting started
+    static GetStartedList = [
+        {title: "Installation", link: ""},
+        {title: "Create your first project", link: ""},
+        {title: "Project structure", link: ""},
+        {title: "Build & Run", link: ""},
+    ];
+
+    // RivoX Basics
+    static BasicsList = [
+        {title: "Views", link: ""},
+        {title: "Element", link: ""},
+        {title: "Attribute", link: ""},
+        {title: "Style", link: ""},
+        {title: "Event", link: ""},
+    ];
+
+    // Components
+    static ComponentsList = [
+        {title: "Declare component", link: ""},
+        {title: "Component props", link: ""},
+        {title: "Component scope", link: ""},
+        {title: "Static constants", link: ""},
+        {title: "Component composition", link: ""},
+    ];
+
+    // Control Flow
+    static ControlFlowList = [
+        {title: "Conditional rendering", link: ""},
+        {title: "Loops", link: ""},
+    ];
+
+    // Built-in features
+    static BuiltInList = [
+        {title: "import", link: ""},
+        {title: "Static", link: ""},
+        {title: "Assets", link: ""},
+    ];
+
+    // Advanced
+    static AdvancedList = [
+        {title: "Compiler", link: ""},
+        {title: "AST", link: ""},
+        {title: "Code Generation", link: ""},
+        {title: "Plugins", link: ""},
+        {title: "Custom extension", link: ""},
+    ];
+
+    // Advanced
+    static ReferenceList = [
+        {title: "DSL Syntax", link: ""},
+        {title: "Error Codes", link: ""},
+        {title: "API", link: ""},
+    ];
+
     @script
     {
-        const pages = [
-            {page:WhatIsRVX, itemID: "rvx-sdbr-itm-id-0"},
-            {page:Header, itemID: "rvx-sdbr-itm-id-1"},
-             ];
-
-        function ChangeView(index)
+        function ChangePage(page)
         {
-            const page = pages[index];
-
-            tocCurrentData.set(['banned']);
-
-            currentComponent.set(page.page);
-            const element = document.getElementById(page.itemID);
-            if (element.classList.contains("rivox-sidebar-item-active")) {
-                return;
-            }
-
-            document
-                .querySelectorAll(".rivox-sidebar-item-active")
-                .forEach(item => {
-                    item.classList.remove("rivox-sidebar-item-active");
-                });
-
-            element.classList.add("rivox-sidebar-item-active");
+            currentPage.set(page);
+            console.log('page: ',page.toc);
+            currentTocContet.set(page.toc);
         }
     }
 
     @view
     {
-        div(class: "rivox-sidebar-main-container")
+        div(class: sideBarMainStyle)
         {
-            // First block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container")
             {
-                p(class: "rivox-sidebar-title") { "Introduction" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Introduction" }
+                @for(item from introList)
                 {
-                    p(onClick: ChangeView(0), 
-                    id: "rvx-sdbr-itm-id-0", 
-                    class: "rivox-sidebar-item") {"What is RivoX?"}
-                    p(onClick: ChangeView(1), id: "rvx-sdbr-itm-id-1",class: "rivox-sidebar-item") {"Why RivoX?"}
-                    p(class: "rivox-sidebar-item") {"Acrchiteture overview"}
+                    p(onClick: ChangePage(item.link), class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // Second block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Getting Started" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Getting Started" }
+                @for(item from GetStartedList)
                 {
-                    p(class: "rivox-sidebar-item") {"Installation"}
-                    p(class: "rivox-sidebar-item") {"Create your first project"}
-                    p(class: "rivox-sidebar-item") {"Project structure"}
-                    p(class: "rivox-sidebar-item") {"Build & Run"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // Third block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "RivoX Basics" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "RivoX Basics" }
+                @for(item from BasicsList)
                 {
-                    p(class: "rivox-sidebar-item") {"Views"}
-                    p(class: "rivox-sidebar-item") {"Elements"}
-                    p(class: "rivox-sidebar-item") {"Attributes"}
-                    p(class: "rivox-sidebar-item") {"Styles"}
-                    p(class: "rivox-sidebar-item") {"Events"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // 4 block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Components" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Components" }
+                @for(item from ComponentsList)
                 {
-                    p(class: "rivox-sidebar-item") {"Declare component"}
-                    p(class: "rivox-sidebar-item") {"Component props"}
-                    p(class: "rivox-sidebar-item") {"Component scope"}
-                    p(class: "rivox-sidebar-item") {"Static constants"}
-                    p(class: "rivox-sidebar-item") {"Component composition"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // 5 block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Control Flow" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Control Flow" }
+                @for(item from ControlFlowList)
                 {
-                    p(class: "rivox-sidebar-item") {"Conditional rendering"}
-                    p(class: "rivox-sidebar-item") {"Loops"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // 6 block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Build-it Features" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Built-in Features" }
+                @for(item from BuiltInList)
                 {
-                    p(class: "rivox-sidebar-item") {"@script"}
-                    p(class: "rivox-sidebar-item") {"@includes"}
-                    p(class: "rivox-sidebar-item") {"@entry"}
-                    p(class: "rivox-sidebar-item") {"Assets"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // 7 block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Advanced" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Advanced" }
+                @for(item from AdvancedList)
                 {
-                    p(class: "rivox-sidebar-item") {"Compiler"}
-                    p(class: "rivox-sidebar-item") {"AST"}
-                    p(class: "rivox-sidebar-item") {"Code generation"}
-                    p(class: "rivox-sidebar-item") {"Plugins"}
-                    p(class: "rivox-sidebar-item") {"Custom extensions"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
             }
 
-            // 8 block
-            div(class: "rivox-mt-20")
+            div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
-                p(class: "rivox-sidebar-title") { "Reference" }
-
-                div(class: "rivox-sidebar-item-container")
+                p(class: titleStyleClass) { "Reference" }
+                @for(item from ReferenceList)
                 {
-                    p(class: "rivox-sidebar-item") {"DSL syntax"}
-                    p(class: "rivox-sidebar-item") {"Error codes"}
-                    p(class: "rivox-sidebar-item") {"API"}
+                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-content-main-text rivox-mb-20 rivox-mt-30")
+            {
+                "Powered by RivoX framework"
             }
         }
     }

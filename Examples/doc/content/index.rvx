@@ -1,33 +1,40 @@
-import TocTemplate from "components/TocTemplate.rvx";
+import RivoxHeader from "components/Header.rvx";
+import RivoxSideBar from "components/SideBar.rvx";
+import TableOfContent from "components/TableOfContent.rvx";
+
+// Pages
+import Test from "components/Pages/Test.rvx";
+import WhyRivox from "components/Pages/WhyRivox.rvx";
+import Architecture from "components/Pages/Architecture.rvx";
 
 @script
 {
-   //const currentComponent = Rivox.createState(WhatIsRVX);
-   //const tocCurrentData = Rivox.createState(['test2']);
+    const page = Architecture;
+    const currentPage = Rivox.createState(page);
+    const currentTocContet = Rivox.createState(page.toc ? page.toc : []); 
 }
 
 @view
 {
-   div()
+   div(class: "rivox-sub-app-container")
    {
         // insert Header component
-        @component("TocTemplate") {}
-        //@component("Header") {}
+        @component("RivoxHeader") {}
 
         div(class: "rivox-app-content-container"){
             aside(class: "rivox-sidebar")
             {
-              //  @component("SideBar"){}
+              @component("RivoxSideBar"){}
             }
 
             main(class: "rivox-docs-main")
             {
-              //  @component(currentComponent){}
+              @component(currentPage){}
             }
 
             aside(class: "rivox-props")
             {
-             //   @component("TocTemplate", tocData: tocCurrentData){}
+              @component("TableOfContent", tocContent: currentTocContet){}
             }
         }
    }

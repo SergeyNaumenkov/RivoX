@@ -61,7 +61,16 @@ ASTComponent* ComponentParser::Parse(ParserContext& ctx)
 		}
 		else if (ctx.Check(LexerTokenType::Identifier))
 		{
+			bool isExported = false;
+
 			auto name = ctx.Consume(LexerTokenType::Identifier).mToken;
+			if (name == "export")
+			{
+				isExported = true;
+				
+				name = ctx.Consume(LexerTokenType::Identifier).mToken;
+			}
+
 			if (name == "static")
 			{
 				// get static var name
@@ -75,7 +84,8 @@ ASTComponent* ComponentParser::Parse(ParserContext& ctx)
 				ctx.Consume(LexerTokenType::Semicolon);
 
 				// Save it
-				component->mScope.mStaticVars[varName] = varContent;
+				component->mScope.mStaticVars[varName].expression = varContent;
+				component->mScope.mStaticVars[varName].isExported = isExported;
 
 				continue;
 			}

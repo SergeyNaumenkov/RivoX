@@ -168,7 +168,7 @@ void Lexer::StartLexer()
 		CheckSingleSymbols(ch);
 	}
 
-	PrintAllTokens(mTokens);
+	//PrintAllTokens(mTokens);
 
 	AddToken(LexerTokenType::EndOfFile, "EOF");
 }

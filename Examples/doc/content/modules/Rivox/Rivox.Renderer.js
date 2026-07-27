@@ -12,7 +12,6 @@ const Renderer = {
             return null;
 
         if (Array.isArray(vnode)) {
-            console.log('array!');
 
             const fragment = document.createDocumentFragment();
 

@@ -1,0 +1,156 @@
+@component("Test")
+{
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    static rivoxUsedAsList = [
+        "A component framework for Single Page Application sites or large sites",
+        "A full single page application",
+        "A full-stack application, using RivoXs built-in backend runtime",
+        "A full-stack application, using your onw backend",
+    ];
+
+    static rivoxKnowledgeList = [
+        "HTML",
+        "CSS",
+        "JavaScript"
+    ];
+
+    export static toc = ['What Is RivoX?', 'RivoX Everywhere', 'One File - One Component', "Knowledge"];
+
+    @script
+    {
+        function highlightRvx(code = "@view") 
+        {
+            const rules = [
+                { type: 'keyword', regex: /\b(component|static|import|from|view|script|props|for|if)\b/}
+            ];
+
+            let result = '';
+            let remaining = code;
+
+            while (remaining.length > 0) {
+                let matched = false;
+                for (const rule of rules) {
+                    const match = remaining.match(new RegExp('^' + rule.regex.source));
+                    if (match) {
+                        result += `<span class="tok-${rule.type}">${escapeHtml(match[0])}</span>`;
+                        remaining = remaining.slice(match[0].length);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    result += escapeHtml(remaining[0]);
+                    remaining = remaining.slice(1);
+                }
+            }
+            return result;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    }
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Introduction > " span(class: 'rivox-content-navigation-active') {"What is RivoX?"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"What is Rivox?"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "Welcome to the RivoX documentation!"
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "This documentation will help you 
+                understand what Rivox was created 
+                for and how it works from the inside."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX is a compiled, 
+                full stack framework for creating user interfaces
+                and backends in its own language.
+                "br(){}"Instead of running all the code through the interpreter, 
+                RivoX compiles the code that is in "span(class: "rivox-keywork-highlighter"){".rvx"}" files, 
+                creating optimized JavaScript output."
+                br(){}
+                span(fontWeight: "bold"){"RivoX does not use Virtual DOM diffing."}
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Quick Example"}
+
+           /*  pre(class: "rivox-mt-20", color: "white")
+            {
+               code(innerHTML: highlightRvx("@view { div() { p(color: green, fontSize: 30px) { Hello, World }}}")) {}
+            } */
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"RivoX Everywhere"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX is designed to create both single-page websites(SPA) and backend websites. 
+                "br(){}"RivoX allows you to implement your backend, 
+                bypassing the one that comes out of the box, 
+                thereby giving you full control over the management of the internal part of the site.
+                "br(){}"RivoX can be used as:"
+            }
+
+            // List of uses
+            @for(item from rivoxUsedAsList)
+            {
+                ul(class: "rivox-list") { li(class: "rivox-list-item") {{item}} }
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            // One File - One Component
+            p(class: "rivox-main-title-of-page", id: "OneFileOneComponent") {"One File - One Component"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX does not follow the path of other frameworks. 
+                all component content is defined in one file, markup, logic, variables, 
+                but RivoX will never limit you in this, 
+                there are times when the file becomes too large, 
+                and in order to communicate the readability of the source file, 
+                it needs to be divided, for this, a snippet system will be added to RivoX, 
+                which allows you to put any parts into separate ones. files to reuse or embed later."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            // knowlegde
+            p(class: "rivox-main-title-of-page", id: "OneFileOneComponent") {"Knowledge"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "For a comfortable understanding of how RivoX works, you will need to know the basics:"
+            }
+
+            @for(item from rivoxKnowledgeList)
+            {
+                ul(class: "rivox-list") { li(class: "rivox-list-item") {{item}} }
+            }
+        }
+    }
+}

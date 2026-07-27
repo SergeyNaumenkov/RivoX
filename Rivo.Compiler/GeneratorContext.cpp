@@ -43,5 +43,5 @@ std::optional<ASTExpression> GeneratorContext::ResolveStaticVariable(std::string
 	if (it == mCurrentComponentNode->mScope.mStaticVars.end())
 		return std::nullopt;
 
-	return it->second;
+	return it->second.expression;
 }

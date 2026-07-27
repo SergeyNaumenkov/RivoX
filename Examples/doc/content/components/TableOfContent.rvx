@@ -1,0 +1,31 @@
+@component("TableOfContent")
+{
+    @props as main
+    {
+        tocContent: []
+    }
+
+    @view
+    {
+        div()
+        {
+            p(color: "white")
+            {
+                "On This Page:"
+            }
+
+        div(class: "rivox-mt-30")
+        {
+            @for(item from main.tocContent)
+            {
+                ul(class: "rivox-toc-list-item")
+                {
+                    li()
+                    {
+                        {item}
+                    }
+                }
+            }
+        }
+    }
+}
