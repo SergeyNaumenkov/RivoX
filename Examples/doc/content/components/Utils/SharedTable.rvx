@@ -1,0 +1,52 @@
+@component("SharedTable")
+{
+    @props as tableProps
+    {
+        tableHeadContent: [{}],
+        tableBodyContent: [{}]
+    }
+
+    @view 
+    {
+        div()
+        {
+            table(class: "rivox-app-sctructure-table")
+            {
+                tr()
+                {
+                    @for(item from tableProps.tableHeadContent)
+                    {
+                        th(class: "rivox-table-th"){
+                            {item.name}
+                        }
+
+                        th(class: "rivox-table-th"){
+                            {item.type}
+                        }
+
+                        th(class: "rivox-table-th"){
+                            {item.description}
+                        }
+                    }
+                }
+
+                
+                @for(item from tableProps.tableBodyContent)
+                {
+                    tr(class: "rivox-table-tr")
+                    {
+                        td(class: "rivox-table-td"){
+                            {item.name}
+                        }
+                        td(class: "rivox-table-td"){
+                            {item.type}
+                        }
+                        td(class: "rivox-table-td"){
+                            {item.description}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

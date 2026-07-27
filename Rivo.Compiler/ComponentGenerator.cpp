@@ -29,7 +29,7 @@ ComponentGenerator::~ComponentGenerator()
 /// </summary>
 /// <param name="astViewNode"></param>
 /// <returns></returns>
-std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode)
+std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode, GeneratorContext& ctx)
 {
 	JSCodeWriter writer;
 
@@ -40,7 +40,7 @@ std::string ComponentGenerator::GenerateComponentCall(ASTViewNode* astViewNode)
 		.WriteObject([&]
 			{
 				for (auto& prop : view->props)
-					WriteComponentCallProps(prop, writer);
+					WriteComponentCallProps(prop, writer,ctx);
 			})
 		.WriteEndCallExpression();
 
@@ -138,11 +138,26 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 /*
 	UTILS
 */
-void ComponentGenerator::WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer)
+void ComponentGenerator::WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx)
 {
 	// Get expression
 	auto expr = Rivox::Expression::Serialize(prop.value);
 
-	// Write
-	writer.WriteProperty(prop.key).WriteRaw(expr);
+	if (prop.value.type == ASTExpressionType::Identifier)
+	{
+		auto constantValue = ctx.ResolveStaticVariable(prop.value.value);
+		if (constantValue)
+		{
+			writer.WriteProperty(prop.key).WriteRaw(Rivox::Expression::Serialize(*constantValue));
+		}
+		else
+		{
+			writer.WriteProperty(prop.key).WriteRaw(expr);
+		}
+
+	}
+	else
+	{
+		writer.WriteProperty(prop.key).WriteRaw(expr);
+	}
 }

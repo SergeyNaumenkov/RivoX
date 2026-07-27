@@ -169,30 +169,9 @@
 
             hr(class: "rivox-main-content-hr") {}
 
-            div(class: "rivox-block-section-container")
-            {
-                div(class: "rivox-block-section-header")
-                {
-                    p(class: "rivox-block-section-title") { "Architecture Note" }
-                }
-
-                hr(class: "rivox-block-section-divider") {}
-
-                div(class: "rivox-block-section-content")
-                {
-                    // Rivox
-                    div(class: "rivox-block-section-left")
-                    {
-                        p(color: "gray")
-                        {
-                            "* The RivoX architecture is intentionally split into two independent parts: 
-                            "br(){}"a compiler responsible for analysis and JavaScript generation, 
-                            and "br(){}"a lightweight runtime responsible only for 
-                            rendering and reactive DOM updates. *"
-                        }
-                    }
-                }
-            }
+            @component("TipBlock",
+                keyword: "Note:",
+                mainText: " The RivoX architecture is intentionally split into two independent parts: a compiler responsible for analysis and JavaScript generation,and a lightweight runtime responsible only for rendering and reactive DOM updates."){}
         }
     }
 }

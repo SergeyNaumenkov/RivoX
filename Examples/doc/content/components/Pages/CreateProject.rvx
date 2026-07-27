@@ -1,0 +1,213 @@
+@component("CreateProject")
+{
+    export static toc = [
+        'Create Your First Project', 
+        'Verify the Installation', 
+        'Folder Selection', 
+        "Create Project",
+        "Project Structure"
+    ];
+    
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    static rivoxProjectStructureTable = [
+        {name: 'MyFirstApp', type: "Folder", description: "Root folder of Application"},
+        {name: 'content', type: "Folder", description: "Folder containing all the content of the application"},
+        {name: 'index.html', type: "File", description: "Template of html"},
+        {name: 'index.js', type: "File", description: "Precompiled JavaScript file"},
+        {name: 'default.json', type: "File", description: "RivoX configuratin file, needs for launch and build Application. Contains meta-data of project"},
+    ];
+
+    static rivoxProjectStructureTableHead = [{name: "Name", type: "Type", description: "description"}];
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Getting Started > " span(class: 'rivox-content-navigation-active') {"Create Your First Project"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Create Your First Project"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "This page will provide instructions on how to create your first project and how to launch it."
+            }
+
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Verify the Installation"}
+
+            p(class: mainTextStyleClass) { "After installing RivoX, run the command:" }
+
+            // Terminal check version
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Terminal: Check RivoX" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content", gap: "0px")
+                {
+                    span(class: "rivox-code-template-starter") {"> "}
+                    span(class: "rivox-code-template-warning") {"rivox"}
+                    span(class: "rivox-code-template-white") {"version"}
+                }
+            }
+
+            p(class: mainTextStyleClass) { "If RivoX is installed correctly, you should see the following output:" }
+
+            // Terminal command output data
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Terminal: RivoX output data" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content", gap: "0px")
+                {
+                    span(class: "rivox-code-template-starter") {"> "}
+                    span(class: "rivox-code-template-white") {"rivox 0.1.0(Candy Explosion)"}
+                }
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Folder Selection"}
+
+            p(class: mainTextStyleClass) { 
+                "Before creating a project, you need to specify the folder where the RivoX project will be created. 
+                To do this, write in the terminal window:" 
+            }
+
+             // Terminal command output data
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Terminal: cd command" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content", gap: "0px")
+                {
+                    span(class: "rivox-code-template-starter") {"> "}
+                    span(class: "rivox-code-template-warning") {"cd"}
+                    span(class: "rivox-code-template-white") {"MyNewApp"}
+                }
+            }
+
+            p(class: mainTextStyleClass) { 
+                "This is required so that when RivoX starts creating a project, 
+                the command prompt correctly transmits the path to the folder 
+                where you want to create the project." 
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Create Project"}
+
+            p(class: mainTextStyleClass) { 
+                "After checking that RivoX has been correctly installed in the system and selecting 
+                the destination folder,
+                the following command will create a project from the template:" 
+            }
+
+            // Terminal create project
+            div(class: "rivox-block-section-container")
+            {
+                div(class: "rivox-block-section-header")
+                {
+                    p(class: "rivox-block-section-title") { "Terminal: CreateProject" }
+                }
+
+                hr(class: "rivox-block-section-divider") {}
+
+                div(class: "rivox-block-section-content", gap: "0px")
+                {
+                    span(class: "rivox-code-template-starter") {"> "}
+                    span(class: "rivox-code-template-warning") {"rivox "}
+                    span(class: "rivox-code-template-white") {"create-project MyFirstApp"}
+                }
+            }
+
+            p(class: mainTextStyleClass) { 
+                "The command is quite simple, it has only one argument.
+                In it, you specify the name of the new project." 
+            }
+
+            // Congratulate block 
+            @component("TipBlock",
+                keyword: "Important:",
+                mainText: " If a project with the same name already exists, RivoX will not overwrite it. The compiler will display an error instead."){}
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Project Structure"}
+
+            p(class: mainTextStyleClass) { 
+                "After the successful creation of the project, 
+                a project will appear in the folder that you specified, 
+                which will have the following structure:" 
+            }
+
+            // Project file structure
+            div(class: "rivox-app-project-structure-container")
+            {
+                div(class: "rivox-app-project-structure-header")
+                {
+                    p(class: "rivox-block-section-title") { "MyFirstApp folder structure" }
+                }
+
+                hr(class: "rivox-app-project-structure-divider") {}
+
+                div(class: "rivox-app-project-structure-content", gap: "0px")
+                {
+                    div(class: "rivox-app-project-structure-structure-tree")
+                    {
+                        p(class: "rivox-app-project-structure-folder rivox-app-project-structure-indent-0") {"MyFirstApp/"}
+                        p(class: "rivox-app-project-structure-folder rivox-app-project-structure-indent-1") {"├── content/"}
+                        p(class: "rivox-app-project-structure-file rivox-app-project-structure-indent-2") {"├── favicon.png"}
+                        p(class: "rivox-app-project-structure-file rivox-app-project-structure-indent-2") {"├── index.html"}
+                        p(class: "rivox-app-project-structure-file rivox-app-project-structure-indent-2") {"├── index.js"}
+                        p(class: "rivox-app-project-structure-file rivox-app-project-structure-indent-2") {"├── index.rvx"}
+
+                        p(class: "rivox-app-project-structure-file rivox-app-project-structure-indent-1") {"├── default.json"}
+
+                    }
+                    
+                }
+            }
+
+            // Describe for all structure data
+            p(class: mainTextStyleClass) { 
+                "Below is a description of each generated project file:" 
+            }
+
+            @component("SharedTable", 
+                tableHeadContent: rivoxProjectStructureTableHead,
+                tableBodyContent: rivoxProjectStructureTable){}
+
+            hr(class: "rivox-main-content-hr") {}
+
+            // Congratulate block 
+            @component("TipBlock",
+                keyword: "Congratulate:",
+                mainText: " Your project has been created and is ready for the first launch. Have Fun!."){}
+        }
+    }
+}

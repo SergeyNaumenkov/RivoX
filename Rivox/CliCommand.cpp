@@ -57,6 +57,10 @@ CliCommandArgument CliCommand::Parse(int argc, char* argv[])
 		if (argc >= 3)
 			result.argument = argv[2];
 	}
+	else if (cmd == "version")
+	{
+		result.type = CliCommandType::Version;
+	}
 	
 	return result;
 }

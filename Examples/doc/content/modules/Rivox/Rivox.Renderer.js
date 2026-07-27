@@ -9,7 +9,10 @@ let gSavedOnMounts = new Map();
 const Renderer = {
     mount(vnode) {
         if (vnode === null || vnode === undefined)
-            return null;
+        {
+            console.warn("[Runtime] vnode is null.");
+            return document.createComment('null vnode');
+        }
 
         if (Array.isArray(vnode)) {
 
@@ -50,7 +53,9 @@ const Renderer = {
             case 'slot-for':
                 return For.createForList(vnode);
             default:
-                console.log('vnode type is unknown! Skip!');
+                throw new Error(
+                    `[RivoX Runtime] Unknown vnode type: ${vnode.type}`
+                );
                 break;
         }
     },

@@ -122,6 +122,28 @@ body {
     margin-top: 20px;
 }
 
+.rvx-keyword {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.rvx-punctuation {
+    color: #cbd5e1;
+}
+
+.rvx-attribute {
+    color: #4ecdc4;
+}
+
+.rvx-string {
+    color: #ffd166;
+}
+
+code {
+    white-space: pre-wrap;
+    font-family: Consolas, 'Courier New', monospace;
+}
+
 
 
 

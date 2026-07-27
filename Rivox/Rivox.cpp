@@ -154,6 +154,9 @@ int main(int argc, char* argv[])
 	{
 		Debug::PrintMessage("Project start building...");
 
+		StopWatch timer = {};
+		timer.Start();
+
 		// Load project config
 		std::string fileConfig = "default.json";
 		auto configFile = fs->IsFileExists(fileConfig);
@@ -165,6 +168,10 @@ int main(int argc, char* argv[])
 
 		auto rvxConfig = RivoxConfig().Parse(fs->ReadFile(fileConfig));
 		RunBuild(rvxConfig.entryFile, fs);
+
+		timer.Stop();
+		auto timeRes = timer.GetElapsedMs();
+		Debug::PrintMessage("Elapsed time: {}ms", timeRes);
 
 		Debug::PrintMessage("Project was build");
 	}
@@ -214,6 +221,9 @@ int main(int argc, char* argv[])
 		FreeLibrary(scLib);
 	}
 	break;
+	case CliCommandType::Version:
+		Debug::PrintMessage("0.1.0");
+		break;
 	}
 
 	return 0;

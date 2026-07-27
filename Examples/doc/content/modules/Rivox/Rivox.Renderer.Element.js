@@ -28,6 +28,12 @@ export const RendererElement = {
                 return;
             }
 
+            if(node === undefined)
+            {
+                console.log("node is undefined!");
+                return;
+            }
+
             element.appendChild(node);
         });
     },
@@ -43,6 +49,12 @@ export const RendererElement = {
         // Style
         else if (key in element.style)
             element.style[key] = value;
+
+        else if (key === 'innerHTML')
+            element.innerHTML = value;
+
+        else if (key === 'textContent')
+            element.textContent = value;
 
         // Property
         else if (key in element)

@@ -20,6 +20,7 @@ enum class CliCommandType
 	Build,
 	Run,
 	CreateProject,
+	Version,
 	Unknown
 };
 

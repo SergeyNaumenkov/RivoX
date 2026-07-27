@@ -1,0 +1,1 @@
+@view {p() {{staticVarInP /* <--- Its static variable with text 'Hello, World!' */}}}

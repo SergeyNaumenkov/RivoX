@@ -6,10 +6,18 @@ import TableOfContent from "components/TableOfContent.rvx";
 import Test from "components/Pages/Test.rvx";
 import WhyRivox from "components/Pages/WhyRivox.rvx";
 import Architecture from "components/Pages/Architecture.rvx";
+import Installation from "components/Pages/Installation.rvx";
+import CreateProject from "components/Pages/CreateProject.rvx";
+import ViewPage from "components/Pages/ViewPage.rvx";
+
+// Utils
+import SharedTable from "components/Utils/SharedTable.rvx";
+import TipBlock from "components/Utils/TipBlock.rvx";
+import CodeSnippet from "components/Utils/CodeSnippet.rvx";
 
 @script
 {
-    const page = Architecture;
+    const page = ViewPage;
     const currentPage = Rivox.createState(page);
     const currentTocContet = Rivox.createState(page.toc ? page.toc : []); 
 }

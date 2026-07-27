@@ -29,11 +29,11 @@ public:
 	~ComponentGenerator();
 
 	// Generate component for insert in vnode
-	std::string GenerateComponentCall(ASTViewNode* astViewNode);
+	std::string GenerateComponentCall(ASTViewNode* astViewNode, GeneratorContext& ctx);
 
 	// Generate component function for insert in javascript index file
 	std::string GenerateComponentFunction(std::function<std::string(ASTViewNode*, GeneratorContext&)> recursiveParseViewNode, std::string componentName, GeneratorContext& ctx);
 
 private:
-	void WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer);
+	void WriteComponentCallProps(ASTViewElementProp& prop, JSCodeWriter& writer, GeneratorContext& ctx);
 };

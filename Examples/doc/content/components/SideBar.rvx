@@ -13,10 +13,10 @@
 
     // Getting started
     static GetStartedList = [
-        {title: "Installation", link: ""},
-        {title: "Create your first project", link: ""},
+        {title: "Installation", link: Installation},
+        {title: "Create your first project", link: CreateProject},/* 
         {title: "Project structure", link: ""},
-        {title: "Build & Run", link: ""},
+        {title: "Build & Run", link: ""}, */
     ];
 
     // RivoX Basics
@@ -94,7 +94,7 @@
                 p(class: titleStyleClass) { "Getting Started" }
                 @for(item from GetStartedList)
                 {
-                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
+                    p(onClick: ChangePage(item.link), class: itemSectionStyleClass) {{item.title}}
                 }
             }
 

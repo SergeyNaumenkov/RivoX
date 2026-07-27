@@ -1,0 +1,20 @@
+@component("Installation")
+{
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Getting Started > " span(class: 'rivox-content-navigation-active') {"Installation"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Installation"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+        }
+    }
+}

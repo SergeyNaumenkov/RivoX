@@ -467,8 +467,7 @@ body {
     font-weight: bold;
 }
 
-.quote-block-main-content
-{
+.quote-block-main-content {
     margin-top: 15px;
 }
 
@@ -481,4 +480,164 @@ body {
     font-size: 35px;
     font-weight: bold;
     color: #3e0fe7;
+}
+
+.rivox-tip-block {
+    color: white;
+    display: flex;
+    border: 1px solid #111115;
+    border-radius: 10px;
+
+    padding: 12px;
+    font-size: 15px;
+}
+
+.rivox-app-project-structure-container {
+    color: #8b8b95;
+    width: 100%;
+
+    border: 1px solid #111115;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.rivox-app-project-structure-header {
+    padding: 20px;
+}
+
+.rivox-app-project-structure-divider {
+    border: none;
+    height: 1px;
+    background-color: #202020;
+}
+
+.rivox-app-project-structure-content {
+    padding: 24px 28px;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #0a0a0a;
+
+    user-select: none;
+
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.rivox-app-project-structure-title {
+    margin: 0 0 18px 0;
+
+    font-size: 18px;
+    font-weight: 600;
+
+    color: white;
+}
+
+.rivox-app-project-structure-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+    line-height: 1.55;
+
+    color: #d4d4d4;
+}
+
+.rivox-app-project-structure-folder {
+    color: #d7d7d7;
+    font-weight: 600;
+}
+
+.rivox-app-project-structure-file {
+    color: #9fa6b2;
+}
+
+.rivox-app-project-structure-comment {
+    color: #6f6f78;
+    margin-left: 10px;
+    font-style: italic;
+}
+
+.rivox-app-project-structure-indent-0 {
+    padding-left: 0px;
+}
+
+.rivox-app-project-structure-indent-1 {
+    padding-left: 20px;
+}
+
+.rivox-app-project-structure-indent-2 {
+    padding-left: 40px;
+}
+
+.rivox-app-project-structure-indent-3 {
+    padding-left: 60px;
+}
+
+
+.rivox-app-sctructure-table {
+    color: white;
+    width: 100%;
+    border-collapse: collapse;
+    background: #0a0a0a;
+    border: 1px solid #202020;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.rivox-table-th {
+    background: #141414;
+    color: white;
+    text-align: left;
+    padding: 14px 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #202020;
+}
+
+.rivox-table-td {
+    padding: 14px 18px;
+    color: #cfcfcf;
+    border-bottom: 1px solid #202020;
+    vertical-align: middle;
+}
+
+.rivox-table-tr:hover {
+    background: #131313;
+    cursor: pointer;
+}
+
+/* CODE HIGHLIGHTER */
+.rvx-directive {
+    color: #7c5cf0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.rvx-keyword {
+    color: #c4b5fd;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.rvx-string {
+    font-size: 16px;
+    color: #98c379;
+}
+
+.rvx-punctuation {
+    color: #6b6b76;
+    font-size: 16px;
+}
+
+.rvx-attribute {
+    color: #9ac9f5;
+    font-size: 16px;
+}
+
+.rvx-identifier {
+    color: #eaeaef;
+    font-size: 16px;
 }

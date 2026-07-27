@@ -1,0 +1,163 @@
+@component("ViewPage")
+{
+    export static toc = [
+        'View', 
+        'What is a @view?', 
+        'Nesting of elements', 
+        "Text nodes",
+        "Built-in variables",
+        "Conditional rendering",
+        "Components",
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    @script
+    {
+        const string = "@view{p(color: 'green'){'Hello, World!'}}";
+        const nestedElementsSrc = "@view {div(){p() {'First Children'}p() { 'Second Children' }}}";
+        const textNodeSrc = "@view {p() {'Hello, World!'}}";
+        const builtInVarsSrc = "@view {p() {{staticVarInP /* <--- Its static variable with text 'Hello, World!' */}}}";
+        const conditionalRenderingSrc = "@view{@for(item from items){p(color: 'red'){'Text below from items array' {item}}}@if(isShow){ p(color: 'green'){'Text is rendering because isShow = true'}}}";
+        const componentRenderingSrc = "@view{Table();}";
+    }
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > RivoX Basics > " span(class: 'rivox-content-navigation-active') {"View"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"View"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The @view section allows you to build a user interface."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"What is a @view?"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "This is the main section of the entire RivoX DSL. 
+                The order in which the markup was described in RivoX DSL is the order 
+                in which it will be displayed after compilation."
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Simple @view", codeString: string) {}
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Nesting of elements"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX supports any nesting of elements:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Nesting of elements", codeString: nestedElementsSrc) {}
+            
+            p(class: mainTextStyleClass) 
+            {
+                "In the example above, the div container contains two child elements of <p>.
+                "br() {}"RivoX is not limited in the number of nested elements. 
+                "br() {}"The elements can be nested into each other as deeply as
+                necessary to build an interface."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Text nodes"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "If the element is not a void tag, you can embed a text node in it, for example:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Text nodes", codeString: textNodeSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "In the example above, a text node was embedded in the paragraph element. 
+                "br() {}"Hello, World!. The compiler detects this at build time and
+                marks the node as static."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Built-in variables"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "If it is necessary to output the value of a variable, then the construction {} is used:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Built-in variables", codeString: builtInVarsSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "In this example, the text node becomes the value of the staticVarinP variable.
+                "br() {}"
+                String literals are written in quotation marks:
+                Hello, World!
+                "br() {}"
+                And any expressions and variables should be enclosed in curly brackets: {userName}
+                "br() {}"
+                In addition to static variables in the @view section, it is allowed to use variables from the @script
+                section, including reactive ones."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Conditional rendering"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The @view section allows you to embed conditional renderers and loops:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Conditional rendering", codeString: conditionalRenderingSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The @if and @for constructs allow dynamic control of the page content. 
+                You can learn more about them in the Control Flow section."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Components"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "As the application grows, the size of a single file can increase significantly.
+                "br() {}"Components allow you to split the interface into independent parts, 
+                reuse the code, and simplify project maintenance:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Components", codeString: componentRenderingSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "To call a component, you need to call him by name. 
+                "br() {}"The component name must be capitalized, which is how the compiler
+                understands that the component is being called here."
+            }
+        }
+    }
+}

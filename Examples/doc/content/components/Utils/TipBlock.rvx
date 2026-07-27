@@ -1,0 +1,19 @@
+@component("TipBlock")
+{
+    @props as tipProps
+    {
+        keyword: "",
+        mainText: ""
+    }
+
+    @view
+    {
+        div(class: "rivox-tip-block")
+        {
+            p(){
+                span(fontWeight: "bold"){tipProps.keyword}
+                tipProps.mainText
+            }
+        }
+    }
+}

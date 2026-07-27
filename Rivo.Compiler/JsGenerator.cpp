@@ -175,7 +175,7 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 		return mControlFlowGenerator.GenerateForBlock(forView, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	}
 	case ASTViewNodeType::Component:
-		return mComponentGenerator.GenerateComponentCall(view);
+		return mComponentGenerator.GenerateComponentCall(view,ctx);
 	case ASTViewNodeType::Variable:
 		return view->tag;
 	case ASTViewNodeType::Element:
