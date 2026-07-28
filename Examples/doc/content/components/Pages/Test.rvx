@@ -17,6 +17,8 @@
 
     export static toc = ['What Is RivoX?', 'RivoX Everywhere', 'One File - One Component', "Knowledge"];
 
+    static basicExampleSrc = "@view{p(color: 'green'){'Hello, World!'}}";
+
     @script
     {
         function highlightRvx(code = "@view") 
@@ -97,10 +99,13 @@
 
             p(class: "rivox-main-title-of-page", id: "RivoX_Everywhere") {"Quick Example"}
 
-           /*  pre(class: "rivox-mt-20", color: "white")
+            p(class: mainTextStyleClass) 
             {
-               code(innerHTML: highlightRvx("@view { div() { p(color: green, fontSize: 30px) { Hello, World }}}")) {}
-            } */
+                "Below is a simple RivoX example"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Example", codeString: basicExampleSrc) {}
 
             hr(class: "rivox-main-content-hr") {}
 

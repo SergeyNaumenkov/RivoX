@@ -9,9 +9,22 @@
 
     @script
     {
+        let lastTimer;
         function copyCode(sourceString)
         {
             navigator.clipboard.writeText(FormatRvxCode(sourceString));
+
+            // Change Text
+            const button = document.getElementById('button-copy-code');
+            button.innerText = 'Copied ✓';
+            button.classList.add('rivox-button-copy-done');
+
+            clearTimeout(lastTimer);
+
+            lastTimer = setTimeout(() => {
+                button.innerText = "Copy";
+                button.classList.remove('rivox-button-copy-done');
+            }, 3000);
         }
 
         function EscapeHtml(str) {
@@ -38,6 +51,12 @@
                 {
                     depth--;
                     result = result.trimEnd() + '\n' + '    '.repeat(depth) + '}\n' + '    '.repeat(depth);
+                    i++;
+                }
+                else if (char === ';')
+                {
+                    console.log(';');
+                    result = result.trimEnd() + ';' + '\n';
                     i++;
                 }
                 else
@@ -102,7 +121,7 @@
             div(class: "rivox-block-section-header")
             {
                 p(class: "rivox-block-section-title") { p(){codeProps.title} }
-                button(onClick: copyCode(codeProps.codeString)) {"Copy"}
+                button(id: 'button-copy-code',onClick: copyCode(codeProps.codeString), class: "rivox-block-section-header-button-copy") {"Copy"}
             }
             hr(class: "rivox-block-section-divider") {}
             div(class: "rivox-block-section-content", gap: "0px", userSelect: codeProps.userSelect)

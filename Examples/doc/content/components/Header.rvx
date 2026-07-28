@@ -4,10 +4,34 @@
 
     // list of header navigation
     static listOfNav = [
-        {title: "General", link: ""},
-        {title: "Docs", link: ""},
-        {title: "About", link: ""},
+        {title: "General", link: GoToHome},
+        {title: "Docs", link: GoToDocumentation},
+        {title: "About", link: GoToAbout},
     ];
+
+    @script
+    {
+        function GoToHome()
+        {
+            currentPage.set(General);
+            currentTocContet.set([]);
+
+            isShowProps.set(false);
+        }
+
+        function GoToDocumentation()
+        {
+            currentPage.set(Test);
+            currentTocContet.set(Test.toc);
+
+            isShowProps.set(true);
+        }
+
+        function GoToAbout()
+        {
+           GoToHome();
+        }
+    }
 
     @view
     {
@@ -18,18 +42,18 @@
                 div(class: "rivox-header-left-block")
                 {
                     // Logo text
-                    p(class: "rivox-header-logo-text", title: "Go to homepage") { "RivoX" }
+                    p(onClick: GoToHome(), class: "rivox-header-logo-text", title: "Go to homepage") { "RivoX" }
                     
                     // list of header navigation
                     @for(item from listOfNav) {
-                        a(href: item.link, class: "rivox-header-link") {{item.title}}
+                        p(onClick: item.link, class: "rivox-header-link") {{item.title}}
                     }
                 }
 
                 div(class: "rivox-header-right-block")
                 {
                     input(placeholder: "Search documentation", class: "rivox-header-input-search") {}
-                    button(href: "", class: "rivox-header-button-link"){"GitHub"}
+                    a(href: "https://github.com/SergeyNaumenkov/RivoX", class: "rivox-header-button-link"){"GitHub"}
                 }
             }
         }

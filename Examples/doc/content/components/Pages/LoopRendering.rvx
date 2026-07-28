@@ -1,0 +1,72 @@
+@component("LoopRendering")
+{
+    export static toc = [
+        'loop Rendering', 
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    // Code snippets
+    static stRivoXCondRenSrc = "@component('loop Rendering'){static stArray = ['red','blue','green'];@view{@for(item from stArray){p(color: 'white'){'Color is: '{item}}}}}";
+    static stRivoXCondRenColoredSrc = "@component('loop Renderingg'){static stArray = ['red','blue','green'];@view{@for(item from stArray){p(color: item){'Color is: '{item}}}}}";
+
+    static stArray = ['red','blue','green'];
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Control Flow > " span(class: 'rivox-content-navigation-active') {"loop Rendering"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"loop Rendering"}
+
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX includes a loop display feature that allows you to display lists through the @for section, thereby eliminating repetitive code."
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Conditional Rendering", codeString: stRivoXCondRenSrc) {}
+
+            div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
+                p(marginBottom: "10px") {"Result: "}
+                @for(item from stArray)
+                {
+                    p()
+                    {
+                        "Color is: "
+                        {item}
+                    }
+                }
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "The 'item' variable that gets data from the variable on the right is 
+                allowed to be used both in the body of the element and in the attributes of the element:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Conditional Rendering In Attributes", codeString: stRivoXCondRenColoredSrc) {}
+
+            div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
+                p(marginBottom: "10px") {"Result: "}
+                @for(item from stArray)
+                {
+                    p(color: item)
+                    {
+                        "Color is: "
+                        {item}
+                    }
+                }
+            }
+        }
+    }
+}

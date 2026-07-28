@@ -77,8 +77,11 @@ void ElementGenerator::WriteElementProps(ASTViewElementProp& prop, JSCodeWriter&
 
 	if (prop.key == "onClick")
 	{
-		std::string lamba = "() => " + expr;
-		expr = lamba;
+		if (expr.find('(') != std::string::npos)
+		{
+			std::string lamba = "() => " + expr;
+			expr = lamba;
+		}
 	}
 
 	// If expr is Identifier - begin check in constant storage map

@@ -139,14 +139,21 @@ void ViewParser::ParseElementAttributes(ParserContext& ctx, ASTViewElementNode*&
 
 				if (ctx.PredictType() == LexerTokenType::LeftParen)
 				{
+					ctx.Consume(LexerTokenType::LeftParen).mToken;
+					elementProp.value.value += "(";
+
 					while (!ctx.Check(LexerTokenType::RightParen))
 					{
-						ctx.Consume(LexerTokenType::LeftParen).mToken;
-						elementProp.value.value += "(";
 						auto c = Rivox::Expression::ParseExpression(ctx);
 						elementProp.value.value += Rivox::Expression::Serialize(c);
-						elementProp.value.value += ")";
+
+						if (ctx.PredictType() == LexerTokenType::Comma)
+						{
+							ctx.Consume(LexerTokenType::Comma);
+							elementProp.value.value += ",";
+						}
 					}
+					elementProp.value.value += ")";
 
 					ctx.Consume(LexerTokenType::RightParen).mToken;
 				}

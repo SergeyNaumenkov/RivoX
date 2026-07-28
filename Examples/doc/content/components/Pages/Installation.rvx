@@ -1,5 +1,8 @@
 @component("Installation")
 {
+    export static toc = [
+
+    ];
 
     @view
     {

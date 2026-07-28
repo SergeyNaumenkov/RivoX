@@ -1,0 +1,130 @@
+@component("ElementPage")
+{
+    export static toc = [
+        'Element', 
+        'Element Declaration', 
+        'Element Attributes', 
+        "Child elements"
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    // Code snippets
+    static rivoXElementNamesSrc = "@view { div() {} p() {} input() {} span() {} }";
+    static rivoXElementAttrSrc = "@view{p(color: 'white', fontSize: '30px'){}}";
+    static rivoXCustomElementSrc = "@view{myElement(elementID: 'itsIdForCustomElement'){'Its text in my custom element'}}";
+    static rivoXStaticAttrSrc = "static stTextColor = 'red';@view{p(color: stTextColor){'Its text is red'}}";
+    static rivoXNestedElemsSrc = "@view{div(){p(){'Its text in div element'}}}";
+    static rivoXNestedElemsStaticSrc = "static stText = 'Its text from static variable';@view{div(){p(){{stText}}}}";
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > RivoX Basics > " span(class: 'rivox-content-navigation-active') {"Element"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Element"}
+            
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The elements allow you to describe the page as it should eventually look on the site."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Element Declaration"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "All elements in RivoX are named the same as in HTML:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Element Names", codeString: rivoXElementNamesSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "From the example above, you can see that all the elements are named the same as in HMTL.
+                "br(){}"Moreover, if there is no such element in HTML, such a call will still be valid and the compiler will skip it,
+                because runtime can process its own element names."
+            }
+
+            @component("TipBlock",
+                keyword: "Important:",
+                mainText: " The only exception is that if you call an element with a capital character, it will already be a call to the RivoX component, if the compiler does not find it, it will give a compilation error that this component was not found."){}
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Element Attributes"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "All elements support attribute passing, and all attributes are passed in '()' brackets following the element name:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Element Attributes", codeString: rivoXElementAttrSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The attribute names match the names of CSS properties used in inline HTML styles.
+                "br(){}"There are also no restrictions, if the attribute is not known to HTML, then the compiler
+                will skip it anyway. This is done for compatibility with custom elements that the user can define, 
+                for example:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Custom Element Declaration", codeString: rivoXCustomElementSrc) {}
+            
+            p(class: mainTextStyleClass) 
+            {
+                "The attribute value can be either a "span(class: "rvx-string"){"string"}", 
+                a "span(class: "rvx-number"){"number"}", 
+                or a "span(class: "rvx-keyword"){"boolean"}" value.
+                "br(){}"The attribute value can also be not only a static value, but also the transfer of reactive variables or static variables from the local
+                component space is allowed:"
+            }
+            
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Variable in Attributes", codeString: rivoXStaticAttrSrc) {}
+
+            hr(class: "rivox-main-content-hr") {}
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Child elements"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "An element that is not a void tag may have child elements:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Nested Elements", codeString: rivoXNestedElemsSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The maximum nesting of child elements is unlimited, 
+                you can nest an element within an element as much as the markup requires.
+                "br(){}"It is allowed to pass not only elements into nesting, but also reactive variables or static variables:"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Static variable", codeString: rivoXNestedElemsStaticSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "In the case of static, at the compilation stage, the ready-made string 'Its text from static variable' 
+                is inserted instead of {stText}. 
+                "br(){}"After compilation is complete, this variable no longer exists..
+                "br(){}"If a reactive variable is used, runtime creates a link between the DOM node and this variable. 
+                When the value changes, only the associated section of the tree is updated, without completely redrawing the page."
+            }
+        }
+    }
+}

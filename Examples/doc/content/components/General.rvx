@@ -1,0 +1,51 @@
+@component("General")
+{
+    @script
+    {
+        function Start()
+        {
+            console.log('Started');
+            const page = Test;
+            currentPage.set(page);
+            currentTocContet.set(page.toc);
+
+            isShowProps.set(true);
+        }
+    }
+
+    @view
+    {
+        div(class: "rivox-general-main")
+        {
+            div(class: "rivox-general-container")
+            {
+                p(class: "rivox-general-title")
+                {
+                    "RivoX"
+                }
+
+                p(class: "rivox-general-sub-title rivox-mt-30") {"The Compiled Frontend Framework"}
+
+                p(class: "rivox-general-desc-text rivox-mt-30")
+                {
+                    "A modern frontend framework with its own DSL that compiles into efficient JavaScript. 
+                    Build interactive web applications with compile-time optimizations and targeted 
+                    DOM updates without a Virtual DOM."
+                }
+
+                div(display: "flex")
+                {
+                    button(class: "rivox-active-button-general", onClick: Start)
+                    {
+                        "Documentation"
+                    }
+
+                    a(class: "rivox-active-button-github", marginLeft: "15px", href: "https://github.com/SergeyNaumenkov/RivoX")
+                    {
+                        "Github"
+                    }
+                }
+            }
+        }
+    }
+}

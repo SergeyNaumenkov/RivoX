@@ -129,15 +129,23 @@ std::string EscapeJsString(const std::string& raw)
 	{
 		switch (c)
 		{
-		case '\n':
+		case '\n': 
+			result += "\\n";
 			break;
-		case '\r':
+		case '\r': 
+			result += "\\r";
 			break;
 		case '\t': 
+			result += "\\t";
 			break;
 		case '"':  
+			result += "\\\"";
 			break;
 		case '\\': 
+			result += "\\\\";
+			break;
+		case '\'': 
+			result += "\\'"; 
 			break;
 		default: result += c;
 		}
@@ -154,14 +162,14 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 	case ASTViewNodeType::String:
 		return "\'" + EscapeJsString(view->tag) + "\'";
 	case ASTViewNodeType::Identifier:
-		return "" + view->tag + "";
+		return "" + EscapeJsString(view->tag) + "";
 	case ASTViewNodeType::Binding:
 	{
 		// if it static const - try find it
 		auto staticVar = ctx.ResolveStaticVariable(view->tag);
 		if (staticVar)
 			return Rivox::Expression::Serialize(*staticVar);
-		else 
+		else
 			return view->tag;
 	}
 	case ASTViewNodeType::If:
@@ -175,7 +183,7 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 		return mControlFlowGenerator.GenerateForBlock(forView, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
 	}
 	case ASTViewNodeType::Component:
-		return mComponentGenerator.GenerateComponentCall(view,ctx);
+		return mComponentGenerator.GenerateComponentCall(view, ctx);
 	case ASTViewNodeType::Variable:
 		return view->tag;
 	case ASTViewNodeType::Element:

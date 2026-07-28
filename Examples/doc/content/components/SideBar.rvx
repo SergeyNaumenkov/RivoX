@@ -14,65 +14,113 @@
     // Getting started
     static GetStartedList = [
         {title: "Installation", link: Installation},
-        {title: "Create your first project", link: CreateProject},/* 
-        {title: "Project structure", link: ""},
-        {title: "Build & Run", link: ""}, */
+        {title: "Create your first project", link: CreateProject},
     ];
 
     // RivoX Basics
     static BasicsList = [
-        {title: "Views", link: ""},
-        {title: "Element", link: ""},
-        {title: "Attribute", link: ""},
-        {title: "Style", link: ""},
-        {title: "Event", link: ""},
+        {title: "View", link: ViewPage},
+        {title: "Element", link: ElementPage},
+        {title: "Event", link: EventPage},
     ];
 
     // Components
     static ComponentsList = [
-        {title: "Declare component", link: ""},
-        {title: "Component props", link: ""},
-        {title: "Component scope", link: ""},
-        {title: "Static constants", link: ""},
-        {title: "Component composition", link: ""},
+        {title: "Creating Components", link: ComponentCreating},
+        {title: "Component Properties", link: ComponentProps},
     ];
 
     // Control Flow
     static ControlFlowList = [
-        {title: "Conditional rendering", link: ""},
-        {title: "Loops", link: ""},
+        {title: "Conditional rendering", link: ConditionalRendering},
+        {title: "Loops", link: LoopRendering},
     ];
 
     // Built-in features
-    static BuiltInList = [
+   /*  static BuiltInList = [
         {title: "import", link: ""},
         {title: "Static", link: ""},
         {title: "Assets", link: ""},
-    ];
+    ]; */
 
     // Advanced
-    static AdvancedList = [
+    /* static AdvancedList = [
         {title: "Compiler", link: ""},
         {title: "AST", link: ""},
         {title: "Code Generation", link: ""},
         {title: "Plugins", link: ""},
         {title: "Custom extension", link: ""},
-    ];
+    ]; */
 
     // Advanced
     static ReferenceList = [
-        {title: "DSL Syntax", link: ""},
+        //{title: "DSL Syntax", link: ""},
         {title: "Error Codes", link: ""},
-        {title: "API", link: ""},
+        //{title: "API", link: ""},
     ];
 
     @script
     {
-        function ChangePage(page)
+        function FadeIn(element, callback)
         {
-            currentPage.set(page);
-            console.log('page: ',page.toc);
-            currentTocContet.set(page.toc);
+            const item = document.getElementById(element);
+        
+            item.style.transition = "opacity .25s ease";
+            item.style.opacity = "0";
+
+            setTimeout(() =>
+            {
+                callback();
+        
+                requestAnimationFrame(() =>
+                {
+                    const newItem = document.getElementById(element);
+        
+                    newItem.style.transition = "opacity .25s ease";
+                    newItem.style.opacity = "1";
+                });
+        
+            }, 250);
+        }
+
+        function ChangePage(page, id = "")
+        {
+            const container = document.getElementById("main-docs-container");
+            container.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+            FadeIn("main-docs-container", () => {
+                currentPage.set(page);
+                currentTocContet.set(page.toc);
+            });
+
+            FadeIn("main-props-container", () => {
+            });
+        
+            SetActiveItem(id);
+        }
+
+        function SetActiveItem(itemID)
+        {
+            const item = document.getElementById(itemID);
+
+            const activeItems = document.querySelectorAll(
+                ".rivox-sidebar-section-item-active"
+            );
+            
+            activeItems.forEach(element => {
+                element.classList.remove("rivox-sidebar-section-item-active");
+            });
+            
+            item.classList.add("rivox-sidebar-section-item-active");
+        }
+
+        function onMount()
+        {
+            SetActiveItem("What is RivoX?");
+            console.log('mount');
         }
     }
 
@@ -85,7 +133,14 @@
                 p(class: titleStyleClass) { "Introduction" }
                 @for(item from introList)
                 {
-                    p(onClick: ChangePage(item.link), class: itemSectionStyleClass) {{item.title}}
+                    p(
+                        onClick: ChangePage(item.link, item.title),
+                        class: itemSectionStyleClass,
+                        id: item.title
+                    ) 
+                    {
+                        {item.title}
+                    }
                 }
             }
 
@@ -94,7 +149,14 @@
                 p(class: titleStyleClass) { "Getting Started" }
                 @for(item from GetStartedList)
                 {
-                    p(onClick: ChangePage(item.link), class: itemSectionStyleClass) {{item.title}}
+                    p(
+                        onClick: ChangePage(item.link, item.title),
+                        class: itemSectionStyleClass,
+                        id: item.title
+                    ) 
+                    {
+                        {item.title}
+                    }
                 }
             }
 
@@ -103,7 +165,9 @@
                 p(class: titleStyleClass) { "RivoX Basics" }
                 @for(item from BasicsList)
                 {
-                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
+                    p(onClick: ChangePage(item.link, item.title), 
+                      class: itemSectionStyleClass,
+                      id: item.title) {{item.title}}
                 }
             }
 
@@ -112,7 +176,9 @@
                 p(class: titleStyleClass) { "Components" }
                 @for(item from ComponentsList)
                 {
-                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
+                    p(onClick: ChangePage(item.link, item.title), 
+                      class: itemSectionStyleClass,
+                      id: item.title) {{item.title}}
                 }
             }
 
@@ -121,34 +187,38 @@
                 p(class: titleStyleClass) { "Control Flow" }
                 @for(item from ControlFlowList)
                 {
-                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
+                    p(onClick: ChangePage(item.link, item.title), 
+                      class: itemSectionStyleClass,
+                      id: item.title) {{item.title}}
                 }
             }
 
-            div(class: "rivox-sidebar-section-container rivox-mt-20")
+           /*  div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
                 p(class: titleStyleClass) { "Built-in Features" }
                 @for(item from BuiltInList)
                 {
                     a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
-            }
+            } */
 
-            div(class: "rivox-sidebar-section-container rivox-mt-20")
+           /*  div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
                 p(class: titleStyleClass) { "Advanced" }
                 @for(item from AdvancedList)
                 {
                     a(href: item.link, class: itemSectionStyleClass) {{item.title}}
                 }
-            }
+            } */
 
             div(class: "rivox-sidebar-section-container rivox-mt-20")
             {
                 p(class: titleStyleClass) { "Reference" }
                 @for(item from ReferenceList)
                 {
-                    a(href: item.link, class: itemSectionStyleClass) {{item.title}}
+                    p(onClick: ChangePage(item.link, item.title), 
+                      class: itemSectionStyleClass,
+                      id: item.title) {{item.title}}
                 }
             }
 

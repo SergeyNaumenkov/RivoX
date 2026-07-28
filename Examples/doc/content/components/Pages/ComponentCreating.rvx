@@ -1,0 +1,70 @@
+@component("ComponentCreating")
+{
+    export static toc = [
+        'Create Component', 
+        'Component scope'
+    ];
+    
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    // code snippets
+    static rivoxComponentDeclSrc = "@component('Blog'){@view{div(){'its component'}}}";
+    static rivoxlocalScopeSrc = "@component('Blog'){static stLocalScopeVariable = 'Its variable in local scope of component!';@view{div(){{stLocalScopeVariable}}}}";
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Components > " span(class: 'rivox-content-navigation-active') {"Creating Components"}
+            }
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Create Component"}
+
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The components were created to reuse frequent code and to separate the application logic."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "The component is created in the .rvx file, but the component file must start with @component('name'):"
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Declaration Component", codeString: rivoxComponentDeclSrc) {}
+
+            p(class: mainTextStyleClass) 
+            {
+                "@component accepts only one argument, the component name.
+                "br(){}"This is done so that there can be several components in one file that can be reused.
+                "br(){}"When declaring more than one component in a file, it should be borne in mind that 
+                they are completely isolated from each other, 
+                and there is no direct interaction between them to the local scope of each other."
+            }
+
+            p(class: mainTextStyleClass) 
+            {
+                "All components can have all the same sections as the main .rvx file."
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+            
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Component scope"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "The component handles the local scope for everything that is not declared in sections.
+                "br(){}"When declaring a 'static' variable it gets into the local scope of the component and there is no access to it from outside, except inside the component itself."
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Local Scope", codeString: rivoxlocalScopeSrc) {}
+
+        }
+    }
+}

@@ -12,6 +12,38 @@
 
 #include "ExpressionSerializer.h"
 
+std::string EscapeJsString2(const std::string& raw)
+{
+	std::string result;
+	result.reserve(raw.size());
+	for (char c : raw)
+	{
+		switch (c)
+		{
+		case '\n':
+			result += "\\n";
+			break;
+		case '\r':
+			result += "\\r";
+			break;
+		case '\t':
+			result += "\\t";
+			break;
+		case '"':
+			result += "\\\"";
+			break;
+		case '\\':
+			result += "\\\\";
+			break;
+		case '\'':
+			result += "\\'";
+			break;
+		default: result += c;
+		}
+	}
+	return result;
+}
+
 // Serialize ASTExpression data
 // Convert to JavaScript data type
 std::string Rivox::Expression::Serialize(const ASTExpression& expr)
@@ -27,7 +59,7 @@ std::string Rivox::Expression::Serialize(const ASTExpression& expr)
 		return Rivox::Expression::Serialize(*expr.object) + "." + expr.property;
 
 	case ASTExpressionType::String:
-		return "\'" + expr.value + "\'";
+		return "\'" + EscapeJsString2(expr.value) + "\'";
 
 	case ASTExpressionType::Array:
 	{

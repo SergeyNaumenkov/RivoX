@@ -17,6 +17,10 @@ export const Reactivity = {
 
         // add set function for 'state'
         state.set = function (newValue) {
+            if(Object.is(value,newValue))
+            {
+                return;
+            }
             value = newValue;
 
             state.subsribers.forEach(cb => {

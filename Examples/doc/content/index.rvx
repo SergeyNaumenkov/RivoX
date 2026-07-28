@@ -1,6 +1,9 @@
+import CodeSnippet from "components/Utils/CodeSnippet.rvx";
 import RivoxHeader from "components/Header.rvx";
 import RivoxSideBar from "components/SideBar.rvx";
 import TableOfContent from "components/TableOfContent.rvx";
+
+import General from "components/General.rvx";
 
 // Pages
 import Test from "components/Pages/Test.rvx";
@@ -9,17 +12,25 @@ import Architecture from "components/Pages/Architecture.rvx";
 import Installation from "components/Pages/Installation.rvx";
 import CreateProject from "components/Pages/CreateProject.rvx";
 import ViewPage from "components/Pages/ViewPage.rvx";
+import ElementPage from "components/Pages/ElementPage.rvx";
+import EventPage from "components/Pages/EventPage.rvx";
+import ComponentCreating from "components/Pages/ComponentCreating.rvx";
+import ComponentProps from "components/Pages/ComponentProps.rvx";
+import ConditionalRendering from "components/Pages/ConditionalRendering.rvx";
+import LoopRendering from "components/Pages/LoopRendering.rvx";
 
 // Utils
 import SharedTable from "components/Utils/SharedTable.rvx";
 import TipBlock from "components/Utils/TipBlock.rvx";
-import CodeSnippet from "components/Utils/CodeSnippet.rvx";
+
 
 @script
 {
-    const page = ViewPage;
+    const page = General;
     const currentPage = Rivox.createState(page);
-    const currentTocContet = Rivox.createState(page.toc ? page.toc : []); 
+    const currentTocContet = Rivox.createState(page.toc ? page.toc : []);
+
+    const isShowProps = Rivox.createState(page !== General);
 }
 
 @view
@@ -30,19 +41,26 @@ import CodeSnippet from "components/Utils/CodeSnippet.rvx";
         @component("RivoxHeader") {}
 
         div(class: "rivox-app-content-container"){
+
+          @if(isShowProps)
+          {
             aside(class: "rivox-sidebar")
             {
               @component("RivoxSideBar"){}
             }
+          }
 
-            main(class: "rivox-docs-main")
+            main(class: "rivox-docs-main", id: "main-docs-container")
             {
               @component(currentPage){}
             }
 
-            aside(class: "rivox-props")
+            @if(isShowProps)
             {
-              @component("TableOfContent", tocContent: currentTocContet){}
+              aside(class: "rivox-props", id: "main-props-container")
+              {
+                @component("TableOfContent", tocContent: currentTocContet){}
+              }
             }
         }
    }

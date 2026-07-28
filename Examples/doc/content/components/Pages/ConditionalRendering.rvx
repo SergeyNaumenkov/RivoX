@@ -1,0 +1,69 @@
+@component("ConditionalRendering")
+{
+    export static toc = [
+        'Conditional Rendering', 
+        'Reactivity Variable'
+    ];
+
+    static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
+
+    // Code snippets
+    static stRivoXCondRenSrc = "@component('ConditionalRendering'){static isShow = true;@view{div(){@if(isShow) {p(){'Its text is displyed!'}}}}}";
+    static stRivoXCondRenFromReactivitySrc = "@component('ConditionalRendering'){@script{const isShow = Rivox.createState(true);}@view{div(){@if(isShow){p(){'Its text is displyed!'}}}}}";
+
+    static stArray = ['red','blue','green'];
+
+    @view
+    {
+        div()
+        {
+            // Navigation
+            p(class: 'rivox-content-navigation')
+            {
+                "RivoX > Documentation > Control Flow > " span(class: 'rivox-content-navigation-active') {"Conditional Rendering"}
+            }
+
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Conditional Rendering"}
+
+            // update date
+            p(class: "rivox-main-content-updated-date") {"Last update: 26 Jule, 2026"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "RivoX includes a conditional render that allows you to render lists through the @for section, thereby eliminating repeated code."
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Conditional Rendering", codeString: stRivoXCondRenSrc) {}
+
+            div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
+                p(marginBottom: "10px") {"Result: "}
+                p()
+                {
+                    "Its text is displyed!"
+                }
+            }
+
+            hr(class: "rivox-main-content-hr") {}
+            
+            p(class: "rivox-main-title-of-page", id: "What_is_RivoX") {"Reactivity Variable"}
+
+            p(class: mainTextStyleClass) 
+            {
+                "As a condition for @if, it is allowed to use reactive variables from the @script section.
+                "br() {}"If the value is 'true', the contents inside @if will be shown, but if 'false', the contents of @if will be completely removed from the DOM."
+            }
+
+            // Simple code snippet
+            @component("CodeSnippet", title: "Editor: Conditional Rendering via Reactivity variable", codeString: stRivoXCondRenFromReactivitySrc) {}
+
+            div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
+                p(marginBottom: "10px") {"Result: "}
+                p()
+                {
+                    "Its text is displyed!"
+                }
+            }
+        }
+    }
+}

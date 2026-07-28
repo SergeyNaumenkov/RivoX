@@ -1,1 +1,19 @@
-@view {p() {{staticVarInP /* <--- Its static variable with text 'Hello, World!' */}}}
+@component("ConditionalRendering"){
+    @script
+    {
+        const isShow = Rivox.createState(true);
+    }
+    @view
+    {
+        div()
+        {
+            @if(isShow)
+            {
+                p()
+                {
+                    "Its text is displyed!"
+                }
+            }
+        }
+    }
+}

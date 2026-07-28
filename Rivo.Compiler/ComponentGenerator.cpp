@@ -13,6 +13,7 @@
 #include "ComponentGenerator.h"
 
 #include "ExpressionSerializer.h"
+#include "Lexer.h"
 
 ComponentGenerator::ComponentGenerator()
 {
@@ -58,9 +59,71 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 	JSCodeWriter writer;
 
 	auto componentNode = ctx.GetCurrentComponent();
-
 	// Prepare script section 
 	auto scrBody = componentNode->mScriptNode ? componentNode->mScriptNode->scriptBody : "";
+
+	std::string onMountBody = "";
+	if (!scrBody.empty())
+	{
+		int pos = 0;
+
+		while ((pos = scrBody.find("function", pos)) != std::string::npos)
+		{
+			pos += 8;
+
+			while (pos < scrBody.size() && std::isspace(scrBody[pos]))
+				pos++;
+
+			std::string name;
+			
+
+			while (pos < scrBody.size() && std::isalnum(scrBody[pos]))
+			{
+				name += scrBody[pos];
+				pos++;
+			}
+
+			if (name == "onMount")
+			{
+				// Eat ()
+				pos += 2;
+
+				// пропускаем пробелы
+				while (pos < scrBody.size() && std::isspace(scrBody[pos]))
+					pos++;
+
+				// ожидаем {
+				if (scrBody[pos] == '{')
+				{
+					pos++;
+
+					int depth = 1;
+
+					while (pos < scrBody.size() && depth > 0)
+					{
+						char c = scrBody[pos];
+
+						if (c == '{')
+						{
+							depth++;
+						}
+						else if (c == '}')
+						{
+							depth--;
+						}
+
+						if (depth > 0)
+							onMountBody += c;
+
+						pos++;
+					}
+				}
+			}
+
+			Debug::PrintMessage("name: {}", name);
+			Debug::PrintMessage("onMountBody: {}", onMountBody);
+		}
+	}
 
 	// if @prop section in declare - get alias name
 	// and pass in function args
@@ -113,7 +176,12 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 								});
 						});
 
-					writer.WriteMethod("onMount", [&] {});
+					writer.WriteMethod("onMount", [&] {
+						if (!onMountBody.empty())
+						{
+							writer.WriteRaw(onMountBody);
+						}
+						});
 				});
 		});
 

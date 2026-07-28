@@ -12,15 +12,12 @@
 
     static mainTextStyleClass = "rivox-content-main-text rivox-mb-20 rivox-mt-30";
 
-    @script
-    {
-        const string = "@view{p(color: 'green'){'Hello, World!'}}";
-        const nestedElementsSrc = "@view {div(){p() {'First Children'}p() { 'Second Children' }}}";
-        const textNodeSrc = "@view {p() {'Hello, World!'}}";
-        const builtInVarsSrc = "@view {p() {{staticVarInP /* <--- Its static variable with text 'Hello, World!' */}}}";
-        const conditionalRenderingSrc = "@view{@for(item from items){p(color: 'red'){'Text below from items array' {item}}}@if(isShow){ p(color: 'green'){'Text is rendering because isShow = true'}}}";
-        const componentRenderingSrc = "@view{Table();}";
-    }
+    static string = "@view{p(color: 'green'){'Hello, World!'}}";
+    static nestedElementsSrc = "@view {div(){p() {'First Children'}p() { 'Second Children' }}}";
+    static textNodeSrc = "@view {p() {'Hello, World!'}}";
+    static builtInVarsSrc = "@view {p() {{staticVarInP /* <--- Its static variable with text 'Hello, World!' */}}}";
+    static conditionalRenderingSrc = "@view{@for(item from items){p(color: 'red'){'Text below from items array' {item}}}@if(isShow){ p(color: 'green'){'Text is rendering because isShow = true'}}}";
+    static componentRenderingSrc = "@view{Table();}";
 
     @view
     {
@@ -39,7 +36,7 @@
 
             p(class: mainTextStyleClass) 
             {
-                "The @view section allows you to build a user interface."
+                "The "span(class: "rivox-keywork-highlighter"){"@view"}" section allows you to build a user interface."
             }
 
             hr(class: "rivox-main-content-hr") {}
@@ -70,7 +67,7 @@
             
             p(class: mainTextStyleClass) 
             {
-                "In the example above, the div container contains two child elements of <p>.
+                "In the example above, the div container contains two child elements of '<p>'.
                 "br() {}"RivoX is not limited in the number of nested elements. 
                 "br() {}"The elements can be nested into each other as deeply as
                 necessary to build an interface."
@@ -91,7 +88,7 @@
             p(class: mainTextStyleClass) 
             {
                 "In the example above, a text node was embedded in the paragraph element. 
-                "br() {}"Hello, World!. The compiler detects this at build time and
+                "br() {}""span(class: "rvx-string"){"'Hello, World!'"}". The compiler detects this at build time and
                 marks the node as static."
             }
 
@@ -111,12 +108,13 @@
             {
                 "In this example, the text node becomes the value of the staticVarinP variable.
                 "br() {}"
-                String literals are written in quotation marks:
-                Hello, World!
+                String literals are written in quotation marks: "span(class: "rvx-string"){"'Hello, World!'"}"
                 "br() {}"
                 And any expressions and variables should be enclosed in curly brackets: {userName}
                 "br() {}"
-                In addition to static variables in the @view section, it is allowed to use variables from the @script
+                In addition to static variables in the "span(class: "rivox-keywork-highlighter"){"@view"}" 
+                section, it is allowed to use variables from the 
+                "span(class: "rivox-keywork-highlighter"){"@script"}"
                 section, including reactive ones."
             }
 
@@ -126,7 +124,7 @@
 
             p(class: mainTextStyleClass) 
             {
-                "The @view section allows you to embed conditional renderers and loops:"
+                "The "span(class: "rivox-keywork-highlighter"){"@view"}" section allows you to embed conditional renderers and loops:"
             }
 
             // Simple code snippet
@@ -134,7 +132,9 @@
 
             p(class: mainTextStyleClass) 
             {
-                "The @if and @for constructs allow dynamic control of the page content. 
+                "The "span(class: "rivox-keywork-highlighter"){"@if"}" and "
+                span(class: "rivox-keywork-highlighter"){"@for"}" 
+                constructs allow dynamic control of the page content. 
                 You can learn more about them in the Control Flow section."
             }
 
