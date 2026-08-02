@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{31d5cd15-224c-4a0e-9623-ee14446723d5}</ProjectGuid>
+    <ProjectGuid>{4e886d26-5471-4679-a847-68eea79e68c5}</ProjectGuid>
     <RootNamespace>Rivox</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -111,12 +111,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>../Shared/Third-Party;../Shared/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../Shared/Third-Party;../Shared/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>../libs/internal/Rivo.Core/Rivo.Core.lib;../libs/internal/Rivo.Compiler/Rivo.Compiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\libs\internal\Rivo.Core\Rivo.Core.lib;..\libs\internal\Rivo.Compiler\Rivo.Compiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -131,24 +131,26 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>../Shared/Third-Party;../Shared/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>../libs/internal/Rivo.Core/Rivo.Core.lib;../libs/internal/Rivo.Compiler/Rivo.Compiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CliCommand.cpp" />
+    <ClCompile Include="App.cpp" />
+    <ClCompile Include="CommandLine.cpp" />
+    <ClCompile Include="ModuleLoader.cpp" />
     <ClCompile Include="Rivox.cpp" />
     <ClCompile Include="RivoxConfig.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CliCommand.h" />
+    <ClInclude Include="App.h" />
+    <ClInclude Include="CommandLine.h" />
+    <ClInclude Include="ModuleLoader.h" />
     <ClInclude Include="RivoxConfig.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

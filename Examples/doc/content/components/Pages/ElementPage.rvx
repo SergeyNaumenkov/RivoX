@@ -47,7 +47,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Element Names", codeString: rivoXElementNamesSrc) {}
+            CodeSnippet(title: "Editor: Element Names", codeString: rivoXElementNamesSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -56,9 +56,8 @@
                 because runtime can process its own element names."
             }
 
-            @component("TipBlock",
-                keyword: "Important:",
-                mainText: " The only exception is that if you call an element with a capital character, it will already be a call to the RivoX component, if the compiler does not find it, it will give a compilation error that this component was not found."){}
+            TipBlock(keyword: "Important:",
+                     mainText: " The only exception is that if you call an element with a capital character, it will already be a call to the RivoX component, if the compiler does not find it, it will give a compilation error that this component was not found.");
 
             hr(class: "rivox-main-content-hr") {}
 
@@ -70,7 +69,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Element Attributes", codeString: rivoXElementAttrSrc) {}
+            CodeSnippet(title: "Editor: Element Attributes", codeString: rivoXElementAttrSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -81,7 +80,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Custom Element Declaration", codeString: rivoXCustomElementSrc) {}
+            CodeSnippet(title: "Editor: Custom Element Declaration", codeString: rivoXCustomElementSrc);
             
             p(class: mainTextStyleClass) 
             {
@@ -93,7 +92,7 @@
             }
             
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Variable in Attributes", codeString: rivoXStaticAttrSrc) {}
+            CodeSnippet(title: "Editor: Variable in Attributes", codeString: rivoXStaticAttrSrc);
 
             hr(class: "rivox-main-content-hr") {}
 
@@ -105,7 +104,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Nested Elements", codeString: rivoXNestedElemsSrc) {}
+            CodeSnippet(title: "Editor: Nested Elements", codeString: rivoXNestedElemsSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -115,7 +114,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Static variable", codeString: rivoXNestedElemsStaticSrc) {}
+            CodeSnippet(title: "Editor: Static variable", codeString: rivoXNestedElemsStaticSrc);
 
             p(class: mainTextStyleClass) 
             {

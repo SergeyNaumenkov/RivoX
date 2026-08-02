@@ -23,7 +23,6 @@ import LoopRendering from "components/Pages/LoopRendering.rvx";
 import SharedTable from "components/Utils/SharedTable.rvx";
 import TipBlock from "components/Utils/TipBlock.rvx";
 
-
 @script
 {
     const page = General;
@@ -35,33 +34,33 @@ import TipBlock from "components/Utils/TipBlock.rvx";
 
 @view
 {
-   div(class: "rivox-sub-app-container")
-   {
-        // insert Header component
-        @component("RivoxHeader") {}
+    div(class: "rivox-sub-app-container")
+    {
+         // insert Header component
+         RivoxHeader();
 
-        div(class: "rivox-app-content-container"){
+          div(class: "rivox-app-content-container"){
 
-          @if(isShowProps)
-          {
-            aside(class: "rivox-sidebar")
-            {
-              @component("RivoxSideBar"){}
-            }
-          }
+           @if(isShowProps)
+           {
+             aside(class: "rivox-sidebar")
+             {
+               RivoxSideBar();
+             }
+           }
 
-            main(class: "rivox-docs-main", id: "main-docs-container")
-            {
-              @component(currentPage){}
-            }
+             main(class: "rivox-docs-main", id: "main-docs-container")
+             {
+               Rivox.Component(is: currentPage, color: "red");
+             }
 
-            @if(isShowProps)
-            {
-              aside(class: "rivox-props", id: "main-props-container")
-              {
-                @component("TableOfContent", tocContent: currentTocContet){}
-              }
-            }
-        }
-   }
+             @if(isShowProps)
+             {
+               aside(class: "rivox-props", id: "main-props-container")
+               {
+                 TableOfContent(tocContent: currentTocContet);
+               }
+             }
+         } 
+    }
 }

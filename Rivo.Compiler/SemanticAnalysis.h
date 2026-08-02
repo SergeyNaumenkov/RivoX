@@ -27,7 +27,12 @@ private:
 	// Analysis View Section
 	void AnalysisViewSection(ASTViewNode* viewNode);
 
+	// Analysis Component
+	void AnalysisComponent(ASTViewNode* viewNode);
+
 	// Validate View Node
 	void ValidateViewNode(ASTViewNode* node);
 
+
+	RootNode* mRootNode;
 };

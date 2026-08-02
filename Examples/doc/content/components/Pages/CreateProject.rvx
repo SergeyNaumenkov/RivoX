@@ -151,9 +151,8 @@
             }
 
             // Congratulate block 
-            @component("TipBlock",
-                keyword: "Important:",
-                mainText: " If a project with the same name already exists, RivoX will not overwrite it. The compiler will display an error instead."){}
+            TipBlock(keyword: "Important:",
+                     mainText: " If a project with the same name already exists, RivoX will not overwrite it. The compiler will display an error instead.");
 
             hr(class: "rivox-main-content-hr") {}
 
@@ -198,16 +197,14 @@
                 "Below is a description of each generated project file:" 
             }
 
-            @component("SharedTable", 
-                tableHeadContent: rivoxProjectStructureTableHead,
-                tableBodyContent: rivoxProjectStructureTable){}
+            SharedTable(tableHeadContent: rivoxProjectStructureTableHead,
+                        tableBodyContent: rivoxProjectStructureTable);
 
             hr(class: "rivox-main-content-hr") {}
 
-            // Congratulate block 
-            @component("TipBlock",
-                keyword: "Congratulate:",
-                mainText: " Your project has been created and is ready for the first launch. Have Fun!."){}
+            // Congratulate block
+            TipBlock(keyword: "Congratulate:",
+                     mainText: " Your project has been created and is ready for the first launch. Have Fun!.");
         }
     }
 }

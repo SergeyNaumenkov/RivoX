@@ -34,7 +34,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Conditional Rendering", codeString: stRivoXCondRenSrc) {}
+            CodeSnippet(title: "Editor: Conditional Rendering", codeString: stRivoXCondRenSrc);
 
             div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
                 p(marginBottom: "10px") {"Result: "}
@@ -55,7 +55,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Conditional Rendering via Reactivity variable", codeString: stRivoXCondRenFromReactivitySrc) {}
+            CodeSnippet(title: "Editor: Conditional Rendering via Reactivity variable", codeString: stRivoXCondRenFromReactivitySrc);
 
             div(class: "rivox-block-section-container", padding: "24px", marginTop: "20px", color: "white"){
                 p(marginBottom: "10px") {"Result: "}

@@ -90,7 +90,7 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 				imprtNode.includeAlias = importAlias;
 				imprtNode.type = mIncludeParser.GetIncludeNodeFromContext(ext, importPath).type;
 
-				Debug::PrintMessage("import : {} = {};", importAlias, importPath);
+				//Debug::PrintMessage("import : {} = {};", importAlias, importPath);
 
 				importNode->includes.push_back(imprtNode);
 

@@ -36,7 +36,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Declaration Component", codeString: rivoxComponentDeclSrc) {}
+            CodeSnippet(title: "Editor: Declaration Component", codeString: rivoxComponentDeclSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -63,8 +63,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Local Scope", codeString: rivoxlocalScopeSrc) {}
-
+            CodeSnippet(title: "Editor: Local Scope", codeString: rivoxlocalScopeSrc);
         }
     }
 }

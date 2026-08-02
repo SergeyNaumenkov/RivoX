@@ -81,7 +81,14 @@ ASTViewNode* ViewParser::ParseViewChildrens(ParserContext& ctx)
 	ParseElementAttributes(ctx, viewChilds);
 
 	// Eat {
-	ctx.Consume(LexerTokenType::LeftBrace);
+	bool isInline = false;
+	if (ctx.PredictType() != LexerTokenType::Semicolon)
+		ctx.Consume(LexerTokenType::LeftBrace);
+	else
+	{
+		ctx.Consume(LexerTokenType::Semicolon);
+		isInline = true;
+	}
 
 	// Parse all
 	if (RivoX::HtmlUtils::IsVoidTag(viewChilds->tag) && viewChilds->children.size() > 0)
@@ -92,7 +99,8 @@ ASTViewNode* ViewParser::ParseViewChildrens(ParserContext& ctx)
 	ParseElementChildrens(ctx, viewChilds);
 
 	// Eat }
-	ctx.Consume(LexerTokenType::RightBrace);
+	if (!isInline)
+		ctx.Consume(LexerTokenType::RightBrace);
 
 	return viewChilds;
 }
@@ -191,6 +199,71 @@ void ViewParser::ParseElementChildrens(ParserContext& ctx, ASTViewElementNode*& 
 		}
 		else if (ctx.Check(LexerTokenType::Identifier))
 		{
+			auto identifier = ctx.PeekToken().mToken;
+			if (std::isupper(identifier[0]))
+			{
+				if (identifier == "Rivox")
+				{
+					// Eat Rivox
+					ctx.Consume(LexerTokenType::Identifier);
+
+					// Eat dot
+					ctx.Consume(LexerTokenType::Dot);
+
+					// Eat Component
+					ctx.Consume(LexerTokenType::Identifier);
+
+					auto componentNode = new ASTViewElementNode();
+					componentNode->nodeType = ASTViewNodeType::Component;
+
+					// Eat (
+					ctx.Consume(LexerTokenType::LeftParen);
+
+					ASTViewElementProp props = {};
+					while (!ctx.Check(LexerTokenType::RightParen))
+					{
+						// Get prop key name
+						props.key = ctx.Consume(LexerTokenType::Identifier).mToken;
+
+						// eat :
+						ctx.Consume(LexerTokenType::Colon);
+
+						// Get prop value
+						props.value = Rivox::Expression::ParseExpression(ctx);
+
+						if (ctx.Check(LexerTokenType::Comma))
+							ctx.Consume(LexerTokenType::Comma);
+
+						if (props.key == "is")
+							componentNode->tag = props.value.value;
+						else
+							componentNode->props.push_back(props);
+					}
+
+					// Get reactivity var name
+
+					// Eat )
+					ctx.Consume(LexerTokenType::RightParen);
+
+					// Eat ;
+					ctx.Consume(LexerTokenType::Semicolon);
+
+					if (ctx.PredictType() == LexerTokenType::LeftBrace)
+					{
+						ctx.Consume(LexerTokenType::LeftBrace);
+						ctx.Consume(LexerTokenType::RightBrace);
+					}
+
+					view->children.push_back(componentNode);
+					continue;
+				}
+
+				view->children.push_back(ParseInlineComponent(ctx));
+				continue;
+			}
+
+
+
 			view->children.push_back(ParseViewChildrens(ctx));
 			continue;
 		}
@@ -414,10 +487,7 @@ ASTViewNode* ViewParser::ParseInlineComponent(ParserContext& ctx)
 	componentNode->nodeType = ASTViewNodeType::Component;
 
 	// Eat for
-	ctx.Consume(LexerTokenType::Section);
-
-	// Eat (
-	ctx.Consume(LexerTokenType::LeftParen);
+	//ctx.Consume(LexerTokenType::Section);
 
 	// Get component name
 	std::string componentName = "";
@@ -433,64 +503,68 @@ ASTViewNode* ViewParser::ParseInlineComponent(ParserContext& ctx)
 		//componentNode->tagType = ASTViewElementTagType::String;
 	}
 
+	// Eat (
+	ctx.Consume(LexerTokenType::LeftParen);
+
 	// Parse props for component
 	ASTViewElementProp props = {};
-	if (ctx.Check(LexerTokenType::Comma))
-	{
+	//if (ctx.Check(LexerTokenType::Comma))
+	//{
 		// eat ,
-		ctx.Consume(LexerTokenType::Comma);
+		//ctx.Consume(LexerTokenType::Comma);
 
-		while (!ctx.Check(LexerTokenType::RightParen))
-		{
-			// Get prop key name
-			props.key = ctx.Consume(LexerTokenType::Identifier).mToken;
+	while (!ctx.Check(LexerTokenType::RightParen))
+	{
+		// Get prop key name
+		props.key = ctx.Consume(LexerTokenType::Identifier).mToken;
 
-			// eat :
-			ctx.Consume(LexerTokenType::Colon);
+		// eat :
+		ctx.Consume(LexerTokenType::Colon);
 
-			// Get prop value
-			props.value = Rivox::Expression::ParseExpression(ctx);
+		// Get prop value
+		props.value = Rivox::Expression::ParseExpression(ctx);
 
-			/*			// Get prop value
-						if (ctx.PredictType() == LexerTokenType::String)
-						{
-							props.value = ctx.Consume(LexerTokenType::String).mToken;
-							props.type = ASTViewElementPropType::String;
-						}
-						else if (ctx.PredictType() == LexerTokenType::LeftBracket) // array
-						{
-							ctx.Consume(LexerTokenType::LeftBracket);
-							props.arrayElements = {
-								{ASTViewElementPropType::String, "Sergey", {}},
-								{ASTViewElementPropType::String, "Oleg", {}},
-								{ASTViewElementPropType::String, "Igor", {}},
-							};
-							ctx.Consume(LexerTokenType::RightBracket);
-							props.type = ASTViewElementPropType::Array;
-						}
-						else if (ctx.PredictType() == LexerTokenType::Identifier)
-						{
-							props.value = ctx.Consume(LexerTokenType::Identifier).mToken;
-							props.type = ASTViewElementPropType::Identifier;
-						}*/
+		/*			// Get prop value
+					if (ctx.PredictType() == LexerTokenType::String)
+					{
+						props.value = ctx.Consume(LexerTokenType::String).mToken;
+						props.type = ASTViewElementPropType::String;
+					}
+					else if (ctx.PredictType() == LexerTokenType::LeftBracket) // array
+					{
+						ctx.Consume(LexerTokenType::LeftBracket);
+						props.arrayElements = {
+							{ASTViewElementPropType::String, "Sergey", {}},
+							{ASTViewElementPropType::String, "Oleg", {}},
+							{ASTViewElementPropType::String, "Igor", {}},
+						};
+						ctx.Consume(LexerTokenType::RightBracket);
+						props.type = ASTViewElementPropType::Array;
+					}
+					else if (ctx.PredictType() == LexerTokenType::Identifier)
+					{
+						props.value = ctx.Consume(LexerTokenType::Identifier).mToken;
+						props.type = ASTViewElementPropType::Identifier;
+					}*/
 
-			if (ctx.Check(LexerTokenType::Comma))
-				ctx.Consume(LexerTokenType::Comma);
+		if (ctx.Check(LexerTokenType::Comma))
+			ctx.Consume(LexerTokenType::Comma);
 
-			componentNode->props.push_back(props);
-		}
+		componentNode->props.push_back(props);
 	}
+	//}
 
 	// Eat )
 	ctx.Consume(LexerTokenType::RightParen);
 
 	// Eat ;
-	//ctx.Consume(LexerTokenType::Semicolon);
+	ctx.Consume(LexerTokenType::Semicolon);
 
-	ctx.Consume(LexerTokenType::LeftBrace);
-
-	// Eat }
-	ctx.Consume(LexerTokenType::RightBrace);
+	if (ctx.PredictType() == LexerTokenType::LeftBrace)
+	{
+		ctx.Consume(LexerTokenType::LeftBrace);
+		ctx.Consume(LexerTokenType::RightBrace);
+	}
 
 	return componentNode;
 }

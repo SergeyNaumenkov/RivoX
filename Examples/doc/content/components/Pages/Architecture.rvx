@@ -169,9 +169,8 @@
 
             hr(class: "rivox-main-content-hr") {}
 
-            @component("TipBlock",
-                keyword: "Note:",
-                mainText: " The RivoX architecture is intentionally split into two independent parts: a compiler responsible for analysis and JavaScript generation,and a lightweight runtime responsible only for rendering and reactive DOM updates."){}
+            TipBlock(keyword: "Note:",
+                     mainText: " The RivoX architecture is intentionally split into two independent parts: a compiler responsible for analysis and JavaScript generation,and a lightweight runtime responsible only for rendering and reactive DOM updates.");
         }
     }
 }

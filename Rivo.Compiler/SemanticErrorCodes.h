@@ -18,7 +18,8 @@ namespace RivoX::Diagnostics
 {
 	enum class SemanticErrorCode
 	{
-		VoidTagContainsChildren = 300
+		VoidTagContainsChildren = 300,
+		ComponentWasNotFound = 301
 	};
 
 	inline std::string ConvertSemanticCodeToString(SemanticErrorCode code)
@@ -27,6 +28,8 @@ namespace RivoX::Diagnostics
 		{
 		case RivoX::Diagnostics::SemanticErrorCode::VoidTagContainsChildren:
 			return "300";
+		case RivoX::Diagnostics::SemanticErrorCode::ComponentWasNotFound:
+			return "301";
 		default:
 			return "unknown!";
 		}

@@ -42,7 +42,7 @@ public:
 
 	// Compile source file
 	// output javascript string
-	void Compile(std::string& fileContent) override;
+	bool Compile(std::string& fileContent) override;
 
 private:
 	Lexer* mLexer;
@@ -102,7 +102,7 @@ bool Compiler::Initialize()
 /// </summary>
 /// <param name="fileContent">string with content of source file</param>
 /// <returns>javascript compiled string</returns>
-void Compiler::Compile(std::string& fileContent)
+bool Compiler::Compile(std::string& fileContent)
 {
 	try
 	{
@@ -136,7 +136,7 @@ void Compiler::Compile(std::string& fileContent)
 		mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
 
 		// Start semantic analysis
-		//mSemanticAnalysis->StartAnalysis(rootNode);
+		mSemanticAnalysis->StartAnalysis(rootNode);
 
 		// Start generation 
 		std::string compiledJS = "import { h, Rivox } from './modules/Rivox/index.js'\n";
@@ -154,10 +154,14 @@ void Compiler::Compile(std::string& fileContent)
 
 		// Write JavaScript bundle
 		mFileSystem->WriteFile("content\\index.js", compiledJS);
+
+		return true;
 	}
 	catch (const CompilerException& e)
 	{
 		Debug::PrintError("{}", e.what());
+
+		return false;
 	}
 }
 

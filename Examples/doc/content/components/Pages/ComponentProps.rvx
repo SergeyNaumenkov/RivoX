@@ -33,7 +33,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: @props section", codeString: stComponentPropsSrc) {}
+            CodeSnippet(title: "Editor: @props section", codeString: stComponentPropsSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -57,7 +57,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: @props section", codeString: stComponentPropsDefValSrc) {}
+            CodeSnippet(title: "Editor: @props section", codeString: stComponentPropsDefValSrc);
 
             p(class: mainTextStyleClass) 
             {

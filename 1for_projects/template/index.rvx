@@ -1,0 +1,10 @@
+@view
+{
+    div
+    {
+       p(color: "green")
+       {
+            "Hello, World!"
+       } 
+    }
+}

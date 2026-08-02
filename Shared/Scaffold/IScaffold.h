@@ -14,10 +14,16 @@
 
 #include <string>
 
+struct ScaffoldReturnData
+{
+	bool mResult;
+	std::string mErrorMessage;
+};
+
 class IScaffold
 {
 public:
 	// Create project 
-	virtual void CreateProject(std::string projectName) = 0;
+	virtual ScaffoldReturnData CreateProject(std::string projectName) = 0;
 
 };

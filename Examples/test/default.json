@@ -1,0 +1,5 @@
+{
+    "projectName": "test",
+    "entry": "content/index.rvx",
+    "outputDir": "content"
+}

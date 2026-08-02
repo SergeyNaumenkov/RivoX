@@ -105,7 +105,8 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Example", codeString: basicExampleSrc) {}
+            //@component("CodeSnippet", title: "Editor: Example", codeString: basicExampleSrc) {}
+            CodeSnippet(title: "Editor: Example", codeString: basicExampleSrc);
 
             hr(class: "rivox-main-content-hr") {}
 

@@ -117,6 +117,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ImportLibrary>..\libs\internal\$(projectName)\$(TargetName).lib</ImportLibrary>
+      <AdditionalDependencies>..\libs\internal\Rivo.Core\Rivo.Core.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>

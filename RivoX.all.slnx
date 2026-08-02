@@ -6,10 +6,9 @@
   <Folder Name="/Core/">
     <Project Path="Rivo.Compiler/Rivo.Compiler.vcxproj" Id="1774f952-0142-4d2b-84b2-19f411581085" />
     <Project Path="Rivo.Core/Rivo.Core.vcxproj" Id="f95a5fbc-bedf-4cf7-bc8b-3e889da918ba" />
+    <Project Path="Rivox/Rivox.vcxproj" Id="4e886d26-5471-4679-a847-68eea79e68c5" />
   </Folder>
-  <Folder Name="/Dev/">
-    <Project Path="Rivox/Rivox.vcxproj" Id="31d5cd15-224c-4a0e-9623-ee14446723d5" />
-  </Folder>
+  <Folder Name="/Dev/" />
   <Folder Name="/Tests/" />
   <Folder Name="/Utils/">
     <Project Path="RivoX.Scaffold/RivoX.Scaffold.vcxproj" Id="8f79cd02-98af-46c4-a382-465c46b85293" />

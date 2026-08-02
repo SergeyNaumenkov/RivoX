@@ -21,7 +21,7 @@
 
     @view
     {
-        div()
+        div
         {
             // Navigation
             p(class: 'rivox-content-navigation')
@@ -51,7 +51,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Simple @view", codeString: string) {}
+            CodeSnippet(title: "Editor: Simple @view", codeString: string);
 
             hr(class: "rivox-main-content-hr") {}
 
@@ -63,7 +63,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Nesting of elements", codeString: nestedElementsSrc) {}
+            CodeSnippet(title: "Editor: Nesting of elements", codeString: nestedElementsSrc);
             
             p(class: mainTextStyleClass) 
             {
@@ -83,7 +83,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Text nodes", codeString: textNodeSrc) {}
+            CodeSnippet(title: "Editor: Text nodes", codeString: textNodeSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -102,7 +102,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Built-in variables", codeString: builtInVarsSrc) {}
+            CodeSnippet(title: "Editor: Built-in variables", codeString: builtInVarsSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -128,7 +128,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Conditional rendering", codeString: conditionalRenderingSrc) {}
+            CodeSnippet(title: "Editor: Conditional rendering", codeString: conditionalRenderingSrc);
 
             p(class: mainTextStyleClass) 
             {
@@ -150,7 +150,7 @@
             }
 
             // Simple code snippet
-            @component("CodeSnippet", title: "Editor: Components", codeString: componentRenderingSrc) {}
+            CodeSnippet(title: "Editor: Components", codeString: componentRenderingSrc);
 
             p(class: mainTextStyleClass) 
             {

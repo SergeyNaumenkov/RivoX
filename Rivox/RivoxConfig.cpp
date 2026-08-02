@@ -40,8 +40,5 @@ RivoxConfigData RivoxConfig::Parse(const std::string& configContent)
 	if (json.contains("entry"))
 		data.entryFile = json["entry"].get<std::string>();
 
-	if (json.contains("outputDir"))
-		data.outputDir = json["outputDir"].get<std::string>();
-
 	return data;
 }

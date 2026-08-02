@@ -18,7 +18,7 @@
 
 SemanticAnalysis::SemanticAnalysis()
 {
-
+	mRootNode = nullptr;
 }
 
 SemanticAnalysis::~SemanticAnalysis()
@@ -32,6 +32,7 @@ SemanticAnalysis::~SemanticAnalysis()
 /// <param name="rootNode"></param>
 void SemanticAnalysis::StartAnalysis(RootNode* rootNode)
 {
+	mRootNode = rootNode;
 	AnalysisViewSection(rootNode->mViewState);
 }
 
@@ -41,14 +42,48 @@ void SemanticAnalysis::StartAnalysis(RootNode* rootNode)
 /// <param name="viewNode"></param>
 void SemanticAnalysis::AnalysisViewSection(ASTViewNode* viewNode)
 {
-	auto* view = static_cast<ASTViewElementNode*>(viewNode);
-
-	ValidateViewNode(view);
-
-	for (auto& child : view->children)
+	if (viewNode->nodeType == ASTViewNodeType::Element)
 	{
-		AnalysisViewSection(child);
+		auto* view = static_cast<ASTViewElementNode*>(viewNode);
+
+		ValidateViewNode(view);
+
+		for (auto& child : view->children)
+		{
+			AnalysisViewSection(child);
+		}
 	}
+	else if(viewNode->nodeType == ASTViewNodeType::Component)
+	{
+		auto* component = static_cast<ASTViewElementNode*>(viewNode);
+
+		if (std::isupper(component->tag[0]))
+		{
+			bool bFound = false;
+			for (const auto& comp : mRootNode->mIncludeNode->includes)
+			{
+				if (component->tag == comp.includeAlias)
+				{
+					bFound = true;
+					break;
+				}
+			}
+
+			if (!bFound)
+				throw SemanticException(
+					RivoX::Diagnostics::SemanticErrorCode::VoidTagContainsChildren,
+					std::format("Component '{}' was not found!", component->tag));
+		}
+	}
+}
+
+/// <summary>
+/// Analysis Component
+/// </summary>
+/// <param name="viewNode"></param>
+void SemanticAnalysis::AnalysisComponent(ASTViewNode* viewNode)
+{
+
 }
 
 /// <summary>

@@ -29,7 +29,7 @@
 
     @view 
     {
-        div()
+        div
         {
             // Navigation
             p(class: 'rivox-content-navigation')

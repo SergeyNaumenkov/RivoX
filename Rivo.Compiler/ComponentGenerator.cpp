@@ -119,9 +119,6 @@ std::string ComponentGenerator::GenerateComponentFunction(std::function<std::str
 					}
 				}
 			}
-
-			Debug::PrintMessage("name: {}", name);
-			Debug::PrintMessage("onMountBody: {}", onMountBody);
 		}
 	}
 

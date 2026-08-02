@@ -181,7 +181,7 @@ void IncludeResolver::WriteStylesBundle()
 
 	if (mCSSBundle != "")
 	{
-		auto outStringPath = basePath + "MainStyles.css";
+		auto outStringPath = basePath + "index.css";
 		fs->WriteFile(outStringPath, mCSSBundle);
 	}
 }

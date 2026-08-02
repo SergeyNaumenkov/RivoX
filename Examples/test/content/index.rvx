@@ -1,0 +1,50 @@
+
+
+@script
+{
+  const isShow = Rivox.createState(true);
+
+  const colors = [
+    "Red",
+    "Green",
+    "Blue"
+  ];
+
+  function ToggleColors()
+  {
+    isShow.set(value => !value);
+  }
+}
+
+@view
+{
+  div
+  {
+    h1
+    {
+      "RivoX Test"
+    }
+
+    button(onClick: ToggleColors)
+    {
+      "Show / Hide"
+    }
+
+    @if(isShow)
+    {
+      div
+      {
+        p {
+          "Available Colors:"
+        }
+
+        @for(item from colors)
+        {
+          p{
+            {item}
+          }
+        }
+      }
+    }
+  }
+}

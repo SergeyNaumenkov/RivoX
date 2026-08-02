@@ -13,27 +13,45 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Source Files\CLI">
-      <UniqueIdentifier>{d0f3bbca-470c-450a-b00a-761137d12a46}</UniqueIdentifier>
+    <Filter Include="Source Files\Loader">
+      <UniqueIdentifier>{bd626780-8f43-4abb-a8c4-a6f408835107}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\App">
+      <UniqueIdentifier>{bbb6630d-cce9-4032-9aa4-78b19694a085}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Command Line">
+      <UniqueIdentifier>{9fbf913e-3322-464a-84ac-c4ff217a2ed1}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\Config">
-      <UniqueIdentifier>{d8fbf8e8-ab00-4e43-bcf1-6ce8c5a7b5f5}</UniqueIdentifier>
+      <UniqueIdentifier>{b014f779-eb2f-4742-a114-cef5bfd3d572}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Rivox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="CliCommand.cpp">
-      <Filter>Source Files\CLI</Filter>
+    <ClCompile Include="ModuleLoader.cpp">
+      <Filter>Source Files\Loader</Filter>
+    </ClCompile>
+    <ClCompile Include="App.cpp">
+      <Filter>Source Files\App</Filter>
+    </ClCompile>
+    <ClCompile Include="CommandLine.cpp">
+      <Filter>Source Files\Command Line</Filter>
     </ClCompile>
     <ClCompile Include="RivoxConfig.cpp">
       <Filter>Source Files\Config</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CliCommand.h">
-      <Filter>Source Files\CLI</Filter>
+    <ClInclude Include="ModuleLoader.h">
+      <Filter>Source Files\Loader</Filter>
+    </ClInclude>
+    <ClInclude Include="App.h">
+      <Filter>Source Files\App</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandLine.h">
+      <Filter>Source Files\Command Line</Filter>
     </ClInclude>
     <ClInclude Include="RivoxConfig.h">
       <Filter>Source Files\Config</Filter>

@@ -10,221 +10,74 @@
  *		Entry point for framework
  *****************************************************************************/
 
-#include <windows.h>
-#include <shellapi.h>
-#pragma comment(lib, "shell32.lib") 
+#include <iostream>
 
-#include "Core/Debug.h"
-#include "Core/StopWatch.h"
-#include "CliCommand.h"
+#include "ModuleLoader.h"
 
 #include "Core/IFileSystem.h"
+#include "Compiler/ICompiler.h"
 #include "Core/ServiceLocator.h"
 
-#include "Compiler/ICompiler.h"
+#include "CommandLine.h"
+#include "App.h"
 
-#include "Scaffold/IScaffold.h"
-
-#include "RivoxConfig.h"
-
-namespace StartConstants
+bool LoadAllModules()
 {
-	// name of core dll
-	constexpr const char* kCoreDllName = "Rivo.Core.dll";
-	constexpr const char* kCompilerDllName = "Rivo.Compiler.dll";
-	constexpr const char* kFileSystemServiceName = "FileSystem";
-	constexpr const char* kDefaultPathOfEntryFile = "content\\index.rvx";
-}
+	ModuleLoader moduleLoader = {};
 
-/// <summary>
-/// Load Core dll and get FileSystem implmements
-/// </summary>
-/// <returns>Pointer on the IFileSystem implements</returns>
-static IFileSystem* LoadAndGetFileSystem()
-{
-	// Load dll
-	auto dll = LoadLibraryA(StartConstants::kCoreDllName);
-	if (!dll)
-	{
-		Debug::PrintError("Failed to load '{}'", StartConstants::kCoreDllName);
-		return nullptr;
-	}
+	// Load File System
+	using CreateFileSystemFn = IFileSystem * (*)();
+	auto fs = moduleLoader.LoadModule<CreateFileSystemFn>("Rivo.Core.dll", "CreateFileSystem")();
+	if (!fs)
+		return false;
 
-	// Get function from virtual address table in dll
-	auto createFileSystemFn = reinterpret_cast<IFileSystem * (*)()>(GetProcAddress(dll, "CreateFileSystem"));
-	if (!createFileSystemFn)
-	{
-		Debug::PrintError("Failed to resolve 'CreateFileSsytem' in '{}'!", StartConstants::kCoreDllName);
-		return nullptr;
-	}
-
-	return createFileSystemFn();
-}
-
-/// <summary>
-/// Load Compiler dll and get Compiler implmements
-/// </summary>
-/// <returns>Pointer on the Compiler implements</returns>
-static ICompiler* LoadAndGetCompilerSystem()
-{
-	auto dll = LoadLibraryA(StartConstants::kCompilerDllName);
-	if (!dll)
-	{
-		Debug::PrintError("Failed to load '{}'", StartConstants::kCompilerDllName);
-		return nullptr;
-	}
-
-	auto createCompilerSystemFn = reinterpret_cast<ICompiler * (*)()>(GetProcAddress(dll, "CreateCompiler"));
-	if (!createCompilerSystemFn)
-	{
-		Debug::PrintError("Failed to resolve 'CreateFileSsytem' in '{}'!", StartConstants::kCompilerDllName);
-		return nullptr;
-	}
-
-	return createCompilerSystemFn();
-}
-
-/// <summary>
-/// Parse arguments and get entry point file is exist
-/// </summary>
-/// <param name="argc"></param>
-/// <param name="argv"></param>
-/// <returns></returns>
-static std::string ParseEntryPointArguments(int argc, char* argv[])
-{
-	std::string entryPointFile = "";
-	for (int i = 0; i < argc; i++)
-	{
-		std::string arg = argv[i];
-		if (arg.substr(1) == "entry")
-		{
-			i++;
-			arg = argv[i];
-			entryPointFile = arg;
-		}
-	}
-
-	return entryPointFile;
-}
-
-void RunBuild(std::string entryfile, IFileSystem*& fs)
-{
-	auto compiler = LoadAndGetCompilerSystem();
+	// Load compiler
+	using CreateCompilerFn = ICompiler * (*)();
+	auto compiler = moduleLoader.LoadModule<CreateCompilerFn>("Rivo.Compiler.dll", "CreateCompiler")();
 	if (!compiler)
-		return;
+		return false;
 
-	// Initialize compiler
-	if (!compiler->Initialize())
-	{
-		Debug::PrintError("Compiler initialization failed!");
-		return;
-	}
+	ServiceLocator::Instance()->Register("FileSystem", fs);
+	ServiceLocator::Instance()->Register("Compiler", compiler);
 
-	auto content = fs->ReadFile(entryfile);
-	if (content.empty())
-	{
-		Debug::PrintError("File '{}' is not exist!", entryfile);
-		return;
-	}
-	compiler->Compile(content);
+	return true;
 }
 
-void OpenPreviewAfterCompile(const std::string& cwd, const std::string& htmlFile)
+void PrintDefaultInformation()
 {
-	auto file = cwd + "\\" + htmlFile;
-	ShellExecuteA(nullptr, "open", file.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+	auto fs = ServiceLocator::Instance()->Get<IFileSystem>("FileSystem");
+
+	auto currentDirectory = fs->GetCurrentDirectory();
+	const char* rivoXVersion = "0.0.1";
+
+
+	// Print
+	Debug::PrintMessage("===========================================");
+	Debug::PrintMessage("RivoX Version: {}", rivoXVersion);
+	Debug::PrintMessage("Current Directory: {}", currentDirectory);
+	Debug::PrintMessage("===========================================");
 }
 
 int main(int argc, char* argv[])
 {
-	auto fs = LoadAndGetFileSystem();
-	if (!fs)
+	// Load and initialize all RivoX modules
+	if (!LoadAllModules())
 		return 1;
 
-	auto curDir = fs->GetCurrentDirectory();
-	Debug::PrintMessage("Current directory: {}", curDir);
+	// Print 
+	PrintDefaultInformation();
 
-	// Save FileSystem in ServiceLocator
-	ServiceLocator::Instance()->Register(StartConstants::kFileSystemServiceName, fs);
+	// Parse command line arguments
+	CommandLine cmdline = {};
+	auto cmd = cmdline.Parse(argc, argv);
 
-	auto cmd = CliCommand().Parse(argc, argv);
-	switch (cmd.type)
+	if (cmd.type == CommandType::Unknown)
 	{
-	case CliCommandType::Build:
-	{
-		Debug::PrintMessage("Project start building...");
-
-		StopWatch timer = {};
-		timer.Start();
-
-		// Load project config
-		std::string fileConfig = "default.json";
-		auto configFile = fs->IsFileExists(fileConfig);
-		if (!configFile)
-		{
-			Debug::PrintError("Failed open project, because config file for this project is not exists!");
-			return 1;
-		}
-
-		auto rvxConfig = RivoxConfig().Parse(fs->ReadFile(fileConfig));
-		RunBuild(rvxConfig.entryFile, fs);
-
-		timer.Stop();
-		auto timeRes = timer.GetElapsedMs();
-		Debug::PrintMessage("Elapsed time: {}ms", timeRes);
-
-		Debug::PrintMessage("Project was build");
-	}
-	break;
-
-	case CliCommandType::Run:
-	{
-		// Load project config
-		std::string fileConfig = "default.json";
-		auto configFile = fs->IsFileExists(fileConfig);
-		if (!configFile)
-		{
-			Debug::PrintError("Failed open project, because config file for this project is not exists!");
-			return 1;
-		}
-
-		Debug::PrintMessage("Project start building...");
-		auto rvxConfig = RivoxConfig().Parse(fs->ReadFile(fileConfig));
-		RunBuild(rvxConfig.entryFile, fs);
-		Debug::PrintMessage("Project was build");
-
-		// Open compiled site
-		Debug::PrintMessage("Project starting...");
-		OpenPreviewAfterCompile(curDir, rvxConfig.outputDir + "\\index.html");
-	}
-	break;
-
-	case CliCommandType::CreateProject:
-	{
-		auto scLib = LoadLibraryA("Rivox.Scaffold.dll");
-		if (!scLib)
-			return 1;
-
-		auto scEntryPoint = reinterpret_cast<IScaffold * (*)()>(GetProcAddress(scLib, "GetRivoxScaffold"))();
-		auto projectName = cmd.argument;
-
-		StopWatch timer = {};
-		timer.Start();
-
-		Debug::PrintMessage("Starting create project: '{}' in directory: {}", projectName, curDir);
-		scEntryPoint->CreateProject(projectName);
-
-		timer.Stop();
-		auto timeRes = timer.GetElapsedMs();
-		Debug::PrintMessage("Elapsed time: {}ms", timeRes);
-
-		FreeLibrary(scLib);
-	}
-	break;
-	case CliCommandType::Version:
-		Debug::PrintMessage("0.1.0");
-		break;
+		Debug::PrintError("Failed launch RivoX app, because command line argument is unknown!");
+		return 1;
 	}
 
-	return 0;
+	RivoXApp app;
+	return app.launch(cmd);
 }
+
