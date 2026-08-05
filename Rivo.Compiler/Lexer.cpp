@@ -297,6 +297,15 @@ void Lexer::AddToken(LexerTokenType tokenType, std::string tokenValue)
 }
 
 /// <summary>
+/// Is buffer is ended
+/// </summary>
+/// <returns></returns>
+bool Lexer::IsAtEnd()
+{
+	return mCursorPosition >= mSourceString.size();
+}
+
+/// <summary>
 /// Check single symbols
 /// </summary>
 /// <param name="ch">Symbol</param>
@@ -424,13 +433,21 @@ bool Lexer::CheckString(char ch)
 		char quote = ch;
 		Advance(); // First '"' or '''
 
-		while (PeekChar() != quote)
+		while (!IsAtEnd() && PeekChar() != quote && PeekChar() != '\n')
 		{
 			str += Advance();
 		}
 
-		// Eat last '"' or '''
-		Advance();
+		if (IsAtEnd() || PeekChar() == '\n')
+		{
+			Debug::PrintError("Unterminated string literal at line {}", mCursorPosition);
+			return true;
+		}
+		else
+		{
+			// Eat last '"' or '''
+			Advance();
+		}
 	}
 
 	if (!str.empty())

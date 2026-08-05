@@ -305,6 +305,27 @@ void ViewParser::ParseElementChildrens(ParserContext& ctx, ASTViewElementNode*& 
 			// save binding tag name
 			bindingNode->tag = key;
 
+			if (ctx.PredictType() == LexerTokenType::LeftParen)
+			{
+				ctx.Consume(LexerTokenType::LeftParen).mToken;
+				bindingNode->tag += "(";
+
+				while (!ctx.Check(LexerTokenType::RightParen))
+				{
+					auto c = Rivox::Expression::ParseExpression(ctx);
+					bindingNode->tag += Rivox::Expression::Serialize(c);
+
+					if (ctx.PredictType() == LexerTokenType::Comma)
+					{
+						ctx.Consume(LexerTokenType::Comma);
+						bindingNode->tag += ",";
+					}
+				}
+				bindingNode->tag += ")";
+
+				ctx.Consume(LexerTokenType::RightParen).mToken;
+			}
+
 			// Eat }
 			ctx.Consume(LexerTokenType::RightBrace);
 

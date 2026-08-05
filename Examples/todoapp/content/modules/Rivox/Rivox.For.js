@@ -8,8 +8,15 @@ export const For = {
         const slot = Slot.createSlot();
 
         const isReactivity = RendererUtils.isReactivityState(vnode.list);
-        const getList = () =>
-            isReactivity ? vnode.list() : vnode.list;
+        const getList = () => {
+            if (!isReactivity)
+                return vnode.list;
+
+            if (vnode.list.__rvx_state__)
+                return vnode.list();
+
+            return vnode.list;
+        };
 
         const buildList = () => {
 

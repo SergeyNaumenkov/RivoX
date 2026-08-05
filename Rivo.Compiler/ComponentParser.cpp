@@ -13,6 +13,8 @@
 #include "ComponentParser.h"
 
 #include "ExpressionSerializer.h"
+#include "Core/Debug.h"
+#include <Exceptions/ParserException.h>
 
 ComponentParser::ComponentParser()
 {
@@ -47,17 +49,26 @@ ASTComponent* ComponentParser::Parse(ParserContext& ctx)
 
 	// Get section name
 
-	while (!ctx.Check(LexerTokenType::RightBrace))
+	while (!ctx.Check(LexerTokenType::RightBrace) && !ctx.Check(LexerTokenType::EndOfFile))
 	{
 		if (ctx.Check(LexerTokenType::Section))
 		{
 			auto secName = ctx.Consume(LexerTokenType::Section).mToken;
 			if (secName == "props")
+			{
 				component->mProps = ParsePropsSection(ctx);
+				continue;
+			}
 			else if (secName == "script")
+			{
 				component->mScriptNode = mScriptParser.Parse(ctx);
+				continue;
+			}
 			else if (secName == "view")
+			{
 				component->mViewState = mViewParser.Parse(ctx);
+				continue;
+			}
 		}
 		else if (ctx.Check(LexerTokenType::Identifier))
 		{
@@ -91,6 +102,17 @@ ASTComponent* ComponentParser::Parse(ParserContext& ctx)
 			}
 
 			ctx.Advance();
+		}
+
+		ctx.Advance();
+
+		if (ctx.Check(LexerTokenType::EndOfFile))
+		{
+			throw ParserException(
+				"Unexpected end of file: unclosed component body",
+				ctx.GetLine(),
+				ctx.GetColumn()
+			);
 		}
 	}
 
@@ -132,32 +154,11 @@ ASTComponentProps* ComponentParser::ParsePropsSection(ParserContext& ctx)
 		ASTComponentProp prop = {};
 		auto expr = Rivox::Expression::ParseExpression(ctx);
 
-/*		if (ctx.PredictType() == LexerTokenType::String)
-		{
-			prop.propValue = ctx.Consume(LexerTokenType::String).mToken;
-			prop.type = ASTComponentProp::PropType::String;
-		}
-		else if (ctx.PredictType() == LexerTokenType::LeftBracket) // array
-		{
-			ctx.Consume(LexerTokenType::LeftBracket);
-			prop.arrayElement = {
-				{ASTComponentProp::PropType::String, "Sergey", {}},
-				{ASTComponentProp::PropType::String, "Oleg", {}},
-				{ASTComponentProp::PropType::String, "Igor", {}},
-			};
-			ctx.Consume(LexerTokenType::RightBracket);
-			prop.type = ASTComponentProp::PropType::Array;
-		}
-		else
-		{
-			prop.propValue = ctx.Consume(LexerTokenType::Number).mToken;
-			prop.type = ASTComponentProp::PropType::Number;
-		}*/
-
 		auto it = props->mProps.find(keyName);
 		if (it != props->mProps.end())
 		{
 			// Send exception because key for prop is repeated!
+			Debug::PrintWarning("Prop: {} is repeated!", keyName);
 			//continue;
 		}
 		else

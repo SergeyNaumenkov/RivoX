@@ -1,0 +1,218 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+
+    background: #090B11;
+
+    overflow: hidden;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#app {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.rivox-sub-app-container {
+    height: 100%;
+    width: 50%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.rivox-todo-input-container
+{
+    display: flex;
+}
+
+.rivox-app-content-container {
+    margin-top: 20px;
+}
+
+.rivox-input {
+    padding: 15px 10px;
+    width: 100%;
+    border: 1px solid #252936;
+    border-radius: 12px;
+    background: #11141C;
+}
+
+.rivox-input:focus
+{
+    color: white;
+}
+
+.rivox-input-add-button
+{
+    width: 120px;
+    margin-left: 20px;
+
+    background-color: transparent;
+    border: 1px solid #252936;
+    padding: 10px;
+    border-radius: 10px;
+    min-width: 50px;
+    color: gray;
+
+    transition: all 0.4s ease;
+}
+
+.rivox-input-add-button:hover {
+    background-color: blueviolet;
+    color: white;
+    cursor: pointer;
+}
+
+.rivox-app-button-group {
+    margin-top: 15px;
+}
+
+.rivox-app-button-group button:not(:first-child) {
+    margin-left: 10px;
+}
+
+.rivox-app-button {
+    background-color: transparent;
+    border: 1px solid #252936;
+    padding: 10px;
+    border-radius: 10px;
+    min-width: 50px;
+    color: gray;
+
+    transition: all 0.4s ease;
+}
+
+.rvx-button-active {
+    background-color: blueviolet;
+    color: white;
+}
+
+.rivox-app-button:hover {
+    background-color: #661fa8;
+    color: white;
+    cursor: pointer;
+}
+
+.rivox-active-tasks-container {
+    color: white;
+    padding: 20px;
+    /* остаётся как было, без изменений */
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #252936;
+    border-radius: 12px;
+    background: #11141C;
+
+    height: 600px;
+    overflow-y: auto;
+}
+
+.rivox-list-container {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #252936;
+    display: flex;
+    align-items: center;
+
+    overflow: hidden;
+}
+
+/* CHECKBOX */
+
+.rivox-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.rivox-checkbox input[type="checkbox"] {
+    /* прячем нативный чекбокс, но оставляем кликабельным и доступным */
+    position: absolute;
+    opacity: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.rivox-checkbox-box {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #252936;
+    border-radius: 4px;
+    background: #11141C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+/* когда input отмечен — стилизуем соседний span через + */
+.rivox-checkbox input[type="checkbox"]:checked+.rivox-checkbox-box {
+    background: blueviolet;
+    border-color: rgb(79, 7, 145);
+}
+
+/* галочка внутри квадратика при checked */
+.rivox-checkbox input[type="checkbox"]:checked+.rivox-checkbox-box::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.rivox-checkbox-label {
+    color: white;
+}
+
+/* CHECKBOX END */
+
+.rivox-list-container:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.rivox-list-information-container
+{
+    display: flex;
+    justify-content: space-between;
+}
+
+.rivox-app-main-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.rivox-app-bottom-header-text-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.rivox-app-title-text {
+    font-size: 50px;
+    font-weight: bold;
+    color: white;
+}
+
+.rivox-app-subtitle-text {
+    font-size: 16px;
+    color: gray;
+}

@@ -72,6 +72,9 @@ protected:
 
 	// Add token to vector
 	void AddToken(LexerTokenType tokenType, std::string tokenValue);
+
+	// Is buffer is ended
+	bool IsAtEnd();
 	
 
 private:

@@ -84,6 +84,9 @@ ParserContext::~ParserContext()
 /// <returns>Token</returns>
 LexerToken ParserContext::PeekToken()
 {
+	if (mCurrentIndex >= mTokens.size())
+		return mTokens.back();
+
 	return mTokens[mCurrentIndex];
 }
 
@@ -98,6 +101,9 @@ bool ParserContext::Check(LexerTokenType type)
 /// <returns></returns>
 LexerToken ParserContext::Advance()
 {
+	if (mCurrentIndex >= mTokens.size())
+		return mTokens[mTokens.size() - 1];
+
 	return mTokens[mCurrentIndex++];
 }
 
@@ -121,6 +127,18 @@ LexerToken ParserContext::Consume(LexerTokenType expectedToken)
 	}
 
 	return Advance();
+}
+
+int ParserContext::GetLine()
+{
+	LexerToken current = PeekToken();
+	return current.mLine;
+}
+
+int ParserContext::GetColumn()
+{
+	LexerToken current = PeekToken();
+	return current.mColumn;
 }
 
 /// <summary>

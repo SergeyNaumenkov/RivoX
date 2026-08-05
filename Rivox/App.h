@@ -13,6 +13,7 @@
 #pragma once
 
 #include "CommandLine.h"
+#include "RivoxConfig.h"
 
 class RivoXApp
 {
@@ -24,6 +25,11 @@ public:
 	int launch(Command cmd);
 
 private:
+	bool ParseConfigFile();
+
 	int RunBuild();
+	int RunApplication();
 	int CreateProject(std::string projectName);
+
+	RivoxConfigData mProjectConfig;
 };

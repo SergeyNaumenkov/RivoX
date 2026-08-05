@@ -1,4 +1,5 @@
 import { Rivox } from './index.js'
+import { RendererUtils } from './Rivox.Renderer.Utils.js'
 
 export const RendererElement = {
 
@@ -17,6 +18,42 @@ export const RendererElement = {
 
     createElementChildren(vnode, element) {
         vnode.children.forEach(child => {
+
+            if (RendererUtils.isReactivityState(child)) {
+                const slot = Rivox.createSlot();
+
+                slot.mount(element);
+
+                if (Array.isArray(child)) {
+                    child.forEach(item => {
+                        const node = Rivox.mount(item);
+                        slot.insert(node);
+                    });
+                }
+                else {
+                    const node = Rivox.mount(child.get());
+                    slot.insert(node);
+                }
+
+                child.subscribe((value) => {
+                    slot.clear();
+
+                    // If reactivity array
+                    if (Array.isArray(child)) {
+                        value.forEach(item => {
+                            const node = Rivox.mount(item);
+                            slot.insert(node);
+                        });
+                    }
+                    else {
+                        const node = Rivox.mount(value);
+                        slot.insert(node);
+                    }
+                });
+
+                return;
+            }
+
             const node = Rivox.mount(child);
 
             if (node?.__rivox__slot) {
@@ -28,8 +65,7 @@ export const RendererElement = {
                 return;
             }
 
-            if(node === undefined)
-            {
+            if (node === undefined) {
                 console.log("node is undefined!");
                 return;
             }
@@ -41,10 +77,18 @@ export const RendererElement = {
     ApplySingleProp(element, key, value) {
         // Special case for class
         if (key.startsWith('on')) {
-            element.addEventListener('click', value);
+            //console.log('event name: ', key + ' and ', value);
+
+            if (key === 'onClick')
+                element.addEventListener('click', value);
+            else if (key === 'oninput')
+                element.addEventListener('input', value);
         }
         else if (key === 'class')
             element.className = value;
+
+        else if (key === 'value')
+            element[key] = value;
 
         // Style
         else if (key in element.style)
@@ -67,8 +111,9 @@ export const RendererElement = {
 
     applyProps(element, props) {
         for (const [key, value] of Object.entries(props)) {
-            if (typeof value === 'function' && value.__rvx_state__) {
-                this.ApplySingleProp(element, key, value());
+            //console.log('type: ', typeof value +  '' + ' prop value: ', JSON.stringify(value, null, 2));
+            if (value.__rvx_flat_type_data__) {
+                this.ApplySingleProp(element, key, value.get());
 
                 // Add subscribe for reactivity var
                 value.subscribe((value) => {

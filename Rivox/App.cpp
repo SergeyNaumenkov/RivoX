@@ -10,13 +10,15 @@
  *		App class for launch need task from Command Line Arguments
  *****************************************************************************/
 
+#include <windows.h>
+#include <filesystem>
+
 #include "App.h"
 #include "Core/ServiceLocator.h"
 
 #include "Compiler/ICompiler.h"
 #include "Core/IFileSystem.h"
 
-#include "RivoxConfig.h"
 #include "Core/StopWatch.h"
 
 #include "Scaffold/IScaffold.h"
@@ -44,10 +46,45 @@ int RivoXApp::launch(Command cmd)
 		return RunBuild();
 	case CommandType::NewProject:
 		return CreateProject(cmd.commandArgs[0]);
+
+	case CommandType::Launch:
+	{
+		auto buildResult = RunBuild();
+		if (buildResult != 0)
+			return 1;
+
+		return RunApplication();
+	}
+		
 	default:
 		return 1;
 		break;
 	}
+}
+
+bool RivoXApp::ParseConfigFile()
+{
+	// Get file system
+	auto fs = ServiceLocator::Instance()->Get<IFileSystem>("FileSystem");
+	if (!fs)
+	{
+		Debug::PrintError("Failed get instance of FileSystem!");
+		return false;
+	}
+
+	RivoxConfig rvxCfg = {};
+
+	std::string fileCfg = "default.json";
+	auto isConfigExist = fs->IsFileExists(fileCfg);
+	if (!isConfigExist)
+	{
+		Debug::PrintError("Failed load project file config!");
+		return 1;
+	}
+
+	mProjectConfig = rvxCfg.Parse(fs->ReadFile(fileCfg));
+
+	return true;
 }
 
 int RivoXApp::RunBuild()
@@ -61,17 +98,8 @@ int RivoXApp::RunBuild()
 	}
 
 	// Try load project configuration file
-	std::string fileCfg = "default.json";
-	auto isConfigExist = fs->IsFileExists(fileCfg);
-	if (!isConfigExist)
-	{
-		Debug::PrintError("Failed load project file config!");
+	if (!ParseConfigFile())
 		return 1;
-	}
-
-	// Read config file
-	RivoxConfig rvxCfg = {};
-	auto rvxConfig = rvxCfg.Parse(fs->ReadFile(fileCfg));
 
 	// Run Build
 	
@@ -91,14 +119,14 @@ int RivoXApp::RunBuild()
 	}
 
 	// Get entry point file 
-	if (!fs->IsFileExists(rvxConfig.entryFile))
+	if (!fs->IsFileExists(mProjectConfig.entryFile))
 	{
-		Debug::PrintError("Failed load project entry file '{}'!", rvxConfig.entryFile);
+		Debug::PrintError("Failed load project entry file '{}'!", mProjectConfig.entryFile);
 		return 1;
 	}
-	auto entryContent = fs->ReadFile(rvxConfig.entryFile);
+	auto entryContent = fs->ReadFile(mProjectConfig.entryFile);
 
-	Debug::PrintMessage("Build start for project: {}", rvxConfig.projectName);
+	Debug::PrintMessage("Build start for project: {}", mProjectConfig.projectName);
 
 	// Launch compiler
 	StopWatch timer = {};
@@ -114,6 +142,18 @@ int RivoXApp::RunBuild()
 	}
 
 	return !isSuc;
+}
+
+int RivoXApp::RunApplication()
+{
+	Debug::PrintMessage("Running application...");
+
+	std::filesystem::path indexRvxPath = mProjectConfig.entryFile;
+	std::filesystem::path indexHtmlPath = indexRvxPath.parent_path() / "index.html";
+
+	ShellExecuteA(nullptr, "open", indexHtmlPath.string().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+
+	return 0;
 }
 
 int RivoXApp::CreateProject(std::string projectName)

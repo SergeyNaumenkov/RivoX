@@ -37,6 +37,9 @@ public:
 	// Check current token
 	LexerToken Consume(LexerTokenType expectedToken);
 
+	int GetLine();
+	int GetColumn();
+
 	// Get next token type
 	LexerTokenType PredictType();
 

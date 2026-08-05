@@ -107,11 +107,13 @@ bool Compiler::Compile(std::string& fileContent)
 	try
 	{
 		// Call lexer and get tokens from source string
+		Debug::PrintMessage("Starting Lexer...");
 		mLexer->Initialzie(fileContent);
 		mLexer->StartLexer();
 		auto tokens = mLexer->GetTokens();
 
 		// Call parser and pass lexer tokens for building the AST Tree
+		Debug::PrintMessage("Starting Parser...");
 		auto rootNode = mParser->Start(tokens);
 
 		// Call include resolver if include was be detect
@@ -121,6 +123,7 @@ bool Compiler::Compile(std::string& fileContent)
 			mIncludeResolver->Resolve(rootNode->mIncludeNode);
 
 			// Compile included components
+			Debug::PrintMessage("Compiling Components...");
 			mIncludeResolver->CompileRVXComponent();
 
 			// Merge included styles into bundle
@@ -136,11 +139,13 @@ bool Compiler::Compile(std::string& fileContent)
 		mJSGenerator->SetJavaScriptBundle(mIncludeResolver->GetMergedJS());
 
 		// Start semantic analysis
+		Debug::PrintMessage("Starting Semantic Analyzer...");
 		mSemanticAnalysis->StartAnalysis(rootNode);
 
 		// Start generation 
 		std::string compiledJS = "import { h, Rivox } from './modules/Rivox/index.js'\n";
 
+		Debug::PrintMessage("Starting JavaScript Generator...");
 		compiledJS += mJSGenerator->StartGenerator();
 
 		// temp
