@@ -12,16 +12,29 @@ export const Slot = {
             end: document.createComment("--<--"),
             nodes: [],
             component: null,
+            pendingNodes: [],
+            isMounted: false,
             __rivox__slot: true,
 
             mount(parentNode) {
                 parentNode.appendChild(this.start);
                 parentNode.appendChild(this.end);
+
+                this.pendingNodes.forEach(node => {
+                    this.insert(node);
+                });
+
+                this.pendingNodes = [];
+                this.isMounted = true;
             },
 
             mountBefore(parentNode, refNode) {
                 parentNode.insertBefore(this.start, refNode);
                 parentNode.insertBefore(this.end, refNode);
+            },
+
+            pendingInsert(node) {
+                this.pendingNodes.push(node);
             },
 
             insert(component) {
@@ -45,6 +58,9 @@ export const Slot = {
             },
 
             clear() {
+                if(!this.isMounted)
+                    return;
+                
                 let node = this.start.nextSibling;
 
                 while (node !== this.end) {

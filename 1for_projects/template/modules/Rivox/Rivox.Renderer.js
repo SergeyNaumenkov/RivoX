@@ -14,8 +14,20 @@ const Renderer = {
             return document.createComment('null vnode');
         }
 
-        if (Array.isArray(vnode)) {
+        // Check if it reactivity var
+        if (RendererUtils.isReactivityState(vnode)) {
+            const vvnode = vnode?.__rvx_flat_type_data__ ? vnode.get() : vnode;
 
+            const textNode = document.createTextNode(vvnode);
+
+            vnode.subscribe((value) => {
+                textNode.textContent = value;
+            });
+
+            return textNode;
+        }
+
+        if (Array.isArray(vnode)) {
             const fragment = document.createDocumentFragment();
 
             vnode.forEach(node => {
@@ -25,20 +37,9 @@ const Renderer = {
             return fragment;
         }
 
-        // Check if it reactivity var
-        if (RendererUtils.isReactivityState(vnode)) {
-            const textNode = document.createTextNode(vnode());
-
-            vnode.subscribe((value) => {
-                textNode.textContent = value;
-            });
-
-            return textNode;
-        }
-
         // if node is string 
         // insert text node
-        if (typeof vnode === 'string')
+        if (typeof vnode === 'string' || typeof vnode === 'number')
             return document.createTextNode(vnode);
 
         switch (vnode.type) {

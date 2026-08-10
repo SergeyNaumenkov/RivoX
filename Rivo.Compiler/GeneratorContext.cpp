@@ -26,6 +26,26 @@ ASTComponent* GeneratorContext::GetCurrentComponent()
 	return mCurrentComponentNode;
 }
 
+void GeneratorContext::AddLocalBinding(std::string binding)
+{
+	mLocalBindings.push_back(binding);
+}
+
+std::vector<std::string> GeneratorContext::GetLocalBindings()
+{
+	return mLocalBindings;
+}
+
+int GeneratorContext::GetLocalBindingsCount()
+{
+	return mLocalBindings.size();
+}
+
+void GeneratorContext::ClearAllLocalBindings()
+{
+	mLocalBindings.clear();
+}
+
 /// <summary>
 /// try get value from @static section
 /// </summary>

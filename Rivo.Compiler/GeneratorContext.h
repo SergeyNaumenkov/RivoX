@@ -16,6 +16,11 @@
 #include <optional>
 #include "ASTNodes.h"
 
+struct ContextLocalBindings
+{
+	std::string bindingName;
+};
+
 class GeneratorContext
 {
 public:
@@ -24,9 +29,15 @@ public:
 
 	ASTComponent* GetCurrentComponent();
 
+	void AddLocalBinding(std::string binding);
+	std::vector <std::string> GetLocalBindings();
+	int GetLocalBindingsCount();
+	void ClearAllLocalBindings();
+
 	// try get value from @static section
 	std::optional<ASTExpression> ResolveStaticVariable(std::string keyName);
 
 private:
+	std::vector<std::string> mLocalBindings;
 	ASTComponent* mCurrentComponentNode;
 };

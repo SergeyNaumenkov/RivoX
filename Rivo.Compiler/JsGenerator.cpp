@@ -129,28 +129,33 @@ std::string EscapeJsString(const std::string& raw)
 	{
 		switch (c)
 		{
-		case '\n': 
+		case '\n':
 			result += "\\n";
 			break;
-		case '\r': 
+		case '\r':
 			result += "\\r";
 			break;
-		case '\t': 
+		case '\t':
 			result += "\\t";
 			break;
-		case '"':  
+		case '"':
 			result += "\\\"";
 			break;
-		case '\\': 
+		case '\\':
 			result += "\\\\";
 			break;
-		case '\'': 
-			result += "\\'"; 
+		case '\'':
+			result += "\\'";
 			break;
 		default: result += c;
 		}
 	}
 	return result;
+}
+
+std::string MakeArrowFunction(std::string expr)
+{
+	return "() => " + expr;
 }
 
 std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx)
@@ -169,8 +174,15 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 		auto staticVar = ctx.ResolveStaticVariable(view->tag);
 		if (staticVar)
 			return Rivox::Expression::Serialize(*staticVar);
-		else
-			return view->tag;
+		
+		// Check local bindings
+		for (auto& localBind : ctx.GetLocalBindings())
+		{
+			if (localBind == view->tag)
+				return view->tag;
+		}
+
+		return MakeArrowFunction(view->tag);
 	}
 	case ASTViewNodeType::If:
 	{

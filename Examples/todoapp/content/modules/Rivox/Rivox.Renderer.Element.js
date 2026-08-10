@@ -16,59 +16,64 @@ export const RendererElement = {
         return element;
     },
 
+    createReactivityChildren(element, child) {
+        // Create slot
+        const slot = Rivox.createSlot();
+
+        // mount element in slot
+        slot.mount(element);
+
+        // Check type of child
+        if (typeof child === 'function') {
+            // Create effect for tracking of variable
+            Rivox.createEffect(() => {
+                // Cleear slot
+                slot.clear();
+
+                // Compile node
+                const node = Rivox.mount(child());
+
+                // Insert compiled node in slot 
+                slot.insert(node);
+            });
+        }
+        else {
+            // compile node
+            const node = Rivox.mount(child.get());
+            slot.insert(node);
+        }
+    },
+
+    mountRegularChildren(element, child) {
+        // Compile node
+        const node = Rivox.mount(child);
+
+        // Check maybe its slot
+        if (node?.__rivox__slot) {
+            // mount node
+            node.mount(element);
+
+            if (node.pendingInitial)
+                node.insert(node.pendingInitial);
+
+            return null;
+        }
+
+        return node;
+    },
+
     createElementChildren(vnode, element) {
         vnode.children.forEach(child => {
 
+            // Create reactivity child
             if (RendererUtils.isReactivityState(child)) {
-                const slot = Rivox.createSlot();
-
-                slot.mount(element);
-
-                if (Array.isArray(child)) {
-                    child.forEach(item => {
-                        const node = Rivox.mount(item);
-                        slot.insert(node);
-                    });
-                }
-                else {
-                    const node = Rivox.mount(child.get());
-                    slot.insert(node);
-                }
-
-                child.subscribe((value) => {
-                    slot.clear();
-
-                    // If reactivity array
-                    if (Array.isArray(child)) {
-                        value.forEach(item => {
-                            const node = Rivox.mount(item);
-                            slot.insert(node);
-                        });
-                    }
-                    else {
-                        const node = Rivox.mount(value);
-                        slot.insert(node);
-                    }
-                });
-
+                this.createReactivityChildren(element, child);
                 return;
             }
 
-            const node = Rivox.mount(child);
-
-            if (node?.__rivox__slot) {
-                node.mount(element);
-
-                if (node.pendingInitial)
-                    node.insert(node.pendingInitial);
-
+            const node = this.mountRegularChildren(element, child);
+            if (node === null || node === undefined)
                 return;
-            }
-
-            if (node === undefined) {
-                console.log("node is undefined!");
-                return;
-            }
 
             element.appendChild(node);
         });
@@ -77,49 +82,56 @@ export const RendererElement = {
     ApplySingleProp(element, key, value) {
         // Special case for class
         if (key.startsWith('on')) {
-            //console.log('event name: ', key + ' and ', value);
-
-            if (key === 'onClick')
-                element.addEventListener('click', value);
-            else if (key === 'oninput')
-                element.addEventListener('input', value);
+            const eventName = key.slice(2).toLowerCase();
+            element.addEventListener(eventName, value);
+            return;
         }
-        else if (key === 'class')
+        else if (key === 'class') {
             element.className = value;
-
-        else if (key === 'value')
+            return;
+        }
+        else if (key === 'value') {
             element[key] = value;
-
-        // Style
-        else if (key in element.style)
+            return;
+        }
+        else if (key in element.style) {
             element.style[key] = value;
-
-        else if (key === 'innerHTML')
+            return;
+        }
+        else if (key === 'innerHTML') {
             element.innerHTML = value;
-
-        else if (key === 'textContent')
+            return;
+        }
+        else if (key === 'textContent') {
             element.textContent = value;
-
-        // Property
-        else if (key in element)
+            return;
+        }
+        else if (key in element) {
             element[key] = value;
+            return;
+        }
 
-        // Attribute
-        else
-            element.setAttribute(key, value);
+        // Set attribute
+        element.setAttribute(key, value);
     },
 
     applyProps(element, props) {
         for (const [key, value] of Object.entries(props)) {
-            //console.log('type: ', typeof value +  '' + ' prop value: ', JSON.stringify(value, null, 2));
-            if (value.__rvx_flat_type_data__) {
-                this.ApplySingleProp(element, key, value.get());
 
-                // Add subscribe for reactivity var
-                value.subscribe((value) => {
-                    this.ApplySingleProp(element, key, value);
+            if (key.startsWith('on')) {
+                this.ApplySingleProp(element, key, value);
+                continue;
+            }
+
+            const isReactiveGetter = typeof value === 'function';
+            const isReactiveWrapper = value && typeof value.get === 'function';
+
+            if (isReactiveGetter || isReactiveWrapper) {
+                Rivox.createEffect(() => {
+                    const vvv = isReactiveGetter ? value() : value.get();
+                    //console.log('Reactive prop: ', key + ' value: ', vvv);
+                    this.ApplySingleProp(element, key, vvv);
                 });
-
                 continue;
             }
 

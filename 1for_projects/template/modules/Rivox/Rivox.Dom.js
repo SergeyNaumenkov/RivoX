@@ -7,7 +7,6 @@ export function h(tag, props, ...children) {
 
     // Component
     if (RendererUtils.isReactivityState(tag)) {
-
         return {
             type: 'dynamic-component',
             component: tag,
@@ -15,7 +14,6 @@ export function h(tag, props, ...children) {
         }
     }
     else if (typeof tag === "function") {
-
         return {
             type: "component",
             component: tag,
@@ -28,6 +26,12 @@ export function h(tag, props, ...children) {
         type: "element",
         tag,
         props: props || {},
-        children: children.flat()
+        children: children.flat(child => {
+            if(RenedererUtils.isReactivityState(child)) {
+                return [child];
+            }
+
+            return child;
+        })
     };
 }

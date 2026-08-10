@@ -78,6 +78,8 @@ std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, Gen
 		forListVar = Rivox::Expression::Serialize(*staticVar);
 	}
 
+	ctx.AddLocalBinding("index");
+
 	// Generate @for block in vnode
 	writer.WriteCallExpression("Rivox.rvxForBlock")
 		.WriteItem(forListVar + ",") // insert list name
@@ -92,6 +94,8 @@ std::string ControlFlowGenerator::GenerateForBlock(ASTViewNode* astViewNode, Gen
 					});
 			})
 		.WriteEndCallExpression();
+
+	ctx.ClearAllLocalBindings();
 
 	return writer.GetString();
 }

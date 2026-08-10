@@ -1,4 +1,5 @@
 import { Rivox } from './index.js'
+import { RendererUtils } from './Rivox.Renderer.Utils.js'
 
 export const RendererElement = {
 
@@ -15,24 +16,64 @@ export const RendererElement = {
         return element;
     },
 
+    createReactivityChildren(element, child) {
+        // Create slot
+        const slot = Rivox.createSlot();
+
+        // mount element in slot
+        slot.mount(element);
+
+        // Check type of child
+        if (typeof child === 'function') {
+            // Create effect for tracking of variable
+            Rivox.createEffect(() => {
+                // Cleear slot
+                slot.clear();
+
+                // Compile node
+                const node = Rivox.mount(child());
+
+                // Insert compiled node in slot 
+                slot.insert(node);
+            });
+        }
+        else {
+            // compile node
+            const node = Rivox.mount(child.get());
+            slot.insert(node);
+        }
+    },
+
+    mountRegularChildren(element, child) {
+        // Compile node
+        const node = Rivox.mount(child);
+
+        // Check maybe its slot
+        if (node?.__rivox__slot) {
+            // mount node
+            node.mount(element);
+
+            if (node.pendingInitial)
+                node.insert(node.pendingInitial);
+
+            return null;
+        }
+
+        return node;
+    },
+
     createElementChildren(vnode, element) {
         vnode.children.forEach(child => {
-            const node = Rivox.mount(child);
 
-            if (node?.__rivox__slot) {
-                node.mount(element);
-
-                if (node.pendingInitial)
-                    node.insert(node.pendingInitial);
-
+            // Create reactivity child
+            if (RendererUtils.isReactivityState(child)) {
+                this.createReactivityChildren(element, child);
                 return;
             }
 
-            if(node === undefined)
-            {
-                console.log("node is undefined!");
+            const node = this.mountRegularChildren(element, child);
+            if (node === null || node === undefined)
                 return;
-            }
 
             element.appendChild(node);
         });
@@ -41,40 +82,56 @@ export const RendererElement = {
     ApplySingleProp(element, key, value) {
         // Special case for class
         if (key.startsWith('on')) {
-            element.addEventListener('click', value);
+            const eventName = key.slice(2).toLowerCase();
+            element.addEventListener(eventName, value);
+            return;
         }
-        else if (key === 'class')
+        else if (key === 'class') {
             element.className = value;
-
-        // Style
-        else if (key in element.style)
-            element.style[key] = value;
-
-        else if (key === 'innerHTML')
-            element.innerHTML = value;
-
-        else if (key === 'textContent')
-            element.textContent = value;
-
-        // Property
-        else if (key in element)
+            return;
+        }
+        else if (key === 'value') {
             element[key] = value;
+            return;
+        }
+        else if (key in element.style) {
+            element.style[key] = value;
+            return;
+        }
+        else if (key === 'innerHTML') {
+            element.innerHTML = value;
+            return;
+        }
+        else if (key === 'textContent') {
+            element.textContent = value;
+            return;
+        }
+        else if (key in element) {
+            element[key] = value;
+            return;
+        }
 
-        // Attribute
-        else
-            element.setAttribute(key, value);
+        // Set attribute
+        element.setAttribute(key, value);
     },
 
     applyProps(element, props) {
         for (const [key, value] of Object.entries(props)) {
-            if (typeof value === 'function' && value.__rvx_state__) {
-                this.ApplySingleProp(element, key, value());
 
-                // Add subscribe for reactivity var
-                value.subscribe((value) => {
-                    this.ApplySingleProp(element, key, value);
+            if (key.startsWith('on')) {
+                this.ApplySingleProp(element, key, value);
+                continue;
+            }
+
+            const isReactiveGetter = typeof value === 'function';
+            const isReactiveWrapper = value && typeof value.get === 'function';
+
+            if (isReactiveGetter || isReactiveWrapper) {
+                Rivox.createEffect(() => {
+                    const vvv = isReactiveGetter ? value() : value.get();
+                    //console.log('Reactive prop: ', key + ' value: ', vvv);
+                    this.ApplySingleProp(element, key, vvv);
                 });
-
                 continue;
             }
 

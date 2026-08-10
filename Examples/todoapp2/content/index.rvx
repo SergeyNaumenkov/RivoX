@@ -1,0 +1,97 @@
+
+@script
+{
+    const arr = Rivox.newArray(['1', '2', '3']);
+
+    function AddTask() {
+        arr.push("2");
+    }
+
+    function RemoveTask() {
+        arr.pop();
+    }
+}
+
+@view
+{
+    div(class: "rivox-sub-app-container")
+    {
+        div(class: "rivox-app-header-container")
+        {
+            p(class: "rivox-app-title-text")
+            {
+                "Todo App"
+            }
+        }
+
+        div(class: "rivox-app-bottom-header-text-container")
+        {
+            p(class: "rivox-app-subtitle-text")
+            {
+                "A simple todo app built with Rivox"
+            }
+
+            p(class: "rivox-app-subtitle-text")
+            {
+                "2 tasks remaining"
+            }
+        }
+
+        div(class: "rivox-app-content-container")
+        {
+            div(class: "rivox-todo-input-container")
+            {
+                input(class: "rivox-input", placeholder: "What needs to be done?"){}
+                button(class: "rivox-input-add-button", onClick: AddTask) {"Add"}
+            }
+
+            div(class: "rivox-app-button-group")
+            {
+                button(onClick: RemoveTask,class: "rivox-app-button rvx-button-active")
+                {
+                    "All"
+                }
+
+                button(class: "rivox-app-button")
+                {
+                    "Active"
+                }
+
+                button(class: "rivox-app-button")
+                {
+                    "Completed"
+                }
+            }
+
+            div(class: "rivox-active-tasks-container")
+            {
+            	@for(item from arr)
+            	{
+            		div(class: "rivox-list-container")
+            		{
+                        label(class: "rivox-checkbox")
+                        {
+                        	input(type: "checkbox") {}
+                        	span(class: "rivox-checkbox-box") {}
+                        	span(class: "rivox-checkbox-label") {  }
+                        }
+
+            			p(class: "rivox-list-item")
+            			{
+            				{item}
+            			}
+            		}
+            	}
+            }
+
+            div(class: "rivox-list-information-container")
+            {
+                p(class: "rivox-app-subtitle-text") {
+                    "2"
+                    " task remaining"
+                    }
+                //p(class: "rivox-app-subtitle-text") {"Clear completed"}
+            }
+        }
+    }
+}

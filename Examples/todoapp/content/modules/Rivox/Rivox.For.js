@@ -7,38 +7,18 @@ export const For = {
     createForList(vnode) {
         const slot = Slot.createSlot();
 
-        const isReactivity = RendererUtils.isReactivityState(vnode.list);
-        const getList = () => {
-            if (!isReactivity)
-                return vnode.list;
+        Rivox.createEffect(() => {
+            slot.clear();
 
-            if (vnode.list.__rvx_state__)
-                return vnode.list();
+            const nodes = vnode.list.map((item, index) =>
+                Rivox.mount(vnode.renderItem(item, index))
+            );
 
-            return vnode.list;
-        };
-
-        const buildList = () => {
-
-            const list = getList();
-
-            return getList().map((item, index) =>
-                Rivox.mount(
-                    vnode.renderItem(item, index)
-                ));
-        };
-
-        slot.pendingInitial = buildList();
-
-        if (isReactivity) {
-            vnode.list.subscribe(() => {
-                slot.clear();
-
-                buildList().forEach(node => {
-                    slot.insert(node)
-                });
-            });
-        }
+            if (!slot.isMounted)
+                nodes.forEach(node => slot.pendingInsert(node));
+            else
+                nodes.forEach(node => slot.insert(node));
+        });
 
         return slot;
     }
