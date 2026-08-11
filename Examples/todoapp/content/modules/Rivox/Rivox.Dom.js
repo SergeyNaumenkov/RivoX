@@ -26,8 +26,8 @@ export function h(tag, props, ...children) {
         type: "element",
         tag,
         props: props || {},
-        children: children.flat(child => {
-            if(RenedererUtils.isReactivityState(child)) {
+        children: children.flatMap(child => {
+            if (RendererUtils.isReactivityState(child)) {
                 return [child];
             }
 

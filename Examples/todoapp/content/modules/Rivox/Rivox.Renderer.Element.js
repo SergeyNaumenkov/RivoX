@@ -23,25 +23,17 @@ export const RendererElement = {
         // mount element in slot
         slot.mount(element);
 
-        // Check type of child
-        if (typeof child === 'function') {
-            // Create effect for tracking of variable
-            Rivox.createEffect(() => {
-                // Cleear slot
-                slot.clear();
+        const effect = Rivox.createEffect(() => {
+            slot.clear();
 
-                // Compile node
-                const node = Rivox.mount(child());
+            const node = Rivox.mount(
+                typeof child === 'function' ? child() : child.get()
+            );
 
-                // Insert compiled node in slot 
-                slot.insert(node);
-            });
-        }
-        else {
-            // compile node
-            const node = Rivox.mount(child.get());
             slot.insert(node);
-        }
+        });
+
+        slot.effect = effect;
     },
 
     mountRegularChildren(element, child) {
@@ -127,11 +119,13 @@ export const RendererElement = {
             const isReactiveWrapper = value && typeof value.get === 'function';
 
             if (isReactiveGetter || isReactiveWrapper) {
-                Rivox.createEffect(() => {
+                const effect = Rivox.createEffect(() => {
                     const vvv = isReactiveGetter ? value() : value.get();
-                    //console.log('Reactive prop: ', key + ' value: ', vvv);
                     this.ApplySingleProp(element, key, vvv);
                 });
+
+                element.__rivox_effects__ = element.__rivox_effects__ || [];
+                element.__rivox_effects__.push(effect);
                 continue;
             }
 

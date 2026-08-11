@@ -330,8 +330,21 @@ void Lexer::CheckSingleSymbols(char ch)
 		Advance();
 		break;
 	case '=':
-		AddToken(LexerTokenType::Equal, "=");
 		Advance();
+		if (PeekChar() == '=')
+		{
+			Advance();
+			if (PeekChar() == '=') {
+				Advance();
+				AddToken(LexerTokenType::StrictEqual, "===");
+			}
+			else {
+				AddToken(LexerTokenType::LooseEqual, "==");
+			}
+		}
+		else {
+			AddToken(LexerTokenType::Equal, "=");
+		}
 		break;
 	case ',':
 		AddToken(LexerTokenType::Comma, ",");

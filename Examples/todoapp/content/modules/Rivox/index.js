@@ -1,6 +1,6 @@
 import { ForBlock, IfBlock } from './Rivox.codegen.Helpers.js';
 import { h } from './Rivox.Dom.js';
-import { newArray, newObject, newString, newNumber, createMany, createEffect } from './Rivox.Reactivity.js';
+import { newArray, newObject, newString, newNumber, createMany, createEffect, newBoolean } from './Rivox.Reactivity.js';
 import { createSlot } from './Rivox.Slot.js';
 import { mount } from './Rivox.Renderer.js';
 
@@ -19,6 +19,8 @@ export const Rivox = {
     newString: newString,
 
     newNumber: newNumber,
+
+    newBoolean: newBoolean,
 
     ref: {
         createMany: createMany,
@@ -53,5 +55,7 @@ export {
 
     newString,
 
-    newNumber
+    newNumber,
+
+    newBoolean
 }

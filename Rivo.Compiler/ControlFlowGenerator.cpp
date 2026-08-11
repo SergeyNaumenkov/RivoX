@@ -13,7 +13,7 @@
 #include "ASTNodes.h"
 #include "ControlFlowGenerator.h"
 
-// include js code writer
+ // include js code writer
 #include "JSCodeWriter.h"
 
 #include "ExpressionSerializer.h"
@@ -52,8 +52,25 @@ std::string ControlFlowGenerator::GenerateIfBlock(ASTViewNode* astViewNode, Gene
 								return recursiveParseViewNode(child, ctx);
 							});
 					});
-			})
-		.WriteEndCallExpression();
+			});
+
+	// Write @else block
+	if (astIfBlock->elseChildren.size() > 0) {
+		writer.WriteItem("");
+		writer.WriteArrow({}, [&] {
+			writer.WriteArray([&] {
+				writer.WriteItems(astIfBlock->elseChildren, [&](auto& child) {
+					return recursiveParseViewNode(child, ctx);
+					});
+				});
+			});
+	}
+	else {
+		writer.WriteItem("() => []");
+	}
+
+
+	writer.WriteEndCallExpression();
 
 	return writer.GetString();
 }

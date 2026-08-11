@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 
+#include "LexerTokens.h"
+
  /*
 	 TYPES
  */
@@ -73,7 +75,8 @@ enum class ASTExpressionType
 	Identifier,
 	MemberAccess,
 	Array,
-	Object
+	Object,
+	BinaryExpression
 };
 
 struct ASTExpression
@@ -88,6 +91,11 @@ struct ASTExpression
 
 	// for object value
 	std::vector<std::pair<std::string, ASTExpression>> objectEntries;
+
+	// for binary expression (a === b, a == b, ...)
+	ASTExpression* left = nullptr;
+	ASTExpression* right = nullptr;
+	LexerTokenType binaryOp;
 };
 
 struct ASTPropDeclaration
@@ -124,6 +132,7 @@ struct ASTViewIfNode : public ASTViewNode
 
 	// child node of If block
 	std::vector<ASTViewNode*> children;
+	std::vector<ASTViewNode*> elseChildren;
 };
 
 struct ASTViewForNode : public ASTViewNode

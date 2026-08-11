@@ -29,4 +29,6 @@ namespace Rivox::Expression{
 	// Parse token from ParserContext.
 	// Helper function for @ParseExpression
 	ASTExpression ParsePrimaryExpression(ParserContext& ctx);
+
+	ASTExpression ParseMemberExpression(ParserContext& ctx);
 }

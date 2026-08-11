@@ -45,7 +45,7 @@ export const RendererComponent = {
         currentInstance = instance;
 
         // Subscribe
-        vnode.component.subscribe(component => {
+        slot.effect = vnode.component.subscribe(component => {
 
             // UnMount prev component 
             if (currentInstance && currentInstance.onUnMount)

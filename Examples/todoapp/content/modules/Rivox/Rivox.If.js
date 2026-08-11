@@ -1,27 +1,45 @@
 import { Rivox } from './index.js'
 import { Slot } from "./Rivox.Slot.js"
 
+function resolveConditionValue(condition) {
+    if (typeof condition === 'function') {
+        return resolveConditionValue(condition());
+    }
+
+    if (condition && typeof condition.get === 'function') {
+        return condition.get();
+    }
+
+    return condition;
+}
+
 export const IfCondition = {
     createIfCondition(vnode) {
-        console.log('vnode: ', vnode.condition());
         const slot = Slot.createSlot();
 
-        const buildContent = () => {
-            if (vnode.condition()) {
-                return Rivox.mount(vnode.render());
-            }
+        const effect = Rivox.createEffect(() => {
+            const shouldRenderMain = resolveConditionValue(vnode.condition);
 
-            return null;
-        };
-
-        slot.pendingInitial = buildContent();
-
-        vnode.condition.subscribe(() => {
             slot.clear();
-            const node = buildContent();
-            if (node)
-                slot.insert(node);
+
+            if (!shouldRenderMain && !vnode.elseRender)
+                return;
+
+            const children = shouldRenderMain
+                ? vnode.render()
+                : vnode.elseRender();
+
+            children.forEach(childVnode => {
+                const node = Rivox.mount(childVnode);
+
+                if (slot.isMounted)
+                    slot.insert(node);
+                else
+                    slot.pendingInsert(node);
+            });
         });
+
+        slot.effect = effect;
 
         return slot;
     }

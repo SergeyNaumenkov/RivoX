@@ -5,11 +5,12 @@
 /* 
     Helper function for insert if in vnode
 */
-export function IfBlock(condition, render) {
+export function IfBlock(condition, render, elseRender = null) {
     return {
         type: 'slot-if',
         condition,
-        render
+        render,
+        elseRender
     }
 }
 

@@ -1,0 +1,210 @@
+ :root {
+     --main-background-color: #151820;
+     --main-background-color-hovered: #242936;
+     --main-border-color: #292d38;
+     ;
+ }
+
+
+ * {
+     box-sizing: border-box;
+ }
+
+ body {
+     margin: 0;
+     min-height: 100vh;
+
+     background: #0d0f14;
+     color: #f1f3f7;
+
+     font-family:
+         Inter,
+         Arial,
+         sans-serif;
+ }
+
+ .app,
+ .rivox-subapp-container {
+     width: 600px;
+     max-width: calc(100% - 32px);
+
+     margin: 80px auto;
+ }
+
+ .rivox-todoapp-main-title {
+     font-size: 32px;
+     font-weight: 700;
+
+ }
+
+ .rivox-todoapp-main-subtitle-text {
+     color: #777d8c;
+     font-size: 14px;
+ }
+
+ .rivox-todoapp-input {
+     padding: 13px 14px;
+     border: 1px solid var(--main-border-color);
+     border-radius: 9px;
+     outline: none;
+     background: var(--main-background-color);
+     width: 100%;
+     color: white;
+ }
+
+ .rivox-todoapp-tab-container {
+     display: flex;
+ }
+
+ .rivox-todoapp-tab-container> :not(:first-child) {
+     margin-left: 10px;
+ }
+
+ .rivox-todoapp-tab-item {
+     border: 1px solid var(--main-border-color);
+     border-radius: 9px;
+     padding: 13px 14px;
+     font-size: 13px;
+
+     transition: background .4s ease;
+ }
+
+ .rivox-todoapp-tab-item:hover {
+     cursor: pointer;
+     background: var(--main-background-color);
+ }
+
+ .rivox-tab-active {
+     background: var(--main-background-color);
+ }
+
+ .rivox-todoapp-tasks-list {
+     display: flex;
+     flex-direction: column;
+     gap: 7px;
+ }
+
+ .rivox-todoapp-todo {
+     display: flex;
+     align-items: center;
+     gap: 12px;
+
+     padding: 13px 14px;
+     border: 1px solid var(--main-border-color);
+     border-radius: 9px;
+
+     background: var(--main-background-color);
+
+     transition: background .4s ease;
+ }
+
+ .rivox-todoapp-todo:hover {
+     cursor: pointer;
+
+     background: var(--main-background-color-hovered);
+ }
+
+ .rivox-todoapp-content {
+     flex: 1;
+ }
+
+ .rivox-todoapp-title-of-task {
+     margin: 0;
+
+     font-size: 18px;
+     line-height: 1.4;
+ }
+
+ .rivox-todoapp-date-of-task {
+     margin-top: 3px;
+
+     color: #555b69;
+     font-size: 14px;
+ }
+
+ .rivox-todoapp-delete-task {
+     width: 28px;
+     height: 28px;
+
+     border: none;
+     border-radius: 6px;
+
+     background-color: transparent;
+
+     color: #555b69;
+     font-size: 20px;
+
+     cursor: pointer;
+
+     transition: color .4s ease;
+ }
+
+ .rivox-todoapp-delete-task:hover {
+     color: red;
+ }
+
+ .rivox-todoapp-input-container {
+     display: flex;
+ }
+
+ .rivox-todoapp-add-task-button {
+     color: white;
+     padding: 13px 14px;
+     border: 1px solid var(--main-border-color);
+     border-radius: 9px;
+     margin-left: 10px;
+     min-width: 100px;
+
+     background: var(--main-background-color);
+     transition: background .4s ease;
+ }
+
+ .rivox-todoapp-add-task-button:hover {
+     cursor: pointer;
+     background: var(--main-background-color-hovered);
+ }
+
+ .rivox-todoapp-checkbox {
+     width: 18px;
+     height: 18px;
+
+     flex-shrink: 0;
+     border: 1px solid var(--main-border-color);
+     border-radius: 5px;
+
+     cursor: pointer;
+
+ }
+
+ .rivox-todoapp-action-task-container {
+     margin-bottom: 10px;
+     display: flex;
+
+     border-top: 1px solid var(--main-border-color);
+     border-bottom: 1px solid var(--main-border-color);
+     padding: 7px;
+ }
+
+ .rivox-todoapp-action-task-container> :not(:first-child) {
+     margin-left: 10px;
+ }
+
+ .rivox-todoapp-action-task-button {
+     color: white;
+     border: 1px solid var(--main-border-color);
+     border-radius: 9px;
+     padding: 8px 9px;
+     font-size: 12px;
+     cursor: pointer;
+     background: var(--main-background-color);
+
+     transition: background .4s ease;
+ }
+
+ .rivox-todoapp-action-task-button:hover{
+    background: var(--main-background-color-hovered);
+ }
+
+ .selected{
+    background: var(--main-background-color-hovered);
+ }

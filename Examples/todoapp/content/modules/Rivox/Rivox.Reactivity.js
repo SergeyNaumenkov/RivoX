@@ -11,6 +11,9 @@ function cleanupEffectDeps(effect) {
 
 export function createEffect(fn) {
     const effect = () => {
+        if(!effect.active)
+            return;
+
         cleanupEffectDeps(effect);
 
         // registration self as active effect
@@ -26,6 +29,17 @@ export function createEffect(fn) {
     };
 
     effect.deps = [];
+    effect.active = true;
+
+    effect.stop = () => {
+        if(!effect.active)
+            return;
+
+        console.log("effect stopped");
+
+        cleanupEffectDeps(effect);
+        effect.active = false;
+    };
 
     effect();
 
@@ -44,11 +58,18 @@ function track(depsMap, key) {
 
 function trigger(depsMap, key) {
     const depSet = depsMap.get(key);
-    if (!depSet) return;
+    if (!depSet) 
+        return;
 
     // copy before iterating — if effects re-add themselves to this same Set
     // during iteration, mutating a Set mid-forEach can skip/loop entries
-    [...depSet].forEach(effect => effect());
+    [...depSet].forEach(effect => {
+        if(!effect.active){
+            return;
+        }
+
+        effect();
+    });
 }
 
 function reactiveMethod(arr, method, depsMap) {

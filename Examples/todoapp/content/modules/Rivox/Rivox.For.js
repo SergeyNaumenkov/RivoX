@@ -7,7 +7,7 @@ export const For = {
     createForList(vnode) {
         const slot = Slot.createSlot();
 
-        Rivox.createEffect(() => {
+        const effect = Rivox.createEffect(() => {
             slot.clear();
 
             const nodes = vnode.list.map((item, index) =>
@@ -19,6 +19,8 @@ export const For = {
             else
                 nodes.forEach(node => slot.insert(node));
         });
+
+        slot.effect = effect;
 
         return slot;
     }

@@ -354,28 +354,14 @@ ASTViewNode* ViewParser::ParseIfSection(ParserContext& ctx)
 	ctx.Consume(LexerTokenType::LeftParen);
 
 	// Get condition
-	ifBlockNode->condition = Rivox::Expression::ParseExpression(ctx);
+	//ifBlockNode->condition = Rivox::Expression::ParseExpression(ctx);
 
-	if (ctx.PredictType() == LexerTokenType::LeftParen)
-	{
-		while (!ctx.Check(LexerTokenType::RightParen))
-		{
-			ctx.Consume(LexerTokenType::LeftParen).mToken;
-			ifBlockNode->condition.value += "(";
-			auto c = Rivox::Expression::ParseExpression(ctx);
-			ifBlockNode->condition.value += Rivox::Expression::Serialize(c);
-			ifBlockNode->condition.value += ")";
-		}
+	ifBlockNode->condition.value += "() => ";
 
-		ctx.Consume(LexerTokenType::RightParen).mToken;
-	}
+	auto condition = Rivox::Expression::ParseExpression(ctx);
+	ifBlockNode->condition.value += Rivox::Expression::Serialize(condition);
 
-	// Eat all until we won't get to ')'
-	while (!ctx.Check(LexerTokenType::RightParen))
-		ctx.Advance();
-
-	// Eat )
-	ctx.Consume(LexerTokenType::RightParen);
+	ctx.Consume(LexerTokenType::RightParen).mToken;
 
 	// Eat {
 	ctx.Consume(LexerTokenType::LeftBrace);
@@ -402,6 +388,40 @@ ASTViewNode* ViewParser::ParseIfSection(ParserContext& ctx)
 
 	// Eat }
 	ctx.Consume(LexerTokenType::RightBrace);
+
+	// Check @else 
+	if (ctx.PredictType() == LexerTokenType::Section) {
+		Debug::PrintMessage("Parsing @else!");
+
+		// Eat else
+		ctx.Consume(LexerTokenType::Section);
+
+		// Eat {
+		ctx.Consume(LexerTokenType::LeftBrace);
+
+		while (!ctx.Check(LexerTokenType::RightBrace))
+		{
+			// Check just identifier
+			if (ctx.Check(LexerTokenType::Identifier))
+				ifBlockNode->elseChildren.push_back(ParseViewChildrens(ctx));
+			// Parse body if it have @for or @if section
+			// Recursive
+			else if (ctx.Check(LexerTokenType::Section))
+			{
+				if (ctx.GetCurrentToken().mToken == "for")
+					ifBlockNode->elseChildren.push_back(ParseForSection(ctx));
+				else if (ctx.GetCurrentToken().mToken == "if")
+					ifBlockNode->elseChildren.push_back(ParseIfSection(ctx));
+			}
+			else
+			{
+				ctx.Advance();
+			}
+		}
+
+		// Eat }
+		ctx.Consume(LexerTokenType::RightBrace);
+	}
 
 	return ifBlockNode;
 }
