@@ -41,6 +41,7 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 	RootNode* rootNode = new RootNode();
 	auto token = mParserCtx.PeekToken();
 	ASTIncludesNode* importNode = new ASTIncludesNode();
+	LocalVariableScope* localScopeVariables = new LocalVariableScope();
 
 	while (!mParserCtx.Check(LexerTokenType::EndOfFile))
 	{
@@ -98,7 +99,70 @@ RootNode* Parser::Start(std::vector<LexerToken> tokens)
 
 				continue;
 			}
+			else if (name == "var") {
+				bool isRef = false;
+				ASTRefVariable refVariable = {};
+				ASTStaticVariable staticVariable = {};
+
+				auto varName = mParserCtx.Consume(LexerTokenType::Identifier).mToken;
+				Debug::PrintMessage("Var name: {}", varName);
+
+				// Check reactivity
+				if (mParserCtx.PredictType() == LexerTokenType::Colon)
+				{
+					mParserCtx.Consume(LexerTokenType::Colon);
+
+					// Eat 'ref'
+					auto tkn = mParserCtx.Consume(LexerTokenType::Identifier).mToken;
+					if (tkn == "ref") {
+						isRef = true;
+					}
+					else if(tkn == "static" ){
+						isRef = false;
+					}
+					else {
+						LexerToken current = mParserCtx.PeekToken();
+						extern std::string TokenToString(LexerTokenType type);
+
+						throw ParserException(
+							"Unknow variable setter: '" + tkn + "'!",
+							current.mLine,
+							current.mColumn
+						);
+					}
+				}
+
+				// Eat = 
+				mParserCtx.Consume(LexerTokenType::Equal);
+
+				// Get content
+				auto varContent = Rivox::Expression::ParseExpression(mParserCtx);
+				Debug::PrintMessage("Var content: {}", Rivox::Expression::Serialize(varContent));
+
+				mParserCtx.Consume(LexerTokenType::Semicolon);
+
+				if (isRef) {
+					// make reactivity variable
+					refVariable.variableName = varName;
+					refVariable.isReactivity = true;
+					refVariable.variableContent = varContent;
+
+					localScopeVariables->refVariables[varName] = refVariable;
+				}
+				else {
+					// make static variable
+					staticVariable.variableName = varName;
+					staticVariable.variableContent = varContent;
+
+					localScopeVariables->staticVariables[varName] = staticVariable;
+				}
+
+				rootNode->mLocalScopeVariables = localScopeVariables;
+
+				continue;
+			}
 		}
+		
 
 		mParserCtx.Advance();
 	}

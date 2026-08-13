@@ -1,18 +1,6 @@
 
 @script
 {
-    // Reactivity text variable for tracking text in input field
-    const inputTaskText = Rivox.newString('');
-
-    // 
-    const isTaskSelected = Rivox.newBoolean(false);
-
-    // All tasks
-    const allTasks = Rivox.newArray([
-            {date: 'today', task: 'task 1', isDone: false},
-            {date: 'today', task: 'task 2', isDone: false},
-    ]);
-
     /* 
         Delete task by index, which is passed from @for loop
      */
@@ -56,7 +44,6 @@
         Select task
      */
      let lastSelectedTask = null;
-     const lastSelectedIndex = Rivox.newNumber(-1);
      function mSelectTask(index){
         const task = allTasks.at(index);
 
@@ -94,16 +81,30 @@
         ForceResetSelection();
      }
 
-     const GetTaskClass = (index) => {
-         return lastSelectedIndex.get() === index
-            ? "rivox-todoapp-todo selected"
-            : "rivox-todoapp-todo";
+     function GetTaskClass(index){
+        return lastSelectedIndex.get() === index
+                    ? "rivox-todoapp-todo selected"
+                    : "rivox-todoapp-todo";
      }
 }
 
+// Reactivity number variable for tracking current selected task index
+var lastSelectedIndex:ref = -1;
+
+// All Tasks
+var allTasks:ref = [{date: 'today', task: 'task 1', isDone: false},{date: 'today', task: 'task 2', isDone: false}];
+
+// Reactivity text variable for tracking text in input field
+var inputTaskText:ref = '';
+
+// Reactivity boolean variable for tracking selection state in Task List
+var isTaskSelected:ref = false;
+
+var subcontainerClass: static = 'rivox-subapp-container';
+
 @view
 {
-    div(class: 'rivox-subapp-container'){
+    div(class: subcontainerClass){
 
        div(class: 'rivox-header-container'){
 

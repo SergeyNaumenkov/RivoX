@@ -34,8 +34,10 @@ ViewParser::~ViewParser()
 /// </summary>
 /// <param name="ctx"></param>
 /// <returns></returns>
-ASTViewNode* ViewParser::Parse(ParserContext& ctx)
+ASTViewNode* ViewParser::Parse(ParserContext& ctx, LocalVariableScope* localVarScope)
 {
+	mLocalScopeVariables = localVarScope;
+
 	// Eat {
 	ctx.Consume(LexerTokenType::LeftBrace);
 	auto viewNode = new ASTViewElementNode();

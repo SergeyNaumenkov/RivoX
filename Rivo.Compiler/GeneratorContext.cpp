@@ -12,9 +12,10 @@
 
 #include "GeneratorContext.h"
 
-GeneratorContext::GeneratorContext(ASTComponent* component)
+GeneratorContext::GeneratorContext(ASTComponent* component, RootNode* root)
 {
 	mCurrentComponentNode = component;
+	mRootNode = root;
 }
 
 GeneratorContext::~GeneratorContext()
@@ -44,6 +45,12 @@ int GeneratorContext::GetLocalBindingsCount()
 void GeneratorContext::ClearAllLocalBindings()
 {
 	mLocalBindings.clear();
+}
+
+// Get local variables
+LocalVariableScope* GeneratorContext::GetLocalVariableScope()
+{
+	return mRootNode->mLocalScopeVariables;
 }
 
 /// <summary>

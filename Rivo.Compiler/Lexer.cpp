@@ -101,6 +101,44 @@ bool Lexer::Initialzie(const std::string& fileContent)
 	return true;
 }
 
+std::string Lexer::ReadFunction()
+{
+	std::string result;
+
+	// Read function name
+	result += ReadWhile();
+
+	// Read everything until function body ends
+	int braceDepth = 0;
+	bool bodyStarted = false;
+
+	while (mCursorPosition < mSourceString.size())
+	{
+		char ch = PeekChar();
+
+		if (ch == '{')
+		{
+			braceDepth++;
+			bodyStarted = true;
+		}
+		else if (ch == '}')
+		{
+			braceDepth--;
+
+			result += Advance();
+
+			if (bodyStarted && braceDepth == 0)
+				break;
+
+			continue;
+		}
+
+		result += Advance();
+	}
+
+	return result;
+}
+
 /// <summary>
 /// Start of lexer
 /// </summary>
@@ -375,6 +413,14 @@ void Lexer::CheckSingleSymbols(char ch)
 		//AddToken(LexerTokenType::Hash, "#");
 		Advance();
 		break;
+	case '-':
+		AddToken(LexerTokenType::Minus, "-");
+		Advance();
+		break;
+	case '?':
+		AddToken(LexerTokenType::QuestionMark, "?");
+		Advance();
+		break;
 	default:
 		//Advance();
 		break;
@@ -410,7 +456,7 @@ bool Lexer::CheckNumber(char ch)
 {
 	// Число может начинаться с цифры или с '-', за которым следует цифра.
 	// Одиночная точка БЕЗ цифры перед ней — не число.
-	if (!std::isdigit(ch) && !(ch == '-' && std::isdigit(PeekChar())))
+	if (!std::isdigit(ch) && !(ch == '-' && std::isdigit(PeekChar(1))))
 		return false;
 
 	std::string result;

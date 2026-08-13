@@ -66,6 +66,8 @@ protected:
 
 	std::string ReadRawBlock();
 
+	std::string ReadFunction();
+
 	// Utils
 	// Read string while condition is true
 	std::string ReadWhile();

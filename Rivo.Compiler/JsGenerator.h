@@ -48,7 +48,7 @@ private:
 	std::string GenerateRender();
 
 	//json RecursiveViewNodeJson(ASTViewNode* viewNode);
-	std::string RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx = {nullptr});
+	std::string RecursiveParseViewNode(ASTViewNode* viewNode, GeneratorContext ctx = {nullptr, nullptr});
 
 	// Generate components
 	std::string GenerateComponents();
