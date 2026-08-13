@@ -22,7 +22,7 @@ public:
 	~ViewParser();
 
 	// Parse view section
-	ASTViewNode* Parse(ParserContext& ctx);
+	ASTViewNode* Parse(ParserContext& ctx, LocalVariableScope* localVarScope = nullptr);
 
 private:
 	// Parse childrens from view
@@ -42,4 +42,6 @@ private:
 
 	// Parse inline component
 	ASTViewNode* ParseInlineComponent(ParserContext& ctx);
+
+	LocalVariableScope* mLocalScopeVariables;
 };

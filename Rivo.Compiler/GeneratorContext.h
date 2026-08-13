@@ -24,7 +24,7 @@ struct ContextLocalBindings
 class GeneratorContext
 {
 public:
-	GeneratorContext(ASTComponent* component);
+	GeneratorContext(ASTComponent* component, RootNode* root);
 	~GeneratorContext();
 
 	ASTComponent* GetCurrentComponent();
@@ -34,10 +34,15 @@ public:
 	int GetLocalBindingsCount();
 	void ClearAllLocalBindings();
 
+	// Get local variables
+	LocalVariableScope* GetLocalVariableScope();
+
 	// try get value from @static section
 	std::optional<ASTExpression> ResolveStaticVariable(std::string keyName);
 
 private:
 	std::vector<std::string> mLocalBindings;
 	ASTComponent* mCurrentComponentNode;
+
+	RootNode* mRootNode;
 };

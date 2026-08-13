@@ -13,11 +13,6 @@ const Renderer = {
             return document.createComment('null vnode');
         }
 
-        if (vnode.__rvx_boolean__) {
-            const textNode = document.createTextNode(vnode.get() ? "true" : "false");
-            return textNode;
-        }
-
         // Check if it reactivity var
         if (RendererUtils.isReactivityState(vnode)) {
             const vvnode = vnode?.__rvx_flat_type_data__ ? vnode.get() : vnode;

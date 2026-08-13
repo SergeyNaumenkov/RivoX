@@ -167,14 +167,16 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 	case ASTViewNodeType::String:
 		return "\'" + EscapeJsString(view->tag) + "\'";
 	case ASTViewNodeType::Identifier:
+	{
 		return "" + EscapeJsString(view->tag) + "";
+	}
 	case ASTViewNodeType::Binding:
 	{
 		// if it static const - try find it
 		auto staticVar = ctx.ResolveStaticVariable(view->tag);
 		if (staticVar)
 			return Rivox::Expression::Serialize(*staticVar);
-		
+
 		// Check local bindings
 		for (auto& localBind : ctx.GetLocalBindings())
 		{
@@ -199,7 +201,10 @@ std::string JavaScriptGenerator::RecursiveParseViewNode(ASTViewNode* viewNode, G
 	case ASTViewNodeType::Variable:
 		return view->tag;
 	case ASTViewNodeType::Element:
-		return mElementGenerator.GenerateElementCall(view, ctx, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	{
+		GeneratorContext currentContext(nullptr, mAstRoot);
+		return mElementGenerator.GenerateElementCall(view, currentContext, [this](ASTViewNode* child, GeneratorContext& ctx) { return RecursiveParseViewNode(child, ctx); });
+	}
 	default:
 		return std::string();
 	}
@@ -215,7 +220,7 @@ std::string JavaScriptGenerator::GenerateComponents()
 
 	for (const auto& [name, component] : mCompiledNodes)
 	{
-		GeneratorContext currentContext(component->mComponentNode);
+		GeneratorContext currentContext(component->mComponentNode, mAstRoot);
 
 		// Generate component function from compiled component nodes
 		outComponentString += mComponentGenerator.GenerateComponentFunction(
@@ -234,6 +239,55 @@ std::string JavaScriptGenerator::GenerateComponents()
 std::string JavaScriptGenerator::GenerateScripts()
 {
 	auto scripts = mAstRoot->mScriptNode;
-	std::string output = scripts ? scripts->scriptBody : "";
-	return output;
+
+	std::string outputString = "";
+
+	if (mAstRoot->mLocalScopeVariables) {
+		auto localVars = mAstRoot->mLocalScopeVariables->refVariables;
+		for (auto& [varName, varBody] : localVars)
+		{
+			outputString += "const " + varName + " = ";
+
+			/*
+
+				enum class ASTExpressionType
+			{
+				String,
+				Number,
+				Boolean,
+				Identifier,
+				MemberAccess,
+				Array,
+				Object,
+				BinaryExpression
+			};
+
+			*/
+
+			// Write initialize value
+			switch (varBody.variableContent.type)
+			{
+			case ASTExpressionType::String:
+				outputString += "Rivox.newString(" + Rivox::Expression::Serialize(varBody.variableContent) + ");";
+				break;
+			case ASTExpressionType::Boolean:
+				outputString += "Rivox.newBoolean(" + Rivox::Expression::Serialize(varBody.variableContent) + ");";
+				break;
+			case ASTExpressionType::Array:
+				outputString += "Rivox.newArray(" + Rivox::Expression::Serialize(varBody.variableContent) + ");";
+				break;
+			case ASTExpressionType::Number:
+				outputString += "Rivox.newNumber(" + Rivox::Expression::Serialize(varBody.variableContent) + ");";
+				break;
+			default:
+				break;
+			}
+
+			outputString += "\n";
+		}
+	}
+
+	outputString += "\n";
+	outputString += scripts ? scripts->scriptBody : "";
+	return outputString;
 }

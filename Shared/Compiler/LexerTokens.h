@@ -35,6 +35,8 @@ enum class LexerTokenType
 	Colon, // :
 	Semicolon, // ;
 	Hash, // #
+	Minus, // -
+	QuestionMark, // ?
 	Spread, // ...
 	RawBlock, // in script section
 

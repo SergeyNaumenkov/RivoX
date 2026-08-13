@@ -98,6 +98,19 @@ struct ASTExpression
 	LexerTokenType binaryOp;
 };
 
+struct ASTRefVariable
+{
+	std::string variableName;
+	bool isReactivity = false;
+	ASTExpression variableContent;
+};
+
+struct ASTStaticVariable
+{
+	std::string variableName;
+	ASTExpression variableContent;
+};
+
 struct ASTPropDeclaration
 {
 	std::string name;
@@ -195,6 +208,12 @@ struct ASTComponent
 	ASTComponentScope mScope;
 };
 
+struct LocalVariableScope
+{
+	std::unordered_map<std::string, ASTRefVariable> refVariables;
+	std::unordered_map<std::string, ASTStaticVariable> staticVariables;
+};
+
 // Main Root Node
 // For storage another nodes
 struct RootNode
@@ -202,6 +221,8 @@ struct RootNode
 	ASTIncludesNode* mIncludeNode = nullptr;
 	ASTViewNode* mViewState = nullptr;
 	ASTScriptNode* mScriptNode = nullptr;
+
+	LocalVariableScope* mLocalScopeVariables = nullptr;
 
 	// component system
 	ASTComponent* mComponentNode = nullptr;
